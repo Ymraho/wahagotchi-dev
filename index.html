@@ -133,7 +133,7 @@ const NAMEN = {
     ruhig: "Ruhig. Ab 50 redet er wirr.", wirr: "Wirr: jede dritte Runde Unsinn. Ab 80 öfter.", irre: "Irre: jede zweite Runde Unsinn.", keineMacke: "Platz für noch 'ne Macke",
   },
 
-  // 🟨 KÖRPERTEILE: links und rechts wie im Bild. Dazu je 5 Ersatzteile von mies bis Relikt.
+  // 🟨 KÖRPERTEILE: links und rechts aus Sicht vom Ork (sein rechter Arm ist im Bild links). Dazu je 5 Ersatzteile von mies bis Relikt.
   teile: ["Auge links", "Auge rechts", "Arm links", "Arm rechts", "Bein links", "Bein rechts", "Kiefer", "Schädel"],
   teilWeg: ["Auge futsch", "Auge futsch", "Arm ab", "Arm ab", "Bein ab", "Bein ab", "Kiefer hin", "Schädel offn"],
   ersatz: {
@@ -718,7 +718,7 @@ const GRAFIK = {
 
 <script>
 "use strict";
-const APP_VERSION = "0.14.2-dev";
+const APP_VERSION = "0.15.0-dev";
 
 // <REGELN> ------------------------------------------------------------
 // Grundregeln wie spiel.h in der Firmware. Abenteuer, Wunden, Tod, Werkstatt, Macken und
@@ -750,7 +750,10 @@ const VERDORBEN_BONUS = 8;
 const KNOCHEN = 9, TASCHE = 10, TROETE = 11, FLICKZEUG = 12, FLICKWERK = 73;
 const PLAETZE = ["waffe", "panzer", "krempel", "kopf", "beine"];
 const ARTEN = 20, ALTE_ARTEN = 12, RUEST_AB = 73;   // Arten 13 bis 20 (Kopf, Beine) liegen in s.ruest, Kennung 74 bis 113
-// Körperteile: 0/1 Auge links/rechts, 2/3 Arm, 4/5 Bein, 6 Kiefer, 7 Schädel (links = im Bild links).
+// SEITEN: "links" und "rechts" sind immer die Seiten des Orks. Er schaut uns an, sein rechter Arm ist also im Bild links.
+// Gerechnet wird mit seite -1 = Ork-links, +1 = Ork-rechts. figur() wendet das fertige Bild genau einmal. Nur das Duell und das
+// Röntgenbild wenden selbst (zeug.roh). Waffe = rechte Hand, Schild = linker Arm.
+// Körperteile: 0/1 Auge links/rechts, 2/3 Arm, 4/5 Bein, 6 Kiefer, 7 Schädel.
 // Wert: 0 = heil, 1 = verloren, 2 bis 6 = Ersatz der Stufe 1 bis 5.
 const TEILE = 8, OHR = 8;                 // Narbe 0 bis 7 je Körperteil, 8 = Ohr
 const ERSATZ_KOSTEN = [0, 20, 50, 120, 250, 0];     // Stufe 5 kostet einen Reliktkern
@@ -1512,16 +1515,19 @@ const bau = (n, fort) => { const B = {}, w = n < 5 ? (fort || 0) * 0.3 : 0; for 
 const orkTeile = {"k6r":[0,0,330,395],"k4r":[332,0,253,345],"k5r":[587,0,297,333],"grab":[886,0,440,307],"k6al":[0,397,112,294],"k6an":[114,397,110,294],"waffe-2":[226,397,88,280],"waffe-3":[316,397,99,280],"waffe-4":[417,397,132,280],"k3r":[551,397,208,275],"k5al":[761,397,100,270],"k5an":[863,397,98,269],"k4al":[963,397,87,242],"k4an":[1052,397,86,242],"k2r":[1140,397,111,233],"ersatz-arm-1":[1253,397,59,230],"ersatz-arm-2":[1314,397,82,230],"ersatz-arm-3":[0,693,125,230],"ersatz-arm-4":[127,693,136,230],"ersatz-arm-5":[265,693,71,230],"waffe-1":[338,693,100,220],"r-brust-4":[440,693,190,193],"k3an":[632,693,71,184],"k3al":[705,693,71,183],"r-brust-8":[778,693,190,180],"k1r":[970,693,116,179],"r-brust-3":[1088,693,190,167],"r-brust-5":[0,925,190,162],"r-brust-6":[192,925,190,158],"r-brust-7":[384,925,190,153],"r-brust-2":[576,925,190,150],"r-brust-1":[768,925,190,148],"panzer-1":[960,925,130,130],"panzer-2":[1092,925,133,130],"panzer-3":[1227,925,103,130],"panzer-4":[0,1089,111,130],"ersatz-bein-1":[113,1089,37,130],"ersatz-bein-2":[152,1089,25,130],"ersatz-bein-3":[179,1089,62,130],"ersatz-bein-4":[243,1089,40,130],"ersatz-bein-5":[285,1089,39,130],"sack":[326,1089,107,130],"r-beine-1":[435,1089,64,130],"r-beine-2":[501,1089,84,130],"r-beine-3":[587,1089,63,130],"r-beine-4":[652,1089,64,130],"r-beine-5":[718,1089,64,130],"r-beine-6":[784,1089,71,130],"r-beine-7":[857,1089,70,130],"r-beine-8":[929,1089,70,130],"k2al":[1001,1089,38,125],"k6bl":[1041,1089,92,122],"k6bn":[1135,1089,90,122],"k2an":[1227,1089,32,120],"beine-3":[1261,1089,96,120],"r-arme-1":[0,1221,79,120],"r-arme-2":[81,1221,92,120],"r-arme-3":[175,1221,109,120],"r-arme-4":[286,1221,89,120],"r-arme-5":[377,1221,87,120],"r-arme-6":[466,1221,87,120],"r-arme-7":[555,1221,70,120],"r-arme-8":[627,1221,78,120],"k5bl":[707,1221,90,117],"k5bn":[799,1221,89,117],"kopf-4":[890,1221,96,114],"beine-2":[988,1221,96,109],"beine-4":[1086,1221,96,107],"ersatz-kiefer-4":[1184,1221,84,106],"r-schulter-6":[1270,1221,104,106],"kopf-3":[0,1343,110,103],"ersatz-kiefer-3":[112,1343,84,99],"kopf-1":[198,1343,80,94],"r-schulter-3":[280,1343,104,94],"r-schulter-2":[386,1343,104,92],"k1al":[492,1343,24,90],"k1an":[518,1343,22,89],"kopf-2":[542,1343,130,87],"warn":[674,1343,91,84],"glut":[767,1343,59,84],"r-schulter-5":[828,1343,104,84],"ersatz-kiefer-5":[934,1343,84,83],"r-schulter-4":[1020,1343,104,82],"ersatz-kiefer-1":[1126,1343,84,81],"r-schulter-7":[1212,1343,104,81],"ersatz-kiefer-2":[0,1448,84,80],"zÄ":[86,1448,36,79],"zÖ":[124,1448,55,79],"zÜ":[181,1448,45,79],"r-schulter-1":[228,1448,104,77],"m4":[334,1448,89,76],"r-kiefer-3":[425,1448,92,76],"r-kiefer-7":[519,1448,92,76],"beine-1":[613,1448,96,75],"ersatz-schaedel-3":[711,1448,90,75],"r-kiefer-8":[803,1448,92,75],"r-schulter-8":[897,1448,104,75],"stumpf":[1003,1448,64,73],"r-kiefer-4":[1069,1448,92,73],"r-kiefer-2":[1163,1448,92,72],"krempel-1":[1257,1448,19,70],"krempel-2":[1278,1448,81,70],"krempel-3":[0,1530,81,70],"krempel-4":[83,1530,73,70],"r-kiefer-6":[158,1530,92,70],"r-kiefer-1":[252,1530,92,69],"m3":[346,1530,53,68],"k3bl":[401,1530,76,67],"k3bn":[479,1530,75,67],"r-kiefer-5":[556,1530,92,65],"zA":[650,1530,36,64],"zB":[688,1530,34,64],"zC":[724,1530,32,64],"zD":[758,1530,36,64],"zE":[796,1530,31,64],"zF":[829,1530,31,64],"zG":[862,1530,34,64],"zH":[898,1530,33,64],"zI":[933,1530,19,64],"zJ":[954,1530,31,64],"zK":[987,1530,32,64],"zM":[1021,1530,41,64],"zY":[1064,1530,36,64],"zN":[1102,1530,31,64],"zO":[1135,1530,55,64],"zP":[1192,1530,35,64],"zQ":[1229,1530,44,64],"zR":[1275,1530,29,64],"zS":[1306,1530,31,64],"zT":[1339,1530,35,64],"zU":[0,1602,45,64],"zV":[47,1602,51,64],"zW":[100,1602,63,64],"zX":[165,1602,43,64],"zZ":[210,1602,48,64],"z!":[260,1602,19,64],"z?":[281,1602,35,64],"zA2":[318,1602,49,64],"zE2":[369,1602,38,64],"zI2":[409,1602,15,64],"zN2":[426,1602,38,64],"zR2":[466,1602,37,64],"zS2":[505,1602,35,64],"zO2":[542,1602,59,64],"zU2":[603,1602,45,64],"zD2":[650,1602,42,64],"zL":[694,1602,35,64],"zG2":[731,1602,45,64],"zG3":[778,1602,40,64],"z0":[820,1602,43,64],"z1":[865,1602,31,64],"z3":[898,1602,38,64],"z4":[938,1602,46,64],"z5":[986,1602,42,64],"z6":[1030,1602,42,64],"z7":[1074,1602,55,64],"z8":[1131,1602,43,64],"z9":[1176,1602,43,64],"z&":[1221,1602,51,64],"z2":[1274,1602,44,64],"zT2":[1320,1602,46,64],"zT3":[0,1668,48,64],"zH2":[50,1668,44,64],"zC2":[96,1668,45,64],"zM2":[143,1668,51,64],"zK2":[196,1668,48,64],"zB2":[246,1668,41,64],"zL2":[289,1668,47,64],"z-":[338,1668,30,64],"z.":[370,1668,18,64],"r-guertel-2":[390,1668,168,64],"m2":[560,1668,69,62],"ersatz-schaedel-4":[631,1668,90,61],"k4bl":[723,1668,70,60],"k4bn":[795,1668,69,60],"ersatz-schaedel-2":[866,1668,90,60],"r-guertel-4":[958,1668,168,60],"flicken":[1128,1668,60,59],"ersatz-schaedel-5":[1190,1668,90,58],"r-guertel-5":[0,1734,168,58],"pflaster":[170,1734,52,53],"r-guertel-1":[224,1734,168,53],"r-guertel-3":[394,1734,168,53],"k2bl":[564,1734,37,52],"k2bn":[603,1734,36,52],"ersatz-auge-1":[641,1734,52,52],"ersatz-auge-2":[695,1734,53,52],"ersatz-auge-3":[750,1734,54,52],"ersatz-auge-4":[806,1734,52,52],"ersatz-auge-5":[860,1734,52,52],"r-guertel-8":[914,1734,168,52],"r-guertel-6":[1084,1734,168,51],"m1":[1254,1734,42,50],"ersatz-schaedel-1":[1298,1734,90,49],"k1o":[0,1794,53,45],"k2o":[55,1794,25,43],"binde":[82,1794,110,42],"k1bl":[194,1794,30,40],"k1bn":[226,1794,29,40],"r-guertel-7":[257,1794,168,37],"m0":[427,1794,31,34],"k6j":[460,1794,57,33],"k5j":[519,1794,54,31],"k4j":[575,1794,52,30],"k3j":[629,1794,41,23],"k2j":[672,1794,46,16],"k1j":[720,1794,40,11]};
 const orkMass = [{"t":{"r":[-40.7,-100.0],"al":[-24.2,-68.4],"bl":[-20.5,-19.8],"an":[12.6,-67.7],"bn":[5.4,-19.8],"o":[13.8,-100.0],"j":[-9.9,-76.7]},"auge":[8.7,-84.5,3.7],"kiefer":[10.1,-73.9,2.9],"kopf":[13.8,-98.8],"schulter":[15.4,-63.6],"faust":[19.9,-28.6,4.2],"knie":[9.5,-17.5],"huefte":[11.9,-37.1],"fuss":[13.8,7.2],"brust":[8.0,-57.0],"arm":4.2,"hinten":0},{"t":{"r":[-28.9,-138.4],"al":[-39.3,-99.3],"bl":[-25.4,-25.3],"an":[20.8,-97.0],"bn":[4.9,-25.3],"o":[13.0,-134.6],"j":[-11.3,-110.3]},"auge":[9.0,-120.6,4.9],"kiefer":[11.3,-106.3,4.1],"kopf":[12.4,-138.0],"schulter":[24.9,-92.4],"faust":[33.2,-42.6,5.7],"knie":[13.2,-21.9],"huefte":[20.7,-57.7],"fuss":[16.2,8.7],"brust":[7.5,-78.4],"arm":6.4,"hinten":0},{"t":{"r":[-51.9,-166.2],"al":[-62.2,-140.5],"bl":[-50.6,-32.2],"an":[26.8,-140.7],"bn":[12.9,-32.2],"j":[-10.1,-140.5]},"auge":[6.2,-151.2,2.2],"kiefer":[10.2,-134.9,5.7],"kopf":[11.3,-165.8],"schulter":[42.5,-122.6],"faust":[49.8,-57.5,8.8],"knie":[32.9,-28.9],"huefte":[24.9,-75.8],"fuss":[35.9,14.6],"brust":[16.5,-113.5],"arm":12.4,"hinten":0},{"t":{"r":[-63.3,-186.3],"al":[-81.6,-162.3],"bl":[-50.8,-29.3],"an":[38.5,-162.3],"bn":[16.1,-29.3],"j":[-12.8,-154.6]},"auge":[7.0,-168.7,2.3],"kiefer":[13.0,-147.3,7.5],"kopf":[14.0,-185.9],"schulter":[50.3,-137.5],"faust":[65.2,-51.3,11.2],"knie":[30.8,-25.2],"huefte":[44.3,-66.2],"fuss":[33.6,17.2],"brust":[25.6,-114.2],"arm":15.8,"hinten":0},{"t":{"r":[-74.1,-204.3],"al":[-91.5,-175.5],"bl":[-59.8,-57.1],"an":[42.0,-175.2],"bn":[14.9,-57.1],"j":[-13.4,-170.6]},"auge":[7.8,-185.4,2.9],"kiefer":[13.7,-163.0,7.8],"kopf":[15.6,-205.0],"schulter":[59.5,-155.2],"faust":[69.8,-53.7,13.2],"knie":[36.6,-52.7],"huefte":[41.5,-86.9],"fuss":[40.0,19.5],"brust":[24.4,-136.6],"arm":17.6,"hinten":0},{"t":{"r":[-82.4,-214.9],"al":[-103.2,-188.7],"bl":[-64.3,-59.2],"an":[47.7,-188.7],"bn":[18.7,-59.2],"j":[-14.2,-179.0]},"auge":[8.2,-194.2,3.1],"kiefer":[14.4,-171.0,8.2],"kopf":[16.5,-215.3],"schulter":[67.0,-162.7],"faust":[82.4,-55.6,13.9],"knie":[38.6,-54.6],"huefte":[43.8,-86.5],"fuss":[42.2,20.6],"brust":[25.8,-143.2],"arm":19.6,"hinten":0}];
 const orkBlatt = {};
+// Brustpanzer je Stufe und Set, vom Werkzeug panzer.py in den Körperumriss eingepasst: Lage im Blatt, dann Ort am Körper
+const orkPanzer = {"rb1-1":[174,970,54,67,-13.0,-67.0],"rb1-2":[230,970,54,67,-13.0,-67.0],"rb1-3":[56,970,60,73,-14.5,-67.0],"rb1-4":[903,844,69,94,-16.5,-68.5],"rb1-5":[118,970,54,68,-13.0,-67.0],"rb1-6":[286,970,54,67,-13.0,-67.0],"rb1-7":[342,970,54,66,-13.0,-67.0],"rb1-8":[0,970,54,81,-13.0,-74.0],"rb2-1":[1052,844,76,87,-20.5,-97.4],"rb2-2":[1130,844,79,87,-21.0,-97.4],"rb2-3":[807,844,94,95,-25.0,-97.4],"rb2-4":[126,844,95,123,-25.0,-99.9],"rb2-5":[974,844,76,89,-20.5,-97.4],"rb2-6":[1211,844,76,86,-20.5,-97.4],"rb2-7":[1289,844,78,86,-21.0,-97.4],"rb2-8":[727,844,78,105,-21.0,-106.4],"rb3-1":[223,844,124,120,-31.0,-132.2],"rb3-2":[349,844,124,120,-31.0,-132.2],"rb3-3":[1234,668,140,132,-35.0,-132.2],"rb3-4":[192,668,152,170,-38.0,-135.7],"rb3-5":[0,844,124,124,-31.0,-132.2],"rb3-6":[475,844,124,120,-31.0,-132.2],"rb3-7":[601,844,124,120,-31.0,-132.2],"rb3-8":[1108,668,124,146,-31.0,-145.2],"rb4-1":[604,478,204,176,-51.5,-149.8],"rb4-2":[810,478,194,176,-48.5,-149.8],"rb4-3":[228,270,232,192,-58.5,-149.8],"rb4-4":[268,0,242,248,-60.5,-154.8],"rb4-5":[402,478,200,180,-50.5,-149.8],"rb4-6":[1006,478,198,176,-50.5,-149.8],"rb4-7":[1206,478,192,174,-48.5,-149.8],"rb4-8":[956,0,186,214,-46.5,-168.8],"rb5-1":[346,668,188,170,-47.0,-167.8],"rb5-2":[536,668,188,170,-47.0,-167.8],"rb5-3":[212,478,188,186,-47.0,-167.8],"rb5-4":[512,0,238,242,-59.0,-172.8],"rb5-5":[0,668,190,174,-48.0,-167.8],"rb5-6":[726,668,192,170,-48.0,-167.8],"rb5-7":[920,668,186,168,-46.0,-167.8],"rb5-8":[1144,0,184,206,-46.0,-185.8],"rb6-1":[676,270,212,188,-53.0,-176.4],"rb6-2":[890,270,212,188,-53.0,-176.4],"rb6-3":[0,270,226,206,-57.0,-176.4],"rb6-4":[0,0,266,268,-66.0,-181.9],"rb6-5":[462,270,212,192,-54.0,-176.4],"rb6-6":[1104,270,216,188,-55.0,-176.4],"rb6-7":[0,478,210,188,-52.0,-176.4],"rb6-8":[752,0,202,230,-50.0,-196.9]};
 // Vermessene Glieder je Stufe: Mitte und Breite in Bildpunkten, alle 10 % der Länge. Daran hängen Stumpf, Ersatzteil und Rüstung
 const orkGlied = [{"al":[[22.0,2.0],[18.5,9.0],[19.5,9.0],[19.0,10.0],[16.5,11.0],[12.5,13.0],[10.5,11.0],[9.5,9.0],[9.0,14.0],[8.0,16.0],[9.0,10.0]],"an":[[2.5,3.0],[4.5,9.0],[3.5,7.0],[5.0,10.0],[7.0,12.0],[10.0,12.0],[12.5,9.0],[13.0,8.0],[14.0,12.0],[15.0,14.0],[13.0,10.0]],"bl":[[17.0,14.0],[17.0,14.0],[19.0,14.0],[20.5,13.0],[20.5,13.0],[21.5,11.0],[22.5,13.0],[20.0,20.0],[15.5,27.0],[10.5,21.0],[11.0,16.0]],"bn":[[11.5,13.0],[11.5,13.0],[9.5,13.0],[8.5,13.0],[7.5,11.0],[7.0,10.0],[6.5,13.0],[9.5,19.0],[13.5,27.0],[18.5,21.0],[18.5,17.0]]},{"al":[[32.5,3.0],[27.5,13.0],[28.5,15.0],[22.5,21.0],[17.5,17.0],[13.0,20.0],[11.5,19.0],[7.0,14.0],[10.5,21.0],[11.5,23.0],[15.0,12.0]],"an":[[5.5,3.0],[7.5,9.0],[7.5,13.0],[10.5,21.0],[18.0,18.0],[19.0,20.0],[23.0,18.0],[25.0,14.0],[21.5,21.0],[20.5,23.0],[17.0,12.0]],"bl":[[22.5,29.0],[22.5,29.0],[20.5,25.0],[24.5,17.0],[24.0,12.0],[24.0,12.0],[24.5,17.0],[22.0,22.0],[20.0,30.0],[16.0,32.0],[16.0,28.0]],"bn":[[14.5,29.0],[14.5,29.0],[16.0,26.0],[12.5,17.0],[12.5,13.0],[12.5,13.0],[11.5,15.0],[15.5,23.0],[17.0,30.0],[20.5,31.0],[22.0,28.0]]},{"al":[[54.5,1.0],[41.5,33.0],[40.0,40.0],[39.5,53.0],[41.0,60.0],[22.5,45.0],[23.5,47.0],[18.0,36.0],[23.0,40.0],[24.0,42.0],[30.0,10.0]],"an":[[16.5,1.0],[29.5,33.0],[30.5,39.0],[31.5,53.0],[30.0,60.0],[48.5,45.0],[47.5,47.0],[53.0,36.0],[47.5,41.0],[47.0,42.0],[41.0,10.0]],"bl":[[48.0,56.0],[47.5,47.0],[45.0,42.0],[44.0,32.0],[43.0,30.0],[44.0,32.0],[39.5,37.0],[37.0,46.0],[32.5,55.0],[25.0,50.0],[31.5,27.0]],"bn":[[27.5,55.0],[27.5,47.0],[30.0,42.0],[31.5,31.0],[32.5,29.0],[31.5,31.0],[35.5,35.0],[38.5,45.0],[43.5,55.0],[50.0,50.0],[43.0,26.0]]},{"al":[[85.0,4.0],[68.0,38.0],[61.0,48.0],[53.0,56.0],[49.0,56.0],[35.0,62.0],[32.5,65.0],[28.5,49.0],[32.5,57.0],[32.0,56.0],[39.0,12.0]],"an":[[2.0,4.0],[18.5,37.0],[26.0,48.0],[34.0,56.0],[37.5,55.0],[51.0,62.0],[54.0,64.0],[57.5,49.0],[53.5,57.0],[54.0,56.0],[47.0,12.0]],"bl":[[39.5,61.0],[39.5,61.0],[39.5,61.0],[39.5,53.0],[41.5,41.0],[41.5,41.0],[40.0,54.0],[38.0,58.0],[28.5,57.0],[27.0,54.0],[24.5,41.0]],"bn":[[30.5,61.0],[30.5,61.0],[30.5,61.0],[30.0,54.0],[28.0,42.0],[28.0,42.0],[30.0,54.0],[32.0,58.0],[40.5,57.0],[42.0,54.0],[44.5,41.0]]},{"al":[[82.5,11.0],[66.5,53.0],[62.5,65.0],[62.0,72.0],[58.0,80.0],[40.0,70.0],[37.5,75.0],[31.0,56.0],[36.0,66.0],[37.0,68.0],[32.0,12.0]],"an":[[16.5,9.0],[33.0,52.0],[36.5,63.0],[38.0,72.0],[40.5,77.0],[58.0,70.0],[60.5,75.0],[67.0,56.0],[62.5,65.0],[61.5,67.0],[66.0,12.0]],"bl":[[58.5,63.0],[57.5,65.0],[53.0,62.0],[50.0,58.0],[51.0,56.0],[52.0,48.0],[50.0,48.0],[50.0,48.0],[44.0,64.0],[31.5,63.0],[37.5,29.0]],"bn":[[31.0,62.0],[32.0,64.0],[35.5,63.0],[38.5,57.0],[37.5,55.0],[37.0,48.0],[39.0,50.0],[39.5,49.0],[44.5,65.0],[58.0,62.0],[51.5,31.0]]},{"al":[[96.0,16.0],[76.0,64.0],[71.5,77.0],[70.0,82.0],[66.0,90.0],[44.0,76.0],[40.5,81.0],[34.0,60.0],[39.5,71.0],[40.0,72.0],[35.0,12.0]],"an":[[15.5,15.0],[35.0,62.0],[39.0,74.0],[41.5,81.0],[45.5,89.0],[64.5,77.0],[69.5,81.0],[76.0,60.0],[70.5,71.0],[70.0,72.0],[74.0,12.0]],"bl":[[58.5,67.0],[58.5,67.0],[57.0,70.0],[51.5,65.0],[54.0,70.0],[53.5,63.0],[54.0,52.0],[54.0,54.0],[49.5,71.0],[35.0,70.0],[38.0,44.0]],"bn":[[32.5,65.0],[32.5,65.0],[34.0,68.0],[36.5,67.0],[35.0,70.0],[35.5,63.0],[36.0,52.0],[36.5,53.0],[40.5,71.0],[55.0,70.0],[52.0,44.0]]}];
 const R_ARM = [0, [38, 72], [46, 60], [52, 65], [45, 66], [49, 67], [45, 74], [35, 65], [44, 65]];     // Armschiene je Set: Mitte und Breite der Röhre ohne Stacheln
+const FAUST = [["#282a18", "#4a4f28", "#89964f", "#a9b65f"], ["#111d0a", "#293a1f", "#5f8746", "#71a152"], ["#233415", "#425a2d", "#62813e", "#7b9c4d"], ["#1e2216", "#3f4b26", "#5e6e3a", "#788a4a"], ["#202415", "#394129", "#54643b", "#627546"], ["#161c0f", "#333f26", "#4b5d36", "#5e7346"]];      // Hautfarben je Stufe: Rand, dunkel, mittel, hell
 const armSchnitt = 0.36, beinSchnitt = 0.42;                // hier hört das eigene Fleisch auf
 function orkLaden() {
-  for (const n of ["orks", "grund"]) { const b = orkBlatt[n] = document.createElement("img"); b.onload = () => { b.da = true; if (b.fertig) b.fertig(); }; b.src = "grafik/" + n + ".webp"; }
+  for (const n of ["orks", "grund", "panzer"]) { const b = orkBlatt[n] = document.createElement("img"); b.onload = () => { b.da = true; if (b.fertig) b.fertig(); }; b.src = "grafik/" + n + ".webp"; }
 }
 // Malt ein Teil. ax/ay = Ankerpunkt im Teil (0 bis 1), s = Einheiten je Bildpunkt, w = Drehung, sp = gespiegelt
 function orkStueck(c, name, x, y, { s = 0.5, w = 0, ax = 0.5, ay = 0.5, sp = 1, sy = 1, von = 0, bis = 1 } = {}) {
-  const q = orkTeile[name], b = orkBlatt.orks; if (!b || !b.da || !q) return false;
+  const eigen = orkPanzer[name], q = eigen || orkTeile[name], b = eigen ? orkBlatt.panzer : orkBlatt.orks; if (!b || !b.da || !q) return false;
   c.save(); c.translate(x, y); if (w) c.rotate(w); c.scale(s * sp, s * sy);
   c.drawImage(b, q[0], q[1] + q[3] * von, q[2], q[3] * (bis - von), -q[2] * ax, q[3] * (von - ay), q[2], q[3] * (bis - von)); c.restore(); return true;
 }
@@ -1534,7 +1540,7 @@ const HIEB_TREFFER = 290, HIEB_ENDE = 700;
 const HIEB_LUFT = [[0, null, null, 0, 0, 1], [170, 2.75, -0.7, -0.13, -0.16, 0.97], [215, 2.9, -0.95, -0.15, -0.18, 0.97], [HIEB_TREFFER, 1.2, 1.75, 0.19, 1, 1.1], [355, 1.1, 1.9, 0.21, 1.04, 1.1], [480, 0.5, 1.75, 0.1, 0.62, 1.02], [HIEB_ENDE, null, null, 0, 0, 1]];
 const HIEB_BODEN = [null, [2, -0.9], [2.1, -1.15], [0.5, 1.98], [0.44, 2.04], [0.3, 1.6], null];   // daheim: auf den Boden, sonst haut der Große aus dem Bild
 function hiebHaltung(u, arm = 0, waffe = 0, boden = 0) {                       // boden: 0 = in der Luft, sonst wie weit der Arm ausholt
-  const HIEB = boden ? HIEB_LUFT.map((z, i) => HIEB_BODEN[i] ? [z[0], HIEB_BODEN[i][0] * boden, HIEB_BODEN[i][1], ...z.slice(3)] : z) : HIEB_LUFT;
+  const HIEB = boden ? HIEB_LUFT.map((z, i) => HIEB_BODEN[i] ? [z[0], HIEB_BODEN[i][0] * boden, HIEB_BODEN[i][1] * (boden < 1 ? 0.92 : 1), ...z.slice(3)] : z) : HIEB_LUFT;
   const voll = z => [z[1] ?? arm, z[2] ?? waffe, z[3], z[4], z[5]];
   if (!(u > 0 && u < HIEB_ENDE)) return voll(HIEB[0]);
   const i = HIEB.findIndex(z => z[0] > u), a = HIEB[i - 1], b = HIEB[i], q = (u - a[0]) / (b[0] - a[0]);
@@ -1558,7 +1564,7 @@ function orkFigur(g, s, n, ms, akt, auftrag, zeug, nurErsatz) {
   const HR = hiebHaltung(hiebUhr(1)), HL = hiebHaltung(hiebUhr(-1));
   const dreh = zeug.dreh || 1;                             // -1 = im Duell umgedreht, weil nur noch der linke Arm hauen kann
   let neig = HR[2] - HL[2] - pocht * 0.3 * dreh + (pennt ? 0 : tour || klaut ? Math.sin(t * 8) * 0.025 : Math.sin(t * (wild ? 3 : 1.1)) * (wild ? 0.03 : 0.014)) + sanft(wer, "neig", (tour ? 0.05 : 0) + (zeug.droht ? -0.1 * dreh : 0) + (s === "MUEDE" ? 0.05 : 0), ms, 110);
-  if (doppelt) cx += (HR[3] - HL[3]) * (n > 2 ? -26 : 14);                 // die Großen treten zurück, sonst ragt die Waffe aus dem Bild
+  if (doppelt) cx += HR[3] * [14, 14, 14, -30, -40, -48][n] - HL[3] * [14, 14, 14, -20, -20, -20][n];                 // die Großen treten zurück, sonst ragt die Waffe aus dem Bild
   if (auftrag) { cx += tour ? 0 : Math.sin(t * 1.6) * (60 - n * 10); hub = -Math.abs(Math.sin(t * 8)) * 6; atem = 0; }
   if (s === "STOLZ") { hub = -Math.abs(Math.sin(t * 6)) * (n < 4 ? 10 : 6); atem = 0; }
   const X = x => cx + x * k, U = y => 248 + y * k + hub, Y = y => U(y) + atem, id = "k" + (n + 1), px = Math.max(1.5, 2.2 * k);
@@ -1570,8 +1576,8 @@ function orkFigur(g, s, n, ms, akt, auftrag, zeug, nurErsatz) {
 
   const messen = (nm, z) => { const l = orkGlied[n][nm], i = Math.min(9, Math.floor(z * 10)), q = z * 10 - i; return [0, 1].map(j => l[i][j] + (l[i + 1][j] - l[i][j]) * q); };
   // Arm als Kette: Oberarm, weicher Ellenbogen aus acht Scheiben, Unterarm. Alles am Arm rechnet über ort() und beugt sich mit
-  const armKette = (seite, phi, gross, sx, sy) => {
-    const nm = seite < 0 ? "al" : "an", p = M.t[nm], h = orkTeile[id + nm][3], s = 0.5 * k * gross, oben = phi > 1.1 ? 1.1 + (phi - 1.1) * 0.35 : phi, knick = phi - oben;
+  const armKette = (seite, phi, gross, sx, sy, beuge = 0) => {
+    const nm = seite < 0 ? "al" : "an", p = M.t[nm], h = orkTeile[id + nm][3], s = 0.5 * k * gross, oben = (phi > 1.1 ? 1.1 + (phi - 1.1) * 0.35 : phi) - beuge, knick = phi - oben;
     const teile = [{ v: 0, x: (M.schulter[0] * seite - p[0]) * 2, y: (M.schulter[1] - p[1]) * 2, X: sx, Y: sy, w: -seite * oben }];
     const um = (o, x, y) => { const a = (x - o.x) * s, b = (y - o.y) * s, c = Math.cos(o.w), d = Math.sin(o.w); return [o.X + a * c - b * d, o.Y + a * d + b * c]; };
     if (knick > 0.02) for (let i = 1; i <= 8; i++) { const v = 0.34 + i * 0.018, x = messen(nm, v)[0], y = h * v, [X, Y] = um(teile[i - 1], x, y); teile.push({ v, x, y, X, Y, w: -seite * (oben + knick * i / 8) }); }
@@ -1581,18 +1587,20 @@ function orkFigur(g, s, n, ms, akt, auftrag, zeug, nurErsatz) {
   // ---- Haltung der Arme: Winkel nach außen, 0 = hängt
   const wm = [54, 68, 86, 100, 112, 122][n] * k, arme = [-1, 1].map(seite => {
     const a = teil(seite < 0 ? 2 : 3), haelt = seite > 0 && zeug.waffe && a !== 1 && !klaut;
-    let phi = haelt ? 0.22 : 0.04, gross = 1;
-    if (wild) phi = 0.6 + Math.sin(t * 6 + seite) * 0.13;
+    let phi = haelt ? [1.3, 1.3, 1.2, 0.95, 0.9, 0.8][n] : 0.04, gross = 1, beuge = haelt ? [1, 1, 1, 0.9, 0.9, 0.85][n] : 0;                    // phi = Richtung des Unterarms, beuge = Knick im Ellenbogen
+    if (wild) phi = (haelt ? 1.6 : 0.6) + Math.sin(t * 6 + seite) * 0.13;
     else if (!auftrag && !pennt) phi += Math.sin(t * 2.6 - 0.8) * 0.025;                  // Arme atmen leicht verzögert mit
-    if (s === "STOLZ") phi = haelt ? 1.5 : 2.5 + Math.sin(t * 6) * 0.12;
+    if (s === "STOLZ") phi = haelt ? [2.4, 2.4, 2.4, 1.85, 1.7, 1.6][n] : 2.5 + Math.sin(t * 6) * 0.12;
     if (tour) phi += Math.sin(t * 8 + seite * 1.57) * 0.14;
     if (klaut) phi = seite > 0 ? 0.42 : 0.12 + Math.sin(t * 8) * 0.12;
-    if (pennt || s === "MUEDE") phi = haelt ? 0.12 : 0;
+    if (pennt || s === "MUEDE") { phi = haelt ? 0.12 : 0; beuge = 0; }
     if (zeug.droht && seite === dreh) phi = 2.45 + Math.sin(t * 9) * 0.05;                    // Gegner hat schon ausgeholt
     phi = sanft(wer, "arm" + seite, phi, ms, zeug.droht ? 120 : 80) + Math.abs(pocht) * 0.55;
-    const schlag = a === 1 || kopfnuss ? -1 : hiebUhr(seite), haltung = u => hiebHaltung(u, phi, zeug.droht && seite === dreh ? -0.5 : 0.42 + (s === "STOLZ" ? 0.12 : seite * phi * 0.35), doppelt ? n > 2 ? 0.78 : 1 : 0), H = haltung(schlag);
+    const schlag = a === 1 || kopfnuss ? -1 : hiebUhr(seite), schlaff = haelt && (pennt || s === "MUEDE"), liegt = Math.PI - Math.acos(Math.max(0, Math.min(1, (-M.faust[1] * k - wm * 0.16) / (wm * 0.85)))),      // müde: Waffe steht mit dem Kopf am Boden
+      ruheW = zeug.droht && seite === dreh ? -0.5 : zeug.flach ? Math.PI + 0.1 : schlaff ? liegt : s === "STOLZ" ? -0.35 : seite > 0 ? Math.PI / 2 - phi - 0.12 : 0.42, haltung = u => hiebHaltung(u, phi, ruheW, doppelt ? n > 2 ? 0.78 : 1 : 0), H = haltung(schlag);
+    const ruhe = u => hiebHaltung(u, 1, 0)[0] - hiebHaltung(u, 0, 0)[0]; beuge = sanft(wer, "beuge" + seite, zeug.droht && seite === dreh ? 0 : beuge, ms, 80);      // im Schlag streckt sich der Arm
     phi = H[0]; gross = H[4];
-    const sx = X(M.schulter[0] * seite), sy = Y(M.schulter[1]), kette = armKette(seite, phi, gross, sx, sy);
+    const sx = X(M.schulter[0] * seite), sy = Y(M.schulter[1]), kette = armKette(seite, phi, gross, sx, sy, beuge * ruhe(schlag));
     return { seite, a, haelt, w: kette.w, gross, sx, sy, kette, fx: kette.faust[0], fy: kette.faust[1], schlag, haltung, ww: sanft(wer, "waffe" + seite, H[1], ms, schlag > 0 && schlag < HIEB_ENDE ? 8 : 80) };
   });
   // ---- Rüstung: tracht = Set je Platz (0 = nackt), glanz = Seltenheit je Platz
@@ -1615,7 +1623,7 @@ function orkFigur(g, s, n, ms, akt, auftrag, zeug, nurErsatz) {
     if (ganz && a > 1) fassung({ ...amArm(A, armSchnitt, armSchnitt + 0.12), b: amArm(A, armSchnitt).b }, seite);
     if (ganz && a) armBild(A, armSchnitt);                  // eigener Oberarm bleibt dran
     if (a === 1) return verband(amArm(A, armSchnitt - 0.02, armSchnitt + 0.1), seite);
-    if (ganz && A.haelt) waffe(A.fx, A.fy, A.ww);
+    if (ganz && A.haelt && a) waffe(A.fx, A.fy, A.ww);         // Ersatzhand: Waffe steckt dahinter
     if (a) {                                                // Ersatzarm steckt im verbundenen Stumpf und reicht bis zur Faust
       const o = amArm(A, armSchnitt + 0.03, 0.97), nm = "ersatz-arm-" + (a - 1), h = hoch(nm, o.l * 1.04);
       return bild(nm, o.x, o.y, { s: h * 1.12, sy: 1 / 1.12, w: o.w, ay: 0.03, sp: seite });
@@ -1628,6 +1636,16 @@ function orkFigur(g, s, n, ms, akt, auftrag, zeug, nurErsatz) {
       bild(nm, o.x, o.y, { s: sx2, sy: o.l * 1.06 / q[3] / sx2, w: o.w, ax: rm / q[2], ay: 0.03, sp: -seite }); if (seite > 0) funkel(3, m.x, m.y, m.b);
     }
     else if (farbe) for (const i of [0, 1]) g.fillRect(sx + (A.fx - sx) * (0.36 + i * 0.12) - M.arm * 0.36 * k, sy + (A.fy - sy) * (0.36 + i * 0.12), M.arm * 0.72 * k, px * 1.4, farbe);
+  };
+  // Griff: Stiel liegt vor der Handfläche, vier Finger und Daumen schließen sich darum
+  const griff = A => {
+    if (!ganz || !A.haelt || A.a) return;
+    waffe(A.fx, A.fy, A.ww); if (!g.neigen) return;
+    const f = M.faust[2] * k * A.gross, [rand, dunkel, mittel, hell] = FAUST[n], e = Math.max(0.8, px * 0.45), h = f * 0.46, b = f * 0.86;
+    g.neigen(A.fx, A.fy, A.ww);
+    g.fillRect(A.fx - b - e, A.fy - h * 2 - e, b * 2 + e * 2, h * 4 + e * 2, rand);
+    for (let i = 0; i < 4; i++) { const y = A.fy + (i - 2) * h, w = b * [0.9, 1, 0.98, 0.84][i]; g.fillRect(A.fx - w, y, w * 2, h - e * 0.8, dunkel); g.fillRect(A.fx - w + e, y, w * 2 - e * 2, h - e * 1.7, mittel); g.fillRect(A.fx - w * 0.55, y + e * 0.3, w * 0.8, Math.max(0.6, h * 0.24), hell); }
+    g.gerade();
   };
   const sack = arme[1];
   if (ganz && klaut && zeug.waffe) waffe(X(-M.schulter[0] * 0.35), Y(M.schulter[1] * 0.72), -0.55);
@@ -1658,7 +1676,7 @@ function orkFigur(g, s, n, ms, akt, auftrag, zeug, nurErsatz) {
     if (narbe(8)) { if (n > 1) [[0, 0, 2], [1, 0, 2], [2, 1, 2], [3, 0, 3], [4, 1, 1]].forEach(([z, v, l]) => { const e = px * 0.8, x = X(M.kopf[0] * 1.08) + v * e, y = Y(M.auge[1] - 3) + z * e; g.fillRect(x, y, l * e, e, z % 2 ? "#7a1c12" : "#4a120d"); g.fillRect(x, y, e * 0.6, e, "#b5301f"); }); else { g.fillRect(X(M.kopf[0] * 0.98), Y(M.auge[1]) - px * 2, px * 1.5, px * 5, "#6b1f14"); } } else koerper("o", Y);
     if (farbe) for (const i of [-1, 0, 1]) for (let j = 0; j < 5; j++) { const q = n < 2 ? 1.1 : px * 1.5; g.fillRect(X(M.brust[0] * 0.1 + i * M.brust[0] * 0.42) + j * q * 0.5, Y(M.brust[1]) + j * q * 0.95, q, q, farbe); }   // Kriegsbemalung: drei Krallenstriche
     if (T[4]) { const nm = "r-guertel-" + T[4]; bild(nm, cx, Y(M.huefte[1] + 1), { s: breit(nm, M.huefte[0] * 2.25 * k), ay: 0.35 }); }
-    if (T[2]) { const nm = "r-brust-" + T[2], o = Math.max(M.schulter[1] - M.arm * 0.75, M.kiefer[1] - M.kiefer[2]), h = M.huefte[1] + 3 - o; bild(nm, cx, Y(o), { s: breit(nm, M.schulter[0] * [2.15, 2.1, 2.05, 2.1, 2.05, 2.05][n] * k), ay: 0, sy: h / (M.schulter[0] * 2.1 / orkTeile[nm][2] * orkTeile[nm][3]) }); const j = M.t.j; if (j) bild(id + "j", X(j[0]), Y(j[1]), { s: 0.5 * k, ax: 0, ay: 0 }); funkel(2, cx, Y(M.brust[1]), M.schulter[0] * 1.4 * k); }
+    if (T[2]) { const nm = "r-brust-" + T[2], o = Math.max(M.schulter[1] - M.arm * 0.75, M.kiefer[1] - M.kiefer[2]), h = M.huefte[1] + 3 - o; const e = orkPanzer["rb" + (n + 1) + "-" + T[2]]; if (!e || !bild("rb" + (n + 1) + "-" + T[2], X(e[4]), Y(e[5]), { s: 0.5 * k, ax: 0, ay: 0 })) bild(nm, cx, Y(o), { s: breit(nm, M.schulter[0] * [2.15, 2.1, 2.05, 2.1, 2.05, 2.05][n] * k), ay: 0, sy: h / (M.schulter[0] * 2.1 / orkTeile[nm][2] * orkTeile[nm][3]) }); const j = M.t.j; if (j) bild(id + "j", X(j[0]), Y(j[1]), { s: 0.5 * k, ax: 0, ay: 0 }); funkel(2, cx, Y(M.brust[1]), M.schulter[0] * 1.4 * k); }
     if (T[4]) funkel(4, cx, Y(M.huefte[1]), M.huefte[0] * 1.6 * k);
     if (zeug.wunde > 1) bild("binde", cx, Y((M.brust[1] + M.huefte[1]) / 2), { s: breit("binde", M.huefte[0] * 1.75 * k), w: -0.12, sy: 0.8 });
   }
@@ -1700,6 +1718,7 @@ function orkFigur(g, s, n, ms, akt, auftrag, zeug, nurErsatz) {
   // ---- Arme vor dem Rumpf, Schild, Beute
   if (!M.hinten) arme.forEach(arm);
   if (ganz && T[1]) for (const A of arme) { const nm = "r-schulter-" + T[1], o = amArm(A, 0.14), m = amArm(A, 0.25); bild(nm, o.x, o.y, { s: breit(nm, m.b * (T[1] === 8 ? 1.5 : 1.3)), w: A.w * 0.75, sp: -A.seite, ay: 0.5 }); if (A.seite < 0) funkel(1, A.sx, A.sy, M.arm * 2 * k); }
+  arme.forEach(griff);
   if (ganz && klaut) bild("sack", sack.fx, sack.fy - 2, { s: hoch("sack", (34 + n * 9) * k), ay: 0.2, w: Math.sin(t * 8) * 0.07 });
   if (ganz && zeug.panzer && arme[0].a !== 1) { const A = arme[0], nm = "panzer-" + (zeug.panzer - 4); bild(nm, A.sx + (A.fx - A.sx) * 0.8, A.sy + (A.fy - A.sy) * 0.8, { s: hoch(nm, [34, 44, 60, 70, 78, 80][n] * k), w: A.w * 0.4 }); }
   if (g.neigen) g.gerade();
@@ -1734,7 +1753,12 @@ function kulisse(g, t, weg = 0) {
   g.fillRect(0, 246, 368, 16, F.boden); g.fillRect(0, 246, 368, 2, "#3d2418");
   for (let i = 0; i < 12; i++) { const p = (t * (0.03 + i % 4 * 0.012) + i * 0.37) % 1; g.fillRect((i * 67 + Math.sin(t + i) * 9 + 368) % 368, p * 246, 2, 2, i % 4 ? "#6b5a4c" : "#e0661f"); }   // Asche und Funken
 }
+const BLICK = [1, 1, 1, 0.98, 0.95, 0.92], BLICK_RUECK = [0, 0, 4, 8, 12, 18];      // Ansicht je Stufe, damit Waffe und Schlag im Bild bleiben. Mit Waffe rückt der Ork etwas zur Mitte
 function figur(g, s, n, ms, akt, auftrag, zeug = {}) {
+  if (g.wenden && !zeug.roh) {
+    if (!zeug.ohneGrund) kulisse(g, ms / 1000, auftrag === "ABENTEUER" ? ms / 1000 * 30 + 0.01 : 0);
+    g.wenden(184, 248, BLICK[n], zeug.waffe ? BLICK_RUECK[n] : 0); figur(g, s, n, ms, akt, auftrag, { ...zeug, roh: true, ohneGrund: true }); g.gerade(); return;
+  }
   if (g.bereit && g.bereit()) return orkFigur(g, s, n, ms, akt, auftrag, zeug);      // sonst Zeichnung als Rückfall
   const abenteuer = auftrag === "ABENTEUER", narbe = i => (zeug.narben || 0) >>> i & 1;
   const ebene = (name, x, y, groesse, malen) => { if (g.nur) { if (g.nur === name) g.treffer(malen); } else if (!(g.bild && g.bild(name, x, y, groesse))) malen(); };
@@ -2113,9 +2137,9 @@ function duellSzene(g, halb, ms, d) {
   // Boss rechts, gespiegelt
   halb(262 - hiebHaltung(erUhr)[3] * schritt + weg(erWund) - (d.tot ? fall(erWund) * (24 + d.bossStufe * 11) : 0), -erDreh, d.tot ? platt(erWund) : 1 - Math.abs(taumel(erWund)) * 0.07, () =>
     kippen(d.tot ? erWund : -1, d.bossStufe, erDreh, () => figur(g, d.tot || d.a === 2 ? "MUEDE" : d.schiss ? "VERLETZT" : d.a === 0 || erHaut ? "RAUFLUSTIG" : "ZUFRIEDEN", d.bossStufe, ms, null, false,
-      { ...(d.bossTracht || {}), koerper, waffe: d.ab[0] ? 0 : d.waffe, farbe: d.farbe, narben: 0, ohneGrund: true, wer: "boss", dreh: erDreh, hieb: erUhr, treffer: erWund, droht: d.a === 0 })));
+      { ...(d.bossTracht || {}), koerper, waffe: d.ab[0] ? 0 : d.waffe, farbe: d.farbe, narben: 0, ohneGrund: true, roh: true, flach: d.tot, wer: "boss", dreh: erDreh, hieb: erUhr, treffer: erWund, droht: d.a === 0 })));
   halb(100 + hiebHaltung(ichUhr)[3] * schritt - weg(ichWund) + (d.platt ? fall(ichWund) * (24 + d.ich[0] * 11) : 0), ichDreh, d.platt ? platt(ichWund) : sanft("ich", "hoch", duckt ? 0.68 : 1, ms + 700, 55) - Math.abs(taumel(ichWund)) * 0.07, () =>
-    kippen(d.platt ? ichWund : -1, d.ich[0], ichDreh, () => figur(g, d.platt ? "MUEDE" : bruellt ? "RAUFLUSTIG" : d.ich[1].wunde > 1 ? "VERLETZT" : "ZUFRIEDEN", d.ich[0], ms + 700, null, false, { ...d.ich[1], wer: "ich", dreh: ichDreh, hieb: ichUhr, treffer: ichWund })));
+    kippen(d.platt ? ichWund : -1, d.ich[0], ichDreh, () => figur(g, d.platt ? "MUEDE" : bruellt ? "RAUFLUSTIG" : d.ich[1].wunde > 1 ? "VERLETZT" : "ZUFRIEDEN", d.ich[0], ms + 700, null, false, { ...d.ich[1], roh: true, flach: d.platt, wer: "ich", dreh: ichDreh, hieb: ichUhr, treffer: ichWund })));
   // Ansage als Zeichen, nicht nur als Text
   if (neu && d.a === 0) g.stueck("warn", 182, 48, { s: 0.8 + Math.sin(t * 12) * 0.06 });
   else if (neu && d.a === 1) g.stueck("panzer-3", 190, 160, { s: 0.85 });
@@ -2630,7 +2654,7 @@ const mackenListe = s => [...new Set(s.traits)].map(t => [t, mal(s, t)]), stufen
 // Festes Format 23em x 28em = 368 x 448 Punkte wie das Display des Geräts. Nichts scrollt, lange Listen werden geblättert.
 // tasche = { seite, sub: null oder Nummer von Platz/Teil, blatt, wahl }. Steht nie im Spielstand.
 const PLATZ_BILD = ["waffe", "panzer", "krempel", "kopf", "beine"], FARBPLATZ = 5, JE_BLATT = 6;
-const FELD_ORDNUNG = { ruest: [[3, 1, 4], [0, 2, 5]], tracht: [[0, 2, 4], [1, 3, 5]], koerper: [[7, 0, 2, 4], [6, 1, 3, 5]] };   // links, rechts neben der Figur
+const FELD_ORDNUNG = { ruest: [[3, 0, 4], [1, 2, 5]], tracht: [[0, 2, 4], [1, 3, 5]], koerper: [[7, 1, 3, 5], [6, 0, 2, 4]] };   // links, rechts neben der Figur
 const neu = (tag, klasse, text) => { const e = document.createElement(tag); if (klasse) e.className = klasse; if (text !== undefined) e.textContent = text; return e; };
 const zuTun = () => !!(st.auftragEnde || st.tot);        // gerade kein Umbau möglich
 
@@ -2671,11 +2695,12 @@ const farbSymbol = f => { const cv = neu("canvas", "symbol"); cv.width = cv.heig
 
 // Röntgenbild: Körper als blauer Schatten, darauf Knochen, darüber Ersatz (hell) und Verluste (rot)
 function roentgen(cv) {
-  const neu = orkBlatt.orks && orkBlatt.orks.da, [m, l] = mitschrift("", true), zeug = { koerper: st.koerper, fort: wachstum(), ohneGrund: true };
+  const neu = orkBlatt.orks && orkBlatt.orks.da, [m, l] = mitschrift("", true), zeug = { koerper: st.koerper, fort: wachstum(), ohneGrund: true, roh: true };
   figur(m, "ZUFRIEDEN", st.rang, 0, null, false, zeug);
   const hellig = f => (parseInt(f.slice(1, 3), 16) * 3 + parseInt(f.slice(3, 5), 16) * 6 + parseInt(f.slice(5, 7), 16)) / 2550;
   const farbe = (p, hell) => { const h = hellig(p[p.length - 1]); return [...p.slice(0, -1), hell ? (h < 0.13 ? "#0b1519" : hell) : h < 0.2 ? "#132a33" : h < 0.42 ? "#1a3843" : "#224955"]; };
   const B = neu ? orkBau(st.rang, zeug.fort) : bau(st.rang, zeug.fort), halb = B.fx + B.fr + 8, g = einpassen(cv, neu ? [184 - halb, B.cy - B.r * (st.rang > 3 ? 2.2 : 1.4), 184 + halb, 250] : rahmen(l), true);
+  { const c = cv.getContext("2d"); c.translate(368, 0); c.scale(-1, 1); }      // Röntgenbild ebenso gewendet
   if (neu) { figur(g, "ZUFRIEDEN", st.rang, 1000, null, false, zeug); const c = cv.getContext("2d"); c.save(); c.setTransform(1, 0, 0, 1, 0, 0); c.globalCompositeOperation = "source-atop"; c.fillStyle = "rgba(18,54,68,.86)"; c.fillRect(0, 0, cv.width, cv.height); c.restore(); }
   else for (const [f, p, hell] of l) if (!hell) g[f](...farbe(p, ""));
   const k = st.koerper, cx = 184, r = B.r, K = "#9cc9cf", D = "#0b1519";
@@ -2776,7 +2801,7 @@ function feldSeite(box) {                                // Figur in der Mitte, 
   cv.setAttribute("aria-label", koerper ? "Röntgenbild" : "Deine Kreatur mit ihrer Ausrüstung");
   mitte.append(cv);
   if (koerper) { roentgen(cv); const v = verluste(st), p = neu("p", v >= wundenGrenze(st) - 1 ? "gefahr" : "", `Offen: ${v}, tot bei ${wundenGrenze(st)}`); mitte.append(p); }
-  else { const [m, l] = mitschrift(""); figur(m, "ZUFRIEDEN", st.rang, 1000, null, false, { ...aussehen(), ohneGrund: true }); const r = rahmen(l); tasche.figur = { cv, r: [r[0] - 4, r[1] - 6, r[2] + 4, r[3]] };
+  else { const [m, l] = mitschrift(""); figur(m, "ZUFRIEDEN", st.rang, 1000, null, false, { ...aussehen(), ohneGrund: true }); const r = rahmen(l); tasche.figur = { cv, r: [Math.min(r[0], 368 - r[2]) - 4, r[1] - 6, Math.max(r[2], 368 - r[0]) + 4, r[3]] };
     const c = chancen(st, 1); mitte.append(neu("p", "", `Sieg ${c.sieg} %`), neu("p", "", `Wunde ${c.gefahr} %`), tasche.seite === "tracht" ? tascheKnopf("werte", "", ["Werte"], werteZeigen) : neu("p", "matt", NAMEN.abenteuer[0])); tascheMalen(1000); }
   seite.append(spalten[0], mitte, spalten[1]); box.append(seite);
 }
@@ -3040,6 +3065,7 @@ const maler = ctx => ({
   bereit: () => !!(orkBlatt.orks && orkBlatt.orks.da),
   stueck: (name, x, y, o) => orkStueck(ctx, name, x, y, o),
   scheren(y, h, dx, dy) { ctx.save(); ctx.transform(1, 0, -dx / h, 1 - dy / h, dx * y / h, dy * y / h); },      // y bleibt stehen, h darüber wandert um dx/dy
+  wenden(x, y = 0, q = 1, rueck = 0) { ctx.save(); ctx.translate(x + rueck, y); ctx.scale(-q, q); ctx.translate(-x, -y); },
   neigen(x, y, w) { ctx.save(); ctx.translate(x, y); ctx.rotate(w); ctx.translate(-x, -y); }, gerade() { ctx.restore(); },
   grund(weg) {                                    // auf Tour läuft das Bild endlos: Original und Spiegelbild im Wechsel
     const b = orkBlatt.grund; if (!b || !b.da) return false;

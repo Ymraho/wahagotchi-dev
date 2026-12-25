@@ -566,7 +566,7 @@ const GRAFIK = {
   .leiste button .ico { width: 24px; height: 24px; fill: var(--matt); }
   .leiste button:active, .leiste button:focus-visible { border-top-color: var(--senf); outline: none; }
   body { padding-bottom: calc(74px + env(safe-area-inset-bottom)); }
-#stadtKnopf:not([hidden]){display:block;width:100%;margin-top:8px;font-size:18px}.rost{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;margin-bottom:12px}.rost button{font-size:15px;min-height:50px;padding:5px;overflow-wrap:anywhere}.rost small{display:block;color:var(--senf);font-size:13px}.revier{position:relative;overflow:hidden;height:240px;background:#39261c;margin-bottom:8px;isolation:isolate}.revier img{position:absolute;width:256px;height:256px;max-width:none}.revier a{position:absolute;bottom:0;right:0;color:black;background:white;font:12px sans-serif;padding:4px}.revier b,.revier button{position:absolute;transform:translate(-50%,-50%);padding:3px 6px;background:#470f08;color:white;border:2px solid #f6bd54;min-height:28px;font-size:14px}.revier b{left:50%;top:50%;pointer-events:none;background:black}.revier span{position:absolute;left:0;top:0;background:#130e09;color:white;font-size:13px}.rost button:focus-visible{outline:2px solid gold}.stadtrahmen{overflow-x:auto;overscroll-behavior-x:contain;margin-bottom:4px;border:2px solid var(--kante);background:#12100f}.stadtrahmen:focus-visible{outline:2px solid gold}#dlg canvas.stadtbild{display:block;width:540px;max-width:none;height:auto;aspect-ratio:896/600;margin:0 auto;cursor:pointer}
+.schlacht{display:block;width:100%;height:auto;image-rendering:pixelated;margin:6px 0 10px;border:3px solid #1a120d}#stadtKnopf:not([hidden]){display:block;width:100%;margin-top:8px;font-size:18px}.rost{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;margin-bottom:12px}.rost button{font-size:15px;min-height:50px;padding:5px;overflow-wrap:anywhere}.rost small{display:block;color:var(--senf);font-size:13px}.revier{position:relative;overflow:hidden;height:240px;background:#39261c;margin-bottom:8px;isolation:isolate}.revier img{position:absolute;width:256px;height:256px;max-width:none}.revier a{position:absolute;bottom:0;right:0;color:black;background:white;font:12px sans-serif;padding:4px}.revier b,.revier button{position:absolute;transform:translate(-50%,-50%);padding:3px 6px;background:#470f08;color:white;border:2px solid #f6bd54;min-height:28px;font-size:14px}.revier b{left:50%;top:50%;pointer-events:none;background:black}.revier span{position:absolute;left:0;top:0;background:#130e09;color:white;font-size:13px}.rost button:focus-visible{outline:2px solid gold}.stadtrahmen{overflow-x:auto;overscroll-behavior-x:contain;margin-bottom:4px;border:2px solid var(--kante);background:#12100f}.stadtrahmen:focus-visible{outline:2px solid gold}#dlg canvas.stadtbild{display:block;width:540px;max-width:none;height:auto;aspect-ratio:896/600;margin:0 auto;cursor:pointer}
 </style>
 </head>
 <body>
@@ -718,7 +718,7 @@ const GRAFIK = {
 
 <script>
 "use strict";
-const APP_VERSION = "0.15.0-dev";
+const APP_VERSION = "0.16.0-dev";
 
 // <REGELN> ------------------------------------------------------------
 // Grundregeln wie spiel.h in der Firmware. Abenteuer, Wunden, Tod, Werkstatt, Macken und
@@ -789,16 +789,21 @@ const stadtRein = t => [...String(t || '').replace(/ß/g, 'SS').toUpperCase()].f
 const stadtSchild = c => { let t = ''; for (let i = 0; i < STADT_LAENGE && c['n' + i]; i++) t += STADT_ZEICHEN[c['n' + i] - 1]; return t.trim() || 'SCHROTTSTADT'; };
 const stadtName = c => stadtSchild(c).toLowerCase().replace(/(^|[ \-.&])(\S)/g, (_, a, b) => a + b.toUpperCase());
 const stadtTaufen = (c, t) => { const n = stadtRein(t); for (let i = 0; i < STADT_LAENGE; i++) c['n' + i] = i < n.length ? STADT_ZEICHEN.indexOf(n[i]) + 1 : 0; };
-const stadtKeys = Object.keys(stadtMax), neueStadt = () => Object.fromEntries(stadtKeys.map(k => [k, 0]));
+const stadtKeys = Object.keys(Object.assign(stadtMax, { tor: 1, ang: 129600, welle: 40, sturm: 1000000, wehr: 1000000, fb: 3, f0: 3, f1: 3, f2: 3, f3: 3, f4: 3 })), neueStadt = () => Object.fromEntries(stadtKeys.map(k => [k, 0]));
+// Belagerung (Format 11, Felder am Ende von stadtKeys): tor = Feind steht am Tor, ang = Sekunden bis dahin, welle = Stärke, sturm = laufende Nummer, wehr = abgewehrt, f0-f4 = Front je Truppe, fb = Front vom Boss
+const STURM_ALLE = 129600, STURM_WARN = 43200, WELLE_MAX = 40, STURM_FELDER = 11;
 const limit = c => [100, 250, 600, 1500][c.b2], menge = (c, i) => Math.ceil(c['t' + i] / leben[i]), bedarf = c => ration.reduce((a, v, i) => a + v * Math.ceil(menge(c, i) / 5), 0);
 function stadtZeit(s, sek) {
     const c = s.stadt;
     if (!c || c.ort !== 1 || s.tot)
         return;
     while (sek > 0) {
-        const dt = Math.min(sek, c.rest || sek, 3600);
+        if (!c.ang && !c.tor && c.besiegt) c.ang = STURM_ALLE;      // erst wer einen Vorposten erobert hat, bekommt Besuch
+        const dt = Math.min(sek, c.rest || sek, c.ang || sek, 3600);
         sek -= dt;
-        const ertrag = (feld, rate) => { const n = c[feld] + dt * rate; c[feld] = n % 86400; return Math.floor(n / 86400); };
+        const zu = c.tor;                                          // belagert: nichts kommt rein, nichts wird gefressen
+        if (c.ang && (c.ang -= dt) === 0) c.tor = 1;
+        const ertrag = (feld, rate) => { if (zu && feld !== 'heil') return 0; const n = c[feld] + dt * rate; c[feld] = n % 86400; return Math.floor(n / 86400); };
         const plus = (v, n) => v + Math.min(n, Math.max(0, limit(c) - v));
         s.schrott = plus(s.schrott, ertrag('metall', [0, 10, 20, 40][c.b0]));
         const f = ertrag('essen', [0, 12, 24, 48][c.b1]);
@@ -829,8 +834,47 @@ function stadtZeit(s, sek) {
         }
     }
 }
+// ---- Belagerung: drei Fronten gleichzeitig, zwei gewonnene reichen. Ein Zweikampf nach dem anderen, Chance = eigene Stärke / (eigene + fremde).
+function ansturm(s) {                                          // steht fest, sobald die Späher ihn melden: Neuladen ändert nichts
+  const c = s.stadt, w = wuerfel((Math.imul(c.sturm + 1, 2654435761) ^ s.geburt) | 1), teil = [5, 3, 2]; w(9); w(9);
+  for (let i = 2; i > 0; i--) { const j = w(i + 1); [teil[i], teil[j]] = [teil[j], teil[i]]; }
+  return teil.map(a => ({ st: 3 + Math.floor(c.welle / 4), wp: Math.max(1, Math.round((8 + 5 * c.welle) * a / 10)) }));
+}
+const bossKannWehren = s => !beschaeftigt(s) && s.energie >= 10 && s.zustand >= 25 && s.wunde < 3;
+function frontHaufen(s, f) {                                   // Schwache zuerst: sie fangen die Schläge für die Starken ab
+  const c = s.stadt, h = [];
+  for (let i = 0; i < 5; i++) if (c['f' + i] === f + 1 && c['t' + i]) h.push({ i, wp: c['t' + i], st: (2 + i + c.b3 + c.b11 / 2) * (c.hunger ? 0.75 : 1) + (s.glaube >= 80 ? 0.5 : 0) });
+  if (c.fb === f + 1 && bossKannWehren(s)) h.push({ i: 5, wp: 6, st: 6 + (s.waffe && s.koerper[3] !== 1 ? 2 : 0) + c.b11 / 2 });
+  return h;
+}
+function sturmKampf(s, wurf) {
+  const verlust = [0, 0, 0, 0, 0, 0], fronten = ansturm(s).map((an, f) => {
+    const h = frontHaufen(s, f), spur = []; let wp = an.wp, rest = h.reduce((a, x) => a + x.wp, 0); spur.push([rest, wp]);
+    while (wp && rest) { const a = h.find(x => x.wp); if (wurf(1000) < 1000 * a.st / (a.st + an.st)) wp--; else { a.wp--; rest--; verlust[a.i]++; } spur.push([rest, wp]); }
+    return { sieg: !wp, spur };
+  });
+  return { fronten, verlust, sieg: fronten.filter(f => f.sieg).length > 1 };
+}
+function sturmChance(s) { const w = wuerfel(s.stadt.sturm * 2 + 4711); let n = 0; for (let i = 0; i < 200; i++) if (sturmKampf(s, w).sieg) n++; return Math.round(n / 2); }
+function sturmEnde(s, sieg) {                                  // danach ist Ruhe bis zum nächsten Ansturm
+  const c = s.stadt; c.tor = 0; c.ang = STURM_ALLE; c.sturm = Math.min(1000000, c.sturm + 1);
+  c.welle = grenze(c.welle + (sieg ? 1 : -1), 0, WELLE_MAX); if (sieg) c.wehr = Math.min(1000000, c.wehr + 1);
+}
+function sturmAbwehren(s, wurf) {
+  const c = s.stadt; if (c.ort !== 1 || !c.tor || s.tot) return null;
+  const mit = c.fb && bossKannWehren(s), b = sturmKampf(s, wurf), vorher = trupp.map((_, i) => menge(c, i));
+  for (let i = 0; i < 5; i++) c['t' + i] -= b.verlust[i];
+  b.tot = trupp.map((_, i) => vorher[i] - menge(c, i));
+  if (mit) { s.energie -= 10; if (b.verlust[5] === 6) s.zustand = Math.max(10, s.zustand - 10); }
+  b.bossRaus = mit && b.verlust[5] === 6;
+  if (b.sieg) { b.schrott = 20 + 8 * c.welle; b.futter = 5 + 2 * c.welle; s.schrott += b.schrott; s.futter += b.futter; s.glaube = Math.min(100, s.glaube + 5); }
+  else { b.schrott = -Math.floor(s.schrott / 4); b.futter = -Math.floor(s.futter / 4); s.schrott += b.schrott; s.futter += b.futter; }
+  sturmEnde(s, b.sieg); return b;
+}
+const tributPreis = s => Math.max(20, Math.floor(s.schrott * 0.15));
+function tributZahlen(s) { const c = s.stadt, n = tributPreis(s); if (c.ort !== 1 || !c.tor || s.schrott < n) return false; s.schrott -= n; const w = c.welle; sturmEnde(s, false); c.welle = w; return true; }
 function uebernahme(s) { const c = s.stadt; if (c?.ort !== 1)
-    return; c.ort = 2; c.chef = (s.name + 17) % 144; c.reserve = s.schrott; c.vorrat = s.futter; c.versuche = 0; c.kurs = 7; s.schrott = s.futter = 0; }
+    return; c.ort = 2; c.chef = (s.name + 17) % 144; c.reserve = s.schrott; c.vorrat = s.futter; c.versuche = c.tor = c.ang = 0; c.kurs = 7; s.schrott = s.futter = 0; }
 function rueckgabe(s, sieg) {
     const c = s.stadt;
     if (c.ort !== 2 || s.rang !== 5 || s.tot)
@@ -1377,7 +1421,7 @@ function erfolgePruefen(s, b, u) {
 
 // <FORMAT> ------------------------------------------------------------
 // Spielstand-Datei, Version 7 (liest auch Version 1 bis 6). Beschreibung: SPIELSTAND.md
-const FORMAT = "krawallgotchi", FORMAT_VERSION = 10;
+const FORMAT = "krawallgotchi", FORMAT_VERSION = 11;
 const FELDER_V1 = ["version", "fraktion", "nummer", "zeit", "auftragRest", "xp", "futter",
                 "satt", "energie", "laune", "zustand", "krawall", "schlaeft"];
 const FELDER_V2 = [...FELDER_V1, "auftragArt", "wunde", "heilung", "narben", "verband", "besitz", "waffe", "panzer", "krempel"];
@@ -1453,14 +1497,14 @@ function auspacken(text) {
   const max = d.version < 3 ? OBERGRENZE : OBERGRENZE_V3, passt = (x, m) => Number.isInteger(x) && x >= 0 && x <= m;
   for (const f of felder(d)) {
     if (!LISTE[f] || d.version < 3) { if (!passt(d[f], max[f])) kaputt(f); continue; }
-    const [n0, m] = LISTE[f], n = f === "stadt" && d.version === 7 ? n0 - STADT_LAENGE : n0;     // Format 7 hatte noch keinen Stadtnamen
+    const [n0, m] = LISTE[f], n = f === "stadt" && d.version < 11 ? n0 - STURM_FELDER - (d.version === 7 ? STADT_LAENGE : 0) : n0;     // Format 7 ohne Stadtnamen, bis 10 ohne Belagerung
     if (!Array.isArray(d[f]) || (n < 0 ? d[f].length > -n : d[f].length !== n) || !d[f].every(x => passt(x, m))) kaputt(f);
   }
   if (d.pruefsumme !== pruefsumme(d)) throw new Error("Die Prüfsumme passt nicht. Der Spielstand ist beschädigt oder wurde verändert.");
   if (d.version === 2) PLAETZE.forEach((p, i) => { if (d[p] && (Math.trunc((d[p] - 1) / 4) !== i || !(d.besitz >>> (d[p] - 1) & 1))) kaputt(p); });
   d = umwandeln(d);
   if(d.version<7)d.stadt=stadtKeys.map(()=>0);
-  else if(d.version===7)d.stadt=[...d.stadt,...Array(STADT_LAENGE).fill(0)];
+  else if(d.version<11)d.stadt=[...d.stadt,...Array(stadtKeys.length-d.stadt.length).fill(0)];
   if (d.version < 10 || !d.tracht) { d.tracht = []; d.jagd = [0, 0, 0, 0]; }
   if (d.tracht.length % TRACHT_LANG) kaputt("tracht");
   if (d.chronik.length % EINTRAG) kaputt("chronik");
@@ -1476,7 +1520,7 @@ function auspacken(text) {
     || x[3] && s.tracht.some((y, j) => j < i && y[3] && trachtPlatz(y) === trachtPlatz(x)))) kaputt("tracht");
   s.chronik = stuecke(d.chronik, EINTRAG); s.ahnen = stuecke(d.ahnen, GRAB);
   const c=s.stadt=Object.fromEntries(stadtKeys.map((k,i)=>[k,d.stadt[i]]));
-  if(stadtKeys.some(k=>!passt(c[k],stadtMax[k]))||!!c.auftrag!==!!c.rest||c.ort===1&&(s.rang!==5||s.tot)||c.auftrag&&c.auftrag<=13&&c['b'+(c.auftrag-1)]>=3)kaputt('Stadt');
+  if(stadtKeys.some(k=>!passt(c[k],stadtMax[k]))||!!c.auftrag!==!!c.rest||c.tor&&(c.ang||c.ort!==1)||c.ort===1&&(s.rang!==5||s.tot)||c.auftrag&&c.auftrag<=13&&c['b'+(c.auftrag-1)]>=3)kaputt('Stadt');
   for(let i=0;i<5;i++)if(menge(c,i)+(c.auftrag===14+i?5:0)>10*c['b'+(5+i)])kaputt('Truppen');
   if(VORSCHAU&&s.schlaeft)s.schlafBis=s.zeit+3;
   const [fa, fb, fr] = s.flickwerk;
@@ -2215,6 +2259,7 @@ if(VORSCHAU&&ablage&&!lies('beginn')&&!lies('a')&&!lies('b'))try{
 }catch{warnung('Kopie fehlgeschlagen. Bitte den alten Stand exportieren.')}
 let st = laden();
 if(st&&!lies('vor7'))for(const k of ['a','b'])try{const raw=lies(k);if(raw&&JSON.parse(raw).version<7&&auspacken(raw).nummer===st.nummer)schreib('vor7',raw)}catch{}
+if(st&&!lies('vor11'))for(const k of ['a','b'])try{const raw=lies(k);if(raw&&JSON.parse(raw).version<11&&auspacken(raw).nummer===st.nummer)schreib('vor11',raw)}catch{}
 if (st && !st.geburt) st.geburt = Math.min(Number(lies("beginn")) || st.zeit, st.zeit);
 let erstesMal = false;                             // ganz neu: Lehrgang anbieten, auch wenn er beim ersten Mal unterbrochen wurde
 if (!st) { erstesMal = !lies("beginn"); st = neuesSpiel(jetzt(), Math.floor(Math.random() * 144)); if (ablage && !lies("beginn")) try { schreib("beginn", String(jetzt())); } catch {} }
@@ -2996,7 +3041,7 @@ const setze = (el, t) => { if (el.textContent !== t) el.textContent = t; };
 function laune() { const s = stimmung(st); return Date.now() < stolzBis && s !== "SCHLAEFT" ? "STOLZ" : s; }
 function anzeigen() {
   $('stadtKnopf').hidden=!!lehre||!!st.tot||(!st.stadt.ort&&st.rang!==5);
-  $('stadtKnopf').textContent=stadtName(st.stadt)+(st.stadt.ort===2?' · besetzt':st.stadt.rest?' · '+st.stadt.rest+' s':' · Waaagh!');
+  $('stadtKnopf').textContent=stadtName(st.stadt)+(st.stadt.ort===2?' · besetzt':st.stadt.tor?' · FEIND AM TOR!':st.stadt.rest?' · '+st.stadt.rest+' s':' · Waaagh!');
   const n = st.rang, s = laune(), xp = STUFEN_XP[st.fraktion], reif = duellReif(st);
   const wName = kreaturName(st.name) + (st.eisen ? " (Eisen)" : "");
   setze($("rang"), NAMEN.stufen[n]); setze($("wer"), wName); setze($("wer2"), wName);
@@ -3224,6 +3269,7 @@ $("kMehr").onclick = () => {
   const tasten = [];
   let alt = null; try { alt = auspacken(lies("sicherung") || ""); } catch {}
   if (alt) tasten.push(["Vorherigen Spielstand zurückholen", () => dialog("Zurückholen?", vergleich(st, alt), [["Zurückholen", () => uebernehmen(alt, "Der vorherige Spielstand ist wieder da."), true], ["Abbrechen"]])]);
+  if(lies('vor11'))tasten.push(['Sicherung vor dem Belagerungs-Update',()=>herunterladen(lies('vor11'),'krawall-vor11.json')]);
   if(lies('vor7'))tasten.push(['Sicherung vor dem Stadt-Update',()=>herunterladen(lies('vor7'),'krawall-vor7.json')]);
   if(VORSCHAU&&!lehre&&!st.tot&&!beschaeftigt(st))tasten.push(['Dev: Oberboss testen',devBoss]);
   if(st.stadt.ort||st.rang===5)tasten.push([stadtName(st.stadt),stadt]);
@@ -3412,8 +3458,9 @@ function stadt() {
     }
     if (c.hunger)
         absatz(box, 'Hunger! Schwächere Treffer. Futter beschaffen.');
-    raster(box, [['Bauen', buden.filter((_, i) => c['b' + i]).length + ' / 13', bauen], ['Armee', zahl(c) + ' Kämpfer', armee], ['Karte', 'OpenStreetMap', () => karte()], ['Waaagh!', 'Bosse & Beute', ziele]]);
-    dialog(stadtName(c), box, [['Stadt umbenennen', umbenennen], ['Endgame-Lehrgang', () => stadtKurs(0)], ['Schließen']]);
+    if (c.tor) absatz(box, 'BELAGERT! Der Feind wartet am Tor. Bis zur Schlacht kommt nichts rein.');
+    raster(box, [['Bauen', buden.filter((_, i) => c['b' + i]).length + ' / 13', bauen], ['Armee', zahl(c) + ' Kämpfer', armee], ['Karte', 'OpenStreetMap', () => karte()], ['Waaagh!', 'Bosse & Beute', ziele], ['Stadt verteidigen', sturmText(c), abwehr]]);
+    dialog(stadtName(c), box, [...(c.tor ? [['Zur Schlacht', abwehr, true]] : []), ['Stadt umbenennen', umbenennen], ['Endgame-Lehrgang', () => stadtKurs(0)], ['Schließen']]);
 }
 $('stadtKnopf').onclick = stadt;
 const bauText = c => c.rest ? (c.auftrag <= 13 ? buden[c.auftrag - 1] : trupp[c.auftrag - 14]) + ' · noch ' + c.rest + ' s' : 'Fertig!', zahl = c => trupp.reduce((a, _, i) => a + menge(c, i), 0);
@@ -3528,6 +3575,67 @@ function sperre(c, i) { if (c.ort !== 1 || st.tot || st.rang !== 5)
     return 'Erst beide Hauptleute'; if (!trupp.some((_, j) => c['p' + j] && menge(c, j)))
     return 'Keine Truppen aufgestellt'; if (beschaeftigt(st) || st.energie < 15 || st.satt < 15 || st.zustand < 25 || st.wunde >= 3)
     return 'Boss beschäftigt oder nicht fit'; return ''; }
+const frontNamen = ['Linke Flanke', 'Haupttor', 'Rechte Flanke'], frontOrt = n => n ? frontNamen[n - 1] : 'Nicht dabei';
+const stunden = z => z >= 3600 ? Math.ceil(z / 3600) + ' h' : Math.max(1, Math.ceil(z / 60)) + ' min';
+const sturmText = c => c.tor ? 'Feind am Tor!' : !c.ang ? 'Alles ruhig' : c.ang <= STURM_WARN ? 'Angriff in ' + stunden(c.ang) : 'Ruhe';
+const sturmStufe = c => c.ort !== 1 ? 0 : c.tor ? 2 : c.ang && c.ang <= STURM_WARN ? 1 : 0;
+let sturmGemeldet = 0;
+function sturmMelden() { const n = sturmStufe(st.stadt); if (n > sturmGemeldet) sagen(n === 2 ? 'Feind am Tor! Ab in die Stadt!' : 'Späher: Angriff in ' + stunden(st.stadt.ang) + '!', 6000); sturmGemeldet = n; }
+const lage = (h, an) => { const a = h.reduce((n, x) => n + x.wp * x.st, 0), b = an.wp * an.st; return !a ? 'UNBESETZT' : a >= b * 1.5 ? 'Überlegen' : a >= b * 1.1 ? 'Leicht vorn' : a > b * 0.9 ? 'Ausgeglichen' : a > b * 0.6 ? 'Schwächer' : 'Hoffnungslos'; };
+function abwehr() {
+    aufholen(); const c = st.stadt; if (c.ort !== 1) return stadt();
+    const zurueck = [heimat], box = kasten();
+    if (VORSCHAU && !c.tor) zurueck.unshift(['Dev: Angriff sofort', () => { c.ang = 0; c.tor = 1; stadtSpeichern(); abwehr(); }]);
+    if (!sturmStufe(c)) return dialog('Stadt verteidigen', (c.ang ? 'Gerade ist Ruhe. Späher melden den nächsten Angriff zwölf Stunden vorher.' : 'Noch traut sich keiner her. Sobald du den ersten Vorposten eroberst, wollen Rivalen deine Stadt.') + '\n\nAbgewehrt: ' + c.wehr + '. Der Feind wartet am Tor, bis du da bist. In deiner Abwesenheit geht nichts verloren.', zurueck);
+    if (!trupp.some((_, i) => c['f' + i]) && !c.fb) { trupp.forEach((_, i) => { c['f' + i] = 1 + i % 3; }); c.fb = 2; }      // erste Aufstellung, umstellen kann man immer
+    const an = ansturm(st), kann = bossKannWehren(st), chance = sturmChance(st), wer = kreaturName((c.sturm * 37 + st.geburt) % 144);
+    absatz(box, wer + (c.tor ? ' steht am Tor!' : ' kommt in ' + stunden(c.ang) + '.') + ' Gewinne zwei von drei Fronten.');
+    schlachtfeld(box, an.map((x, f) => { const h = frontHaufen(st, f); return { h, spur: [[h.reduce((a, y) => a + y.wp, 0), x.wp]] }; }));
+    box.append(liste(an.map((x, f) => { const h = frontHaufen(st, f); return `${frontNamen[f]}: ${h.reduce((a, y) => a + y.wp, 0)} WP gegen ${x.wp} WP (Stärke ${x.st}) · ${lage(h, x)}`; })));
+    absatz(box, 'Siegchance: etwa ' + chance + ' %. Truppe antippen, um die Front zu wechseln:');
+    const weiter = k => () => { c[k] = (c[k] + 1) % 4; stadtSpeichern(); abwehr(); };
+    raster(box, [...trupp.map((n, i) => [`${n} · ${menge(c, i)}`, menge(c, i) ? `${frontOrt(c['f' + i])} · ${c['t' + i]} WP` : 'Keine ausgebildet', weiter('f' + i), !menge(c, i)]), ['Du selbst', kann ? frontOrt(c.fb) + ' · 10 Saft' : 'Beschäftigt oder nicht fit', weiter('fb'), !kann]]);
+    const preis = tributPreis(st);
+    dialog(c.tor ? 'Kriegsbericht' : 'Späherbericht', box, [...(c.tor ? [['Schlacht beginnen\nVerlierst du, ist ein Viertel der Vorräte weg', () => sturmLos(wer), true, false, 'f-rot'], [`Tribut zahlen\n${preis} Schrott, dann ziehen sie ab`, () => { if (tributZahlen(st)) { stadtSpeichern(); stadt(); } }, false, st.schrott < preis]] : []), ...zurueck]);
+}
+function sturmLos(wer) {
+    aufholen(); if (!st.stadt.tor || st.stadt.ort !== 1) return stadt();
+    const haufen = [0, 1, 2].map(f => frontHaufen(st, f)), b = sturmAbwehren(st, wuerfel(saatNeu())); stadtSpeichern(); sturmGemeldet = 0;      // erst speichern, dann zeigen: Zumachen ändert nichts mehr
+    const box = kasten(); let fertig = false;
+    const ergebnis = () => { if (fertig) return; fertig = true;
+        const tot = b.tot.map((n, i) => n ? n + ' ' + trupp[i] : '').filter(Boolean).join(', ');
+        dialog(b.sieg ? 'Stadt gehalten!' : 'Geplündert!', liste([...b.fronten.map((f, i) => `${frontNamen[i]}: ${f.sieg ? 'gehalten' : 'überrannt'}`), 'Gefallen: ' + (tot || 'keiner'), ...(b.bossRaus ? ['Du hast ordentlich kassiert: 10 Blech weniger'] : []), b.sieg ? `Beute: +${b.schrott} Schrott · +${b.futter} Gammel` : `${wer} nimmt mit: ${-b.schrott} Schrott · ${-b.futter} Gammel. Gebäude stehen noch.`]), [['Zur Stadt', stadt, true]]); };
+    schlachtfeld(box, b.fronten.map((f, i) => ({ h: haufen[i], spur: f.spur, sieg: f.sieg })), ergebnis);
+    dialog('Schlacht um ' + stadtName(st.stadt), box, [['Ergebnis zeigen', ergebnis, true]]);
+}
+// Drei Fronten als Streifen: links die eigenen, rechts der Feind. spur = [eigene, fremde] Wundpunkte nach jedem Zweikampf
+const FELD_FIGUR = [[0, 0.38, 1], [1, 0.33, 2], [2, 0.28, 3], [3, 0.27, 4], [4, 0.26, 3], [5, 0.27, 4]];      // Truppe: Stufe, Größe, Waffe
+function schlachtfeldMalen(g, stelle, fronten, q, t, ich) {
+    fronten.forEach(({ h, spur, sieg }, f) => {
+        const y = f * 84, i = Math.min(spur.length - 1, Math.floor(q * (spur.length - 1) + 1e-6)), [a, b] = spur[i], [a0, b0] = spur[0], laeuft = i < spur.length - 1 && q > 0, aus = spur.length > 1 && i === spur.length - 1 || q >= 1;
+        g.fillRect(0, y, 368, 84, ['#26363a', '#223135', '#1f2c30'][f]); g.fillRect(0, y + 64, 368, 20, '#4a3526'); g.fillRect(0, y + 64, 368, 2, '#5e4631'); for (let k = 0; k < 23; k++) g.fillRect((k * 53 + f * 31) % 366, y + 68 + k * 7 % 13, 3, 2, k % 3 ? '#66503a' : '#2c2018');
+        const n = (v, v0, m) => v ? Math.max(1, Math.round(v / Math.max(1, v0) * m)) : 0, arten = h.flatMap(x => Array(Math.max(1, Math.round(x.wp / Math.max(1, a0) * 5))).fill(x.i)).slice(0, 6);
+        const eigen = n(a, a0, arten.length), m0 = Math.min(6, 2 + Math.ceil(b0 / 12)), fremd = n(b, b0, m0);
+        const kerl = (art, x, k, sp, zeug) => { const [stufe, gross] = FELD_FIGUR[art]; stelle(x, y + 79 - k % 2 * 4, gross, sp, () => figur(g, laeuft ? 'RAUFLUSTIG' : aus ? 'STOLZ' : 'ZUFRIEDEN', stufe, t * 1000 + k * 370, null, null, { ohneGrund: true, roh: true, hieb: laeuft ? (t * 1000 + k * 260) % 1100 : -1, einzeln: true, ...zeug })); };
+        for (let k = eigen - 1; k >= 0; k--) { const art = arten[arten.length - 1 - k]; kerl(art, 150 - k * 24, k, 1, art === 5 && ich ? ich : { waffe: FELD_FIGUR[art][2], tracht: Array(6).fill(5) }); }
+        for (let k = fremd - 1; k >= 0; k--) { const art = (k * 2 + f + 2) % 5; kerl(art, 218 + k * 24, k + 1, -1, { waffe: FELD_FIGUR[art][2], tracht: Array(6).fill(8) }); }
+        g.fillRect(6, y + 3, 150, 5, '#120d0a'); g.fillRect(212, y + 3, 150, 5, '#120d0a');
+        const m = Math.max(a0, b0, 1); g.fillRect(156 - 150 * a / m, y + 4, 150 * a / m, 3, '#7fae3c'); g.fillRect(212, y + 4, 150 * b / m, 3, '#c0392b');
+        if (aus) g.fillRect(172, y + 2, 24, 7, sieg ? '#7fae3c' : '#c0392b');
+        if (f) g.fillRect(0, y - 1, 368, 2, '#120d0a');
+    });
+}
+function schlachtfeld(box, fronten, fertig) {
+    const el = document.createElement('canvas'), c = el.getContext('2d'), g = maler(c), lang = fertig ? Math.min(6000, 1500 + Math.max(...fronten.map(f => f.spur.length)) * 60) : 0;
+    el.width = 736; el.height = 504; el.className = 'schlacht'; el.setAttribute('role', 'img');
+    el.setAttribute('aria-label', fronten.map((f, i) => `${frontNamen[i]}: ${f.spur[0][0]} gegen ${f.spur[0][1]} Wundpunkte`).join(', '));
+    const ich = aussehen(), stelle = (x, y, m, sp, malen) => { const o = Math.floor(y / 84) * 168; c.save(); c.beginPath(); c.rect(0, o + 18, 736, 150); c.clip(); c.setTransform(2 * m * sp, 0, 0, 2 * m, 2 * (x - 184 * m * sp), 2 * (y - 248 * m)); malen(); c.restore(); };
+    const male = (q, t) => { c.setTransform(2, 0, 0, 2, 0, 0); c.imageSmoothingEnabled = false; schlachtfeldMalen(g, stelle, fronten, q, t, ich); };
+    male(fertig && ruhig.matches ? 1 : 0, 0); box.append(el);
+    if (!fertig || ruhig.matches) return;
+    let start = 0, letzt = 0; const lauf = ms => { if (start && !el.isConnected) return; start ||= ms; if (ms - letzt < 30) return requestAnimationFrame(lauf); letzt = ms; const q = (ms - start) / lang; male(Math.min(1, q), ms / 1000); if (q < 1.12) requestAnimationFrame(lauf); else if ($('dlg').open) fertig(); };
+    requestAnimationFrame(lauf);
+}
 const feind = [4, 14, 32, 88, 135, 215];
 function ziele() { aufholen(); const c = st.stadt; if (c.ort !== 1)
     return stadt(); dialog('Waaagh! · Kriegsrat', 'Einsatz: 15 Saft, 5 Wampe. Mindestens 15 Wampe und 25 Blech. Gefallene bleiben weg. Jedes Ziel gibt einmal Beute. Die Liste funktioniert offline.', [...zielNamen.map((n, i) => [(i + 1) + ' · ' + n + '\n' + (sperre(c, i) || feind[i] + ' Wundpunkte'), () => dialog(n, aufstellung(c) + '\nAngriff mit echten Verlusten?', [['Angreifen', () => schlacht(i, false), true], ['Abbrechen', ziele]]), false, !!sperre(c, i)]), ['Aufstellung', armee], ['Übung ohne Verluste', () => schlacht(0, true)], heimat]); }
@@ -3604,7 +3712,7 @@ function takt() {
   aufholen();
   if(bau&&!st.stadt.rest){speichern();sagen('Bauhof: Fertig!');if($('dlg').open&&[stadtName(st.stadt),'Bauhof','Deine Horde'].includes($('dlgTitel').textContent))stadt()}
   const countdown=document.querySelector?.('#bauRest');if(countdown){countdown.textContent=bauText(st.stadt);$('stadtBild')?.malen?.()}
-  auftragPruefen();
+  auftragPruefen(); sturmMelden();
   if (Date.now() - letztesSpeichern > 300000) { erfolgeMelden(); speichern(); }
   anzeigen();
 }

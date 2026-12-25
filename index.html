@@ -534,6 +534,7 @@ const GRAFIK = {
   .leiste button .ico { width: 24px; height: 24px; fill: var(--matt); }
   .leiste button:active, .leiste button:focus-visible { border-top-color: var(--senf); outline: none; }
   body { padding-bottom: calc(74px + env(safe-area-inset-bottom)); }
+#stadtKnopf:not([hidden]){display:block;width:100%;margin-top:8px;font-size:18px}.rost{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;margin-bottom:12px}.rost button{font-size:15px;min-height:50px;padding:5px;overflow-wrap:anywhere}.rost small{display:block;color:var(--senf);font-size:13px}.revier{position:relative;overflow:hidden;height:240px;background:#39261c;margin-bottom:8px;isolation:isolate}.revier img{position:absolute;width:256px;height:256px;max-width:none}.revier a{position:absolute;bottom:0;right:0;color:black;background:white;font:12px sans-serif;padding:4px}.revier b,.revier button{position:absolute;transform:translate(-50%,-50%);padding:3px 6px;background:#470f08;color:white;border:2px solid #f6bd54;min-height:28px;font-size:14px}.revier b{left:50%;top:50%;pointer-events:none;background:black}.revier span{position:absolute;left:0;top:0;background:#130e09;color:white;font-size:13px}.rost button:focus-visible{outline:2px solid gold}#dlg canvas.stadtbild{width:100%;image-rendering:pixelated;background:#180f12;margin-bottom:8px}
 </style>
 </head>
 <body>
@@ -582,6 +583,7 @@ const GRAFIK = {
   <div class="xp" id="xp" role="progressbar" aria-label="Erfahrung bis zur nächsten Stufe" aria-valuemin="0" aria-valuemax="100"><i></i></div>
   <canvas id="bild" width="736" height="524" role="img" aria-label="Deine Kreatur"></canvas>
   <div class="spruch laut" id="spruch"></div>
+  <button id="stadtKnopf" class="haupt" hidden>Schrottstadt</button>
   <button id="kDuell" class="haupt duellknopf" hidden></button>
 </main>
 <div id="ansage" role="status" style="position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)"></div>
@@ -684,7 +686,7 @@ const GRAFIK = {
 
 <script>
 "use strict";
-const APP_VERSION = "0.9.1-dev";
+const APP_VERSION = "0.10.0-dev";
 
 // <REGELN> ------------------------------------------------------------
 // Grundregeln wie spiel.h in der Firmware. Abenteuer, Wunden, Tod, Werkstatt, Macken und
@@ -736,8 +738,73 @@ const ZAEHLER = ["touren", "siege", "pleiten", "folge", "ohneFund", "gammel", "s
 const STUNDEN = ["schlaf", "wach", "blech"];
 
 const grenze = (v, a, b) => v < a ? a : (v > b ? b : v);
+// Stadt: kompakte, feste Reihenfolge im Export. Zeiten in Sekunden, Koordinaten in 1/10000 Grad mit Offset.
+const stadtMax = { ort: 2, breite: 1700000, laenge: 3600000, kurs: 7, versuche: 5, besiegt: 63, zug: 1000000, auftrag: 18, rest: 28800, metall: 86399, essen: 86399, abbuchung: 86399, heil: 86399, hunger: 86400, reserve: 4294967295, vorrat: 4294967295, chef: 143 };
+for (let i = 0; i < 13; i++)
+    stadtMax['b' + i] = 3;
+const trupp = ['Rotzlinge', 'Klaufinga', 'Kloppa', 'Panzerschrott', 'Krachmeister'], leben = [1, 1, 2, 3, 4], ration = [1, 2, 3, 4, 6], preisTrupp = [10, 25, 50, 90, 150];
+for (let i = 0; i < 5; i++) {
+    stadtMax['t' + i] = 30 * leben[i];
+    stadtMax['p' + i] = 3;
+}
+const stadtKeys = Object.keys(stadtMax), neueStadt = () => Object.fromEntries(stadtKeys.map(k => [k, 0]));
+const limit = c => [100, 250, 600, 1500][c.b2], menge = (c, i) => Math.ceil(c['t' + i] / leben[i]), bedarf = c => ration.reduce((a, v, i) => a + v * Math.ceil(menge(c, i) / 5), 0);
+function stadtZeit(s, sek) {
+    const c = s.stadt;
+    if (!c || c.ort !== 1 || s.tot)
+        return;
+    while (sek > 0) {
+        const dt = Math.min(sek, c.rest || sek, 3600);
+        sek -= dt;
+        const ertrag = (feld, rate) => { const n = c[feld] + dt * rate; c[feld] = n % 86400; return Math.floor(n / 86400); };
+        const plus = (v, n) => v + Math.min(n, Math.max(0, limit(c) - v));
+        s.schrott = plus(s.schrott, ertrag('metall', [0, 10, 20, 40][c.b0]));
+        const f = ertrag('essen', [0, 12, 24, 48][c.b1]);
+        // Verbrauch separat, damit kleine Armeen nicht bereits nach Sekunden zahlen.
+        let netto = f - ertrag('abbuchung', bedarf(c));
+        if (netto < 0 && s.futter < -netto)
+            c.hunger = Math.min(86400, c.hunger + 21600);
+        else if (s.futter + netto > 0)
+            c.hunger = Math.max(0, c.hunger - dt * 2);
+        s.futter = Math.max(0, plus(s.futter, netto));
+        let heil = ertrag('heil', c.b4);
+        for (let i = 4; i >= 0 && heil; i--) {
+            const d = Math.min(heil, menge(c, i) * leben[i] - c['t' + i]);
+            c['t' + i] += d;
+            heil -= d;
+        }
+        if (c.rest && (c.rest -= dt) === 0) {
+            const j = c.auftrag - 1;
+            if (j < 13)
+                c['b' + j]++;
+            else {
+                const i = j - 13;
+                c['t' + i] += 5 * leben[i];
+                if (!c['p' + i])
+                    c['p' + i] = 1;
+            }
+            c.auftrag = 0;
+        }
+    }
+}
+function uebernahme(s) { const c = s.stadt; if (c?.ort !== 1)
+    return; c.ort = 2; c.chef = (s.name + 17) % 144; c.reserve = s.schrott; c.vorrat = s.futter; c.versuche = 0; c.kurs = 7; s.schrott = s.futter = 0; }
+function rueckgabe(s, sieg) {
+    const c = s.stadt;
+    if (c.ort !== 2 || s.rang !== 5 || s.tot)
+        return;
+    if (!sieg) {
+        c.versuche = Math.min(5, c.versuche + 1);
+        return;
+    }
+    c.ort = 1;
+    s.schrott = Math.min(4294967295, s.schrott + c.reserve);
+    s.futter = Math.min(4294967295, s.futter + c.vorrat);
+    c.reserve = c.vorrat = c.versuche = 0;
+}
+
 function neuesSpiel(jetzt, name = 0) {
-  return { fraktion: 0, nummer: 0, zeit: jetzt, auftragEnde: 0, xp: 0, futter: 0,
+  return { stadt: neueStadt(), fraktion: 0, nummer: 0, zeit: jetzt, auftragEnde: 0, xp: 0, futter: 0,
            satt: 60, energie: 80, laune: 70, zustand: 100, krawall: 20, schlaeft: 0,
            auftragArt: 0, wunde: 0, heilung: 0, narben: 0, verband: 0, waffe: 0, panzer: 0, krempel: 0, kopf: 0, beine: 0, ruest: Array(40).fill(0),
            name, rang: 0, wut: 0, geburt: jetzt, eisen: 0, trank: 0, tot: 0, schrott: 0, kerne: 0, infektion: 0, rache: 0,
@@ -827,10 +894,11 @@ function vergehen(s, h, boden) {          // boden > 0 heißt: Spieler war weg
 function nachrechnen(s, jetzt, abwesend) {
   if (jetzt > s.zeit && !s.tot) {
     const h = (jetzt - s.zeit) / 3600 * ZEITRAFFER;
+    stadtZeit(s,Math.min(43200,jetzt-s.zeit));
     if (abwesend) vergehen(s, grenze(h, 0, ABWESEND_MAX_H), ABWESEND_MINDEST);
     else vergehen(s, h, 0);
   }
-  if (VORSCHAU && s.schlaeft && s.schlafBis && jetzt >= s.schlafBis) {   // Vorschau: die Nacht ist nach 3 Sekunden um
+  if (VORSCHAU && s.schlaeft && jetzt >= (s.schlafBis||s.zeit+3)) {   // Vorschau: die Nacht ist nach 3 Sekunden um
     s.energie = saftMax(s); s.schlaeft = 0; s.schlafBis = 0; s.stunden.wach = 0; s.z.geweckt++;
   }
   s.zeit = jetzt;
@@ -1007,7 +1075,7 @@ function abenteuerFertig(s, jetzt, saat) {
   // Tod: es zählt der erkämpfte Rang, nicht die XP
   if (b.schwer && verluste(s) >= wundenGrenze(s)) {
     if (s.eisen && s.trank === 1) { s.trank = 2; s.koerper[b.schwer - 1] = 2; b.gerettet = true; z.trank++; }
-    else { s.tot = 1; b.tod = true; }
+    else { s.tot = 1; uebernahme(s); b.tod = true; }
   }
   s.chronik.unshift([jetzt, art, b.gegner, (b.sieg ? 1 : 0) + (b.rache ? 2 : 0) + (b.tod ? 4 : 0) + (b.gerettet ? 8 : 0), b.xp, b.wunde, b.schwer, b.ding]);
   s.chronik.length = Math.min(30, s.chronik.length);
@@ -1023,6 +1091,7 @@ function neueKreatur(s, jetzt, eisen, name) {   // nach dem Tod: nur Ahnen, Erfo
   if (!s.tot) return s;
   const n = neuesSpiel(jetzt, name);
   for (const k of ["nummer", "fraktion", "z", "gegner", "erfolge", "ahnen"]) n[k] = s[k];
+  uebernahme(s); n.stadt={...s.stadt};
   n.eisen = eisen ? 1 : 0; n.z.warDrei = n.z.seitSchlaf = n.z.seitFlicken = 0;
   n.glaube = GLAUBE_START + GLAUBE_JE_AHNE * Math.min(6, s.ahnen.length);   // die Sporen erinnern sich
   traitDazu(n, s.ahnen[0][7]);
@@ -1208,8 +1277,8 @@ function erfolgePruefen(s, b, u) {
 // </REGELN>
 
 // <FORMAT> ------------------------------------------------------------
-// Spielstand-Datei, Version 6 (liest auch Version 1 bis 5). Beschreibung: SPIELSTAND.md
-const FORMAT = "krawallgotchi", FORMAT_VERSION = 6;
+// Spielstand-Datei, Version 7 (liest auch Version 1 bis 6). Beschreibung: SPIELSTAND.md
+const FORMAT = "krawallgotchi", FORMAT_VERSION = 7;
 const FELDER_V1 = ["version", "fraktion", "nummer", "zeit", "auftragRest", "xp", "futter",
                 "satt", "energie", "laune", "zustand", "krawall", "schlaeft"];
 const FELDER_V2 = [...FELDER_V1, "auftragArt", "wunde", "heilung", "narben", "verband", "besitz", "waffe", "panzer", "krempel"];
@@ -1218,16 +1287,16 @@ const LISTEN = ["koerper", "dinge", "verdorben", "flickwerk", "traits", "z", "st
 const FELDER_V3 = [...FELDER_V2.filter(f => f !== "besitz"), ...EINFACH_V3, "infektion", ...LISTEN];
 const FELDER_V4 = [...FELDER_V3, "glaube", "farbe"];
 const FELDER_V5 = [...FELDER_V4, "rang", "wut"];
-const FELDER = [...FELDER_V5, "kopf", "beine", "ruest"];
+const FELDER_V6 = [...FELDER_V5, "kopf", "beine", "ruest"], FELDER=[...FELDER_V6,"stadt"];
 const VIEL = 4294967295, REST_MAX = 60000, EINTRAG = 8, GRAB = 34;
 const OBERGRENZE = { version: 1e6, fraktion: 2, nummer: VIEL, zeit: VIEL, auftragRest: 28800,
                      xp: VIEL, futter: VIEL, satt: 10000, energie: 10000, laune: 10000, zustand: 10000, krawall: 10000, schlaeft: 1,
                      auftragArt: 3, wunde: 3, heilung: HEILEN_H * 100, narben: 7, verband: VIEL, besitz: 4095, waffe: 4, panzer: 8, krempel: 12 };
 const OBERGRENZE_V3 = { ...OBERGRENZE, auftragRest: REST_MAX, narben: 511, waffe: 72, panzer: 72, krempel: FLICKWERK, kopf: 113, beine: 113,
                      name: 1e6, geburt: VIEL, eisen: 1, trank: 2, tot: 1, schrott: VIEL, kerne: VIEL, rache: 15, infektion: INFEKTION_H * 100, glaube: 10000, farbe: 5, rang: 5, wut: 5 };
-const LISTE = { koerper: [TEILE, 6], dinge: [60, VIEL], ruest: [40, VIEL], verdorben: [12, 5], flickwerk: [3, 12], traits: [-2, 18], z: [ZAEHLER.length, VIEL],   // Länge (minus = höchstens), Höchstwert
+const LISTE = { stadt:[stadtKeys.length,VIEL], koerper: [TEILE, 6], dinge: [60, VIEL], ruest: [40, VIEL], verdorben: [12, 5], flickwerk: [3, 12], traits: [-2, 18], z: [ZAEHLER.length, VIEL],   // Länge (minus = höchstens), Höchstwert
                 stunden: [STUNDEN.length, VIEL], gegner: [15, VIEL], erfolge: [4, 67108863], chronik: [-30 * EINTRAG, VIEL], ahnen: [-30 * GRAB, VIEL] };
-const felder = d => d.version === 1 ? FELDER_V1 : d.version === 2 ? FELDER_V2 : d.version === 3 ? FELDER_V3 : d.version === 4 ? FELDER_V4 : d.version === 5 ? FELDER_V5 : FELDER;
+const felder = d => d.version === 1 ? FELDER_V1 : d.version === 2 ? FELDER_V2 : d.version === 3 ? FELDER_V3 : d.version === 4 ? FELDER_V4 : d.version === 5 ? FELDER_V5 : d.version===6 ? FELDER_V6 : FELDER;
 function pruefsumme(d) {   // FNV-1a, 32 Bit, über "feld=zahl;" in fester Reihenfolge, Listen mit Komma
   let h = 2166136261;
   for (const c of felder(d).map(f => f + "=" + d[f] + ";").join("")) {
@@ -1249,6 +1318,7 @@ function verpacken(s) {
   for (const f of ["koerper", "dinge", "ruest", "verdorben", "flickwerk", "traits", "gegner", "erfolge"]) d[f] = [...s[f]];
   d.z = ZAEHLER.map(k => s.z[k]); d.stunden = STUNDEN.map(k => Math.round(s.stunden[k] * 100));
   d.chronik = s.chronik.flat(); d.ahnen = s.ahnen.flat();
+  d.stadt=stadtKeys.map(k=>(s.stadt||{})[k]??0);
   d.pruefsumme = pruefsumme(d);
   return JSON.stringify(d);
 }
@@ -1289,6 +1359,7 @@ function auspacken(text) {
   if (d.pruefsumme !== pruefsumme(d)) throw new Error("Die Prüfsumme passt nicht. Der Spielstand ist beschädigt oder wurde verändert.");
   if (d.version === 2) PLAETZE.forEach((p, i) => { if (d[p] && (Math.trunc((d[p] - 1) / 4) !== i || !(d.besitz >>> (d[p] - 1) & 1))) kaputt(p); });
   d = umwandeln(d);
+  if(d.version<7)d.stadt=stadtKeys.map(()=>0);
   if (d.chronik.length % EINTRAG) kaputt("chronik");
   if (d.ahnen.length % GRAB) kaputt("ahnen");
   const s = { auftragEnde: d.auftragRest ? d.zeit + d.auftragRest : 0, schlaeft: d.schlaeft, heilung: d.heilung / 100, infektion: d.infektion / 100 };
@@ -1298,6 +1369,10 @@ function auspacken(text) {
   s.z = Object.fromEntries(ZAEHLER.map((k, i) => [k, d.z[i]]));
   s.stunden = Object.fromEntries(STUNDEN.map((k, i) => [k, d.stunden[i] / 100]));
   s.chronik = stuecke(d.chronik, EINTRAG); s.ahnen = stuecke(d.ahnen, GRAB);
+  const c=s.stadt=Object.fromEntries(stadtKeys.map((k,i)=>[k,d.stadt[i]]));
+  if(stadtKeys.some(k=>!passt(c[k],stadtMax[k]))||!!c.auftrag!==!!c.rest||c.ort===1&&(s.rang!==5||s.tot)||c.auftrag&&c.auftrag<=13&&c['b'+(c.auftrag-1)]>=3)kaputt('Stadt');
+  for(let i=0;i<5;i++)if(menge(c,i)+(c.auftrag===14+i?5:0)>10*c['b'+(5+i)])kaputt('Truppen');
+  if(VORSCHAU&&s.schlaeft)s.schlafBis=s.zeit+3;
   const [fa, fb, fr] = s.flickwerk;
   if (fr ? !(fa >= 9 && fa < fb && fr <= 5) : fa || fb) kaputt("flickwerk");
   if (s.traits.includes(0) || (s.traits.length === 2 && s.traits[0] === s.traits[1])) kaputt("traits");
@@ -1726,7 +1801,7 @@ function duellSzene(g, halb, ms, d) {
 // ---- Speicher: zwei Kopien, die neuere gültige zählt -----------------
 const $ = id => document.getElementById(id);
 const testmodus = location.hash === "#test";
-const V = testmodus ? "krawall-test-" : "krawall-";
+const altV=testmodus?'krawall-test-':'krawall-', V=VORSCHAU?'dev-'+altV:altV;
 if (testmodus) ZEITRAFFER = 60;
 const ablage = (() => {
   try { localStorage.setItem("krawall-probe", "1"); localStorage.removeItem("krawall-probe"); return localStorage; }
@@ -1775,7 +1850,11 @@ function status() {
 }
 
 // ---- Spielzustand ---------------------------------------------------
+if(VORSCHAU&&ablage&&!lies('beginn')&&!lies('a')&&!lies('b'))try{
+ for(const k of ['a','b','lehre','beginn']){const roh=ablage.getItem(altV+k);if(roh!==null)schreib(k,roh)}
+}catch{warnung('Kopie fehlgeschlagen. Bitte den alten Stand exportieren.')}
 let st = laden();
+if(st&&!lies('vor7'))for(const k of ['a','b'])try{const raw=lies(k);if(raw&&JSON.parse(raw).version<7&&auspacken(raw).nummer===st.nummer)schreib('vor7',raw)}catch{}
 if (st && !st.geburt) st.geburt = Math.min(Number(lies("beginn")) || st.zeit, st.zeit);
 let erstesMal = false;                             // ganz neu: Lehrgang anbieten, auch wenn er beim ersten Mal unterbrochen wurde
 if (!st) { erstesMal = !lies("beginn"); st = neuesSpiel(jetzt(), Math.floor(Math.random() * 144)); if (ablage && !lies("beginn")) try { schreib("beginn", String(jetzt())); } catch {} }
@@ -1814,6 +1893,7 @@ function auftragPruefen(offline) {
   if (st.auftragArt) {
     const vor = stufe(st.xp, st.fraktion), b = abenteuerFertig(st, jetzt(), saatNeu());
     if (!b) return;
+    if(b.tod&&$('dlg').open)$('dlg').close();
     b.wundeDanach = st.wunde;
     if (!b.tod) {
       if (b.sieg) stolzBis = Date.now() + 4000 * (hat(st, TRAIT.STOLZ) ? 3 : 1);
@@ -2009,6 +2089,7 @@ function kampfAntwort(i) {
 }
 function kampfSchluss() {
   const { k, uebung } = kampf, name = NAMEN.rivalen[k.rang][0], sieg = k.ende === "SIEG";
+  if(kampf.revier){const c=kampf.revier;kampf=null;$("kampf").close();if(st.stadt!==c||c.ort!==2)return;st.energie=Math.max(0,st.energie-20);rueckgabe(st,sieg);stadtSpeichern();dialog(sieg?'Stadt zurück!':'Der Boss bleibt',sieg?'Gebäude, Vorräte und Truppen gehören wieder dir.':'Er verliert bis zu fünfmal jeweils 8 % Stärke. Versuch es erneut.',[['Zur Stadt',stadt]]);return}
   const gefuehrt = kampf.lehre; kampf = null; $("kampf").close();
   if (gefuehrt) { lehreSchritt(LEHRE_PLATT); return; }
   if (uebung) { dialog(sieg ? "Übung gewonnen" : "Übung verloren", k.ende === "ZU_LANG" ? "Zu lange rumgestanden. Hau drauf, wenn er offen steht." : "Zählt nicht, kostet nix.", [["Zum Duell", duellFragen, true], ["Schließen"]]); return; }
@@ -2185,7 +2266,7 @@ $("kSchrein").onclick = schrein;
 const narbenText = n => NAMEN.narben.filter((_, i) => n >>> i & 1).join(", ");
 function grabZeigen(i, frisch) {
   const a = st.ahnen[i], letzte = [10, 18, 26].map(k => a.slice(k, k + 8)).filter(e => e[0]);
-  const z = [NAMEN.stufen[a[1]] + " der " + NAMEN.fraktion, a[2] + " XP, " + a[6] + (a[6] === 1 ? " Tag" : " Tage") + (a[8] ? ", Eisenmodus" : ""), "Gefallen: " + NAMEN.abenteuer[a[3] - 1] + ", gegen " + gegnerName(a[3], a[4]), "Am " + datumText(a[5]),
+  const z = [...(frisch&&st.stadt.ort===2?['Deine Stadt steht noch! Fordere auf Stufe 6 den Ersatzboss heraus.']:[]),NAMEN.stufen[a[1]] + " der " + NAMEN.fraktion, a[2] + " XP, " + a[6] + (a[6] === 1 ? " Tag" : " Tage") + (a[8] ? ", Eisenmodus" : ""), "Gefallen: " + NAMEN.abenteuer[a[3] - 1] + ", gegen " + gegnerName(a[3], a[4]), "Am " + datumText(a[5]),
     "Narben: " + (narbenText(a[9]) || "keine"), "Erbe: " + NAMEN.traits[a[7] - 1].join(", "), ...letzte.map(chronikText)];
   const neu = eisen => () => { if (!st.tot) return; st = neueKreatur(st, jetzt(), eisen, zufall(144)); stolzBis = meldungBis = 0; speichern(); anzeigen();
     sagen(kreaturName(st.name) + " wächst ausn Sporen!", 5000); anzeigen(); };
@@ -2514,6 +2595,8 @@ for (const [k, name] of Object.entries(NAMEN.werte)) {
 const setze = (el, t) => { if (el.textContent !== t) el.textContent = t; };
 function laune() { const s = stimmung(st); return Date.now() < stolzBis && s !== "SCHLAEFT" ? "STOLZ" : s; }
 function anzeigen() {
+  $('stadtKnopf').hidden=!!lehre||!!st.tot||(!st.stadt.ort&&st.rang!==5);
+  $('stadtKnopf').textContent=st.stadt.ort===2?'Schrottstadt · besetzt':st.stadt.rest?'Schrottstadt · '+st.stadt.rest+' s':'Schrottstadt · Waaagh!';
   const n = st.rang, s = laune(), xp = STUFEN_XP[st.fraktion], reif = duellReif(st);
   const wName = kreaturName(st.name) + (st.eisen ? " (Eisen)" : "");
   setze($("rang"), NAMEN.stufen[n]); setze($("wer"), wName); setze($("wer2"), wName);
@@ -2628,12 +2711,14 @@ function dialog(titel, inhalt, tasten) {
     $("dlgTasten").append(b);
   }
   if (!$("dlg").open) $("dlg").showModal();
+  $('dlg').scrollTop=0;
 }
 function vergleich(alt, neu) {
   const t = document.createElement("table");
   const zeile = (a, b, c, kopf) => { const r = t.insertRow(); for (const x of [a, b, c]) { const z = document.createElement(kopf ? "th" : "td"); z.textContent = x; r.append(z); } };
   const datum = s => new Date(s.zeit * 1000).toLocaleString("de-DE", { dateStyle: "short", timeStyle: "short" });
   zeile("", "Jetzt", "Datei", true);
+  zeile("Stadt",["–","Eigene","Besetzt"][alt.stadt.ort],["–","Eigene","Besetzt"][neu.stadt.ort]);
   zeile("Stufe", NAMEN.stufen[alt.rang], NAMEN.stufen[neu.rang]);
   zeile("XP", alt.xp, neu.xp); zeile(NAMEN.futter, alt.futter, neu.futter);
   zeile("Name", kreaturName(alt.name), kreaturName(neu.name)); zeile(NAMEN.schrott, alt.schrott, neu.schrott);
@@ -2714,6 +2799,9 @@ $("kMehr").onclick = () => {
   const tasten = [];
   let alt = null; try { alt = auspacken(lies("sicherung") || ""); } catch {}
   if (alt) tasten.push(["Vorherigen Spielstand zurückholen", () => dialog("Zurückholen?", vergleich(st, alt), [["Zurückholen", () => uebernehmen(alt, "Der vorherige Spielstand ist wieder da."), true], ["Abbrechen"]])]);
+  if(lies('vor7'))tasten.push(['Sicherung vor dem Stadt-Update',()=>herunterladen(lies('vor7'),'krawall-vor7.json')]);
+  if(VORSCHAU&&!lehre&&!st.tot&&!beschaeftigt(st))tasten.push(['Dev: Oberboss testen',devBoss]);
+  if(st.stadt.ort||st.rang===5)tasten.push(['Schrottstadt',stadt]);
   const vor = lies("vor-6");
   if (vor) tasten.push(["Stand von vor 0.8.0 exportieren\nLäuft auch in der alten App", () => herunterladen(vor, "krawallgotchi_vor-0.8.0.json")]);
   if (VORSCHAU) tasten.push(["Dev: +100 XP\nNur in der Vorschau", () => { const n = stufe(st.xp, st.fraktion); st.xp += 100; aufstiegPruefen(n); speichern(); anzeigen(); }]);
@@ -2730,12 +2818,240 @@ $("kMehr").onclick = () => {
 };
 addEventListener("hashchange", () => location.reload());
 
+// Schrottstadt: Solo, kein Server-Spielstand
+const buden = ['Schrottsammler', 'Futtergrube', 'Lager', 'Schrottschmiede', 'Flickbude', 'Rotzlingsloch', 'Klaufinga-Bude', 'Kloppa-Grube', 'Fetta-Halle', 'Krawallturm', 'Schrein', 'Schrottwall', 'Kampfgrube'];
+const zielNamen = ['Zaunklauer', 'Ratzenkönig', 'Rostbaron', 'Krachmeister Brotz', 'Blechkönig', 'Da Ofnkaiser'];
+const heimat = ['Zur Stadt', stadt], endText = ['Du bist Da Ganz Große. Such auf der Karte einen Ort. Deine Stadt bleibt dort, auch wenn dein Boss fällt.', 'Der Sammler liefert Schrott, die Grube Gammel. Das Lager hebt beide Grenzen. Beute darf drüber. Nur ein Bau oder Training läuft gleichzeitig.', 'Im Rotzlingsloch bildest du fünf Rotzlinge aus. Jede Bude öffnet die nächste. Ausbau schafft Platz für zwei weitere Gruppen.', 'Unter Armee siehst du den Tagesbedarf. Hunger schwächt die Truppe. Halte auch deinen Boss satt und fit.', 'Vorn fängst du Treffer ab, hinten schießt du besser. Jeder Angriff würfelt auf Treffer, Wunde und Schutz. Die Flickbude heilt Überlebende. Bei einer Niederlage bleiben gefallene Kämpfer verloren.', 'Stirbst du, übernimmt ein Ersatzboss. Deine Stadt ruht, bis du wieder Stufe 6 erreichst und ihn im Duell besiegst.', 'Besiege drei Vorposten. Mit allen Gebäuden und 30 Kämpfern kannst du das Waaagh! starten. Erst die beiden Hauptleute, dann den Ofnkaiser!'];
+function stadtSpeichern() { anzeigen(); if (!speichern())
+    sagen('Speichern fehlgeschlagen! Bitte exportieren.'); }
+function stadtKurs(i) { const c = st.stadt; if (st.rang !== 5 || st.tot)
+    return; c.kurs = Math.max(c.kurs, i + 1); stadtSpeichern(); dialog('Waaagh! · ' + (i + 1) + '/7', endText[i], [[i === 6 ? 'Zur Stadt' : 'Weiter', i === 6 ? stadt : () => stadtKurs(i + 1), true], ...(i === 4 ? [["Übung ohne Verluste", () => schlacht(0, true)]] : []), ['Überspringen', () => { c.kurs = 7; stadtSpeichern(); stadt(); }]]); }
+function devBoss() { if (!VORSCHAU || lehre || beschaeftigt(st))
+    return; dialog('Oberboss testen?', 'Ändert nur diesen Dev-Stand. Die vorherige Kopie findest du unter „Version, Neustart“. Vorher bei Bedarf exportieren.', [['Stufe 6 und Vorräte', () => { if (!ablage || !sichern())
+            return warnung('Keine Sicherung möglich.'); st.xp = Math.max(st.xp, STUFEN_XP[st.fraktion][5]); st.rang = 5; st.schrott += 5000; st.futter += 500; st.energie = saftMax(st); stadtSpeichern(); stadt(); }], ['Abbrechen']]); }
+function raster(box, zeilen) { const g = kasten(); g.className = 'rost'; for (const [name, detail, fn, aus] of zeilen) {
+    const b = document.createElement('button');
+    b.textContent = name;
+    absatz(b, detail, 'small');
+    b.disabled = !!aus;
+    b.onclick = fn;
+    g.append(b);
+} box.append(g); }
+function panorama(box, c) {
+    const el = document.createElement('canvas');
+    el.className = 'stadtbild';
+    el.width = 160;
+    el.height = 42;
+    el.setAttribute('aria-label', 'Schrottstadt im Abendrot');
+    const g = el.getContext('2d'), r = (x, y, w, h, f) => { g.fillStyle = f; g.fillRect(x, y, w, h); };
+    r(0, 0, 160, 42, '#6d3022');
+    r(0, 15, 160, 16, '#a24c25');
+    for (let j = -8; j <= 8; j++) {
+        let w = Math.floor(Math.sqrt(64 - j * j));
+        r(116 - w, 12 + j, w * 2, 1, '#ffbe54');
+    }
+    for (let i = 0; i < 32; i++)
+        r(i * 5, 12 + i * 7 % 16, 6, 28, '#3f2220');
+    for (let i = 0; i < 13; i++) {
+        let l = c['b' + i], x = 2 + i * 12, y = 34 - l * 6 - (i % 3);
+        r(x, y, 11, 42 - y, '#191519');
+        if (l) {
+            r(x + 2, y - 5, 2, 6, '#221718');
+            r(x - 1, y, 13, 2, '#b17a43');
+            for (let j = 0; j < l; j++)
+                r(x + 3, y + 4 + j * 4, 5, 2, '#ffb43b');
+            if (i === 9 || i === 10) {
+                r(x + 6, y - 10, 1, 10, '#111');
+                r(x + 7, y - 10, 6, 4, '#e94426');
+            }
+        }
+    }
+    r(0, 38, 160, 4, '#110e0d');
+    box.append(el);
+}
+const lagerText = c => `${st.schrott} Schrott · ${st.futter} Gammel · Lager ${limit(c)} je Sorte\nPro Tag: +${[0, 10, 20, 40][c.b0]} Schrott · +${[0, 12, 24, 48][c.b1]} Futter · −${bedarf(c)} Unterhalt`;
+function stadt() {
+    if (lehre || st.tot)
+        return;
+    blattZu();
+    menueZu();
+    aufholen();
+    const c = st.stadt;
+    if (st.rang === 5 && c.kurs < 7)
+        return stadtKurs(c.kurs);
+    if (!c.ort) {
+        if (st.rang !== 5)
+            return;
+        return dialog('Stadt gründen', 'Wähle die Kartenmitte per Tipp oder GPS. OpenStreetMap erhält beim Kartenaufruf den Kartenausschnitt und deine IP. Koordinaten sind im Export enthalten. Ohne Netz kannst du Koordinaten eingeben.', [['Karte öffnen', () => karte(), true], ['Koordinaten eingeben', () => koordinaten()], ['Lehrgang', () => stadtKurs(0)], ['Zurück']]);
+    }
+    if (c.ort === 2)
+        return dialog('Stadt besetzt', `${kreaturName(c.chef)} hält deine Stadt. Vorräte und Truppen ruhen. Ab Stufe 6: Duell mit 20 Saft und mindestens 25 Blech, unter 3 leichten Wunden.`, [['Herausfordern', revierDuell, true, st.rang !== 5 || !!beschaeftigt(st) || st.energie < 20 || st.zustand < 25 || st.wunde >= 3], ['Karte · OpenStreetMap', () => karte()], ['Zurück']]);
+    const box = kasten();
+    panorama(box, c);
+    absatz(box, lagerText(c));
+    if (c.rest) {
+        const z = document.createElement('p');
+        z.id = 'bauRest';
+        z.textContent = bauText(c);
+        box.append(z);
+    }
+    if (c.hunger)
+        absatz(box, 'Hunger! Schwächere Treffer. Futter beschaffen.');
+    raster(box, [['Bauen', buden.filter((_, i) => c['b' + i]).length + ' / 13', bauen], ['Armee', zahl(c) + ' Kämpfer', armee], ['Karte', 'OpenStreetMap', () => karte()], ['Waaagh!', 'Bosse & Beute', ziele]]);
+    dialog('Schrottstadt', box, [['Endgame-Lehrgang', () => stadtKurs(0)], ['Schließen']]);
+}
+$('stadtKnopf').onclick = stadt;
+const bauText = c => c.rest ? (c.auftrag <= 13 ? buden[c.auftrag - 1] : trupp[c.auftrag - 14]) + ' · noch ' + c.rest + ' s' : 'Fertig!', zahl = c => trupp.reduce((a, _, i) => a + menge(c, i), 0);
+function bauen() { aufholen(); const c = st.stadt, box = kasten(); absatz(box, lagerText(c)); for (const [a, b, name] of [[0, 5, 'Versorgung'], [5, 10, 'Rekrutierung'], [10, 13, 'Feste Anlagen']]) {
+    absatz(box, name, 'h3');
+    raster(box, buden.slice(a, b).map((n, j) => [n, 'Stufe ' + c['b' + (a + j)] + ' / 3', () => auftrag(a + j)]));
+} dialog('Bauhof', box, [heimat]); }
+function auftrag(j) {
+    aufholen();
+    const c = st.stadt, i = j - 13, train = i >= 0, l = c['b' + (train ? 5 + i : j)], preis = train ? preisTrupp[i] : [30 + 4 * j, 150 + 5 * j, 400 + 10 * j][l], zeit = dauerSek(train ? 300 * (i + 1) : [600, 7200, 28800][l] || 0);
+    const grund = () => c.rest ? bauText(c) : train ? (!l ? 'Bude fehlt' : menge(c, i) + 5 > 10 * l ? 'Fünf freie Plätze nötig. Bude ausbauen oder später zurückkommen.' : '') : l >= 3 ? 'Voll ausgebaut' : j > 5 && j < 10 && !c['b' + (j - 1)] ? 'Erst ' + buden[j - 1] + ' bauen' : j !== 2 && l > c.b2 ? 'Erst Lager auf Stufe ' + l + ' bringen' : '';
+    const text = train ? 'Fünf Kämpfer, zusätzlich ' + ration[i] + ' Gammel am Tag.' : ['10 / 20 / 40 Schrott pro Tag', '12 / 24 / 48 Gammel pro Tag', '250 / 600 / 1.500 je Sorte', '+1 Stärke je Stufe', 'Heilt je Stufe eine Wunde pro Tag', ...trupp.map(n => n + ': 10 Plätze je Stufe.'), 'Nach Siegen zusätzlich 2 Glaube je Stufe.', 'Je Stufe 10 % Chance, einen Schaden abzufangen.', 'Je Stufe 5 % Chance auf einen zweiten Angriff.'][j];
+    dialog(train ? trupp[i] : buden[j] + ' · ' + l + '/3', text + '\n' + (grund() || `${preis} Schrott · ${zeit} s · vorhanden ${st.schrott}`), [[train ? 'Ausbilden' : 'Bauen', () => { aufholen(); if (st.stadt !== c || c.ort !== 1 || grund() || st.schrott < preis)
+                return stadt(); st.schrott -= preis; c.rest = zeit; c.auftrag = j + 1; stadtSpeichern(); stadt(); }, true, !!grund() || st.schrott < preis], ['Zurück', train ? armee : bauen], heimat]);
+}
+const formation = ['Reserve', 'Vorn', 'Mitte', 'Hinten'];
+function armee() { aufholen(); const c = st.stadt, box = kasten(); absatz(box, lagerText(c) + '\nLinks antippen: Position wechseln. Reserve bleibt daheim. WP = verbleibende Wundpunkte.'); raster(box, trupp.flatMap((n, i) => [[n + ' · ' + menge(c, i) + '/' + 10 * c['b' + (5 + i)], formation[c['p' + i]] + ' · ' + c['t' + i] + ' WP', () => { c['p' + i] = (c['p' + i] + 1) % 4; stadtSpeichern(); armee(); }, !menge(c, i)], ['+5 ausbilden', preisTrupp[i] + ' Schrott', () => auftrag(13 + i)]])); dialog('Deine Horde', box, [['Auf in den Kampf', ziele], heimat]); }
+// Karte: ausschließlich sichtbare Kacheln; keine Offline-Downloads.
+const ortVon = c => [c.breite / 1e4 - 85, c.laenge / 1e4 - 180], normal = p => [grenze(p[0], -85, 85), ((p[1] + 540) % 360) - 180], ortText = p => p.map(x => x.toFixed(4)).join(' / ');
+function koordinaten() { const box = kasten(), felder = ['Breite −85 bis 85', 'Länge −180 bis 180'].map(t => { const a = document.createElement('input'); a.type = 'text'; a.placeholder = t; a.setAttribute('aria-label', t); a.style.cssText = 'width:100%;padding:12px;margin-bottom:10px;font-size:16px'; box.append(a); return a; }); dialog('Ort ohne Karte', box, [['Prüfen', () => { const p = felder.map(a => a.value.trim() ? Number(a.value.replace(',', '.')) : NaN); if (!p.every((v, i) => Math.abs(v) <= [85, 180][i]))
+            return dialog('Ungültiger Ort', 'Bitte beide Koordinaten prüfen.', [['Erneut', koordinaten]]); gruenden(p, koordinaten); }], heimat]); }
+function gruenden(p, zur) { dialog('Für immer hier?', ortText(p) + '\nDer Standort bleibt auch nach dem Tod. Die erste Lieferung bringt 60 Schrott und 12 Gammel.', [['Stadt gründen', () => { const c = st.stadt; if (c.ort || st.tot || st.rang !== 5)
+            return; aufholen(); Object.assign(c, { ort: 1, breite: Math.round((85 + p[0]) * 1e4), laenge: Math.round((180 + p[1]) * 1e4), b10: 1, kurs: 7 }); st.schrott += 60; st.futter += 12; stadtSpeichern(); stadt(); }, true], ['Ändern', zur]]); }
+function karte(p, z) {
+    const c = st.stadt, da = !!c.ort;
+    p = normal(p || (da ? ortVon(c) : [51, 10]));
+    z = z ?? (da ? 13 : 5);
+    const box = kasten(), map = kasten(), w = Math.max(160, Math.min(374, (document.documentElement?.clientWidth || 360) - 84)), welt = 256 * 2 ** z;
+    map.className = 'revier';
+    map.style.width = w + 'px';
+    map.style.maxWidth = '100%';
+    box.append(map);
+    const xy = ([a, b]) => [(180 + b) * welt / 360, (1 - Math.asinh(Math.tan(a * Math.PI / 180)) / Math.PI) * welt / 2], [x, y] = xy(p), verschiebe = (dx, dy) => karte([Math.atan(Math.sinh(Math.PI * (1 - 2 * (y + dy) / welt))) * 180 / Math.PI, (x + dx) * 360 / welt - 180], z);
+    const info = document.createElement('span');
+    for (let u = Math.floor((x - w / 2) / 256); u * 256 < x + w / 2; u++)
+        for (let v = Math.floor((y - 120) / 256); v * 256 < y + 120; v++) {
+            if (v < 0 || v >= 2 ** z)
+                continue;
+            const im = document.createElement('img');
+            im.alt = '';
+            im.style.left = u * 256 - x + w / 2 + 'px';
+            im.style.top = v * 256 - y + 120 + 'px';
+            im.onerror = () => { info.textContent = da ? 'Karte fehlt · Bossliste bleibt verfügbar' : 'Keine Karte · Koordinaten über Zur Stadt'; };
+            im.src = `https://tile.openstreetmap.org/${z}/${(u + 2 ** z) % 2 ** z}/${v}.png`;
+            map.append(im);
+        }
+    if (!da)
+        map.onclick = e => { if (e.target.tagName === 'A')
+            return; const rect = map.getBoundingClientRect(); verschiebe(e.clientX - rect.left - w / 2, e.clientY - rect.top - 120); };
+    const pin = document.createElement('b');
+    pin.textContent = da ? 'Stadt' : '+';
+    map.append(pin);
+    if (da) {
+        const [a, b] = ortVon(c);
+        zielNamen.forEach((n, i) => { const theta = i * Math.PI / 3, [xx, yy] = xy([a + Math.sin(theta) * .012 * Math.cos(a * Math.PI / 180), b + Math.cos(theta) * .018]); const m = document.createElement('button'); m.style.left = w / 2 + xx - x + 'px'; m.style.top = 120 + yy - y + 'px'; m.textContent = (c.besiegt >> i & 1 ? '✓' : '') + (i + 1); m.setAttribute('aria-label', n); m.onclick = ziele; m.disabled = c.ort !== 1; map.append(m); });
+    }
+    const link = document.createElement('a');
+    link.href = 'https://www.openstreetmap.org/copyright';
+    link.target = '_blank';
+    link.rel = 'noopener';
+    link.textContent = '© OpenStreetMap contributors';
+    map.append(info, link);
+    absatz(box, ortText(p) + (da ? ' · Nummern siehe Bossliste' : ' · Tipp verschiebt die Mitte.'));
+    raster(box, [['−', 'Verkleinern', () => karte(p, z - 1), z <= 3], ['+', 'Vergrößern', () => karte(p, z + 1), z >= 17], ...da ? [] : [['←', 'West', () => verschiebe(-100, 0)], ['→', 'Ost', () => verschiebe(100, 0)], ['↑', 'Nord', () => verschiebe(0, -90)], ['↓', 'Süd', () => verschiebe(0, 90)]]]);
+    dialog('Schrottland', box, [...da ? (c.ort === 1 ? [['Bossliste', ziele]] : []) : [['Hier gründen', () => gruenden(p, () => karte(p, z)), true], ['GPS einmal nutzen', () => { karte(p, z); const el = $('dlgInhalt').firstElementChild; navigator.geolocation.getCurrentPosition(pos => { if ($('dlg').open && el === $('dlgInhalt').firstElementChild)
+                    karte([pos.coords.latitude, pos.coords.longitude], 15); }, () => { if ($('dlg').open && el === $('dlgInhalt').firstElementChild)
+                    dialog('Kein GPS', 'Wähle den Ort per Tipp.', [['Karte', () => karte(p, z)]]); }, { timeout: 8000 }); }, false, !navigator.geolocation]], heimat]);
+}
+function revierDuell() { aufholen(); const c = st.stadt; if (c.ort !== 2 || st.rang !== 5 || beschaeftigt(st) || st.energie < 20 || st.zustand < 25 || st.wunde >= 3)
+    return stadt(); const k = duellStart({ ...st, rang: 4, wut: c.versuche }, saatNeu()); k.boss = k.bossMax = Math.round(k.boss * (.75 + buden.reduce((a, _, i) => a + c['b' + i], 0) / 100)); kampf = { k, revier: c, uebung: false, tempo: gemuetlich() ? 3 : 1, phase: 'VORLAUF', uhr: 0, zuletzt: Date.now(), ziel: 0, folge: null, antwort: -1, sicher: false }; $('ichName').textContent = kreaturName(st.name); $('bossName').textContent = kreaturName(c.chef); $('kAufgeben').textContent = 'Aufgeben'; kampfText(NAMEN.duell.los); kampfZeigen(); $('kampf').showModal(); }
+function sperre(c, i) { if (c.ort !== 1 || st.tot || st.rang !== 5)
+    return 'Keine Kontrolle'; if (c.besiegt >> i & 1)
+    return 'Erobert'; if (i >= 3 && ((c.besiegt & 7) !== 7 || trupp.reduce((a, _, j) => a + (c["p" + j] ? menge(c, j) : 0), 0) < 30 || buden.some((_, j) => !c['b' + j])))
+    return '3 Vorposten, 13 Gebäude, 30 im Einsatz nötig'; if (i === 5 && (c.besiegt & 24) !== 24)
+    return 'Erst beide Hauptleute'; if (!trupp.some((_, j) => c['p' + j] && menge(c, j)))
+    return 'Keine Truppen aufgestellt'; if (beschaeftigt(st) || st.energie < 15 || st.satt < 15 || st.zustand < 25 || st.wunde >= 3)
+    return 'Boss beschäftigt oder nicht fit'; return ''; }
+const feind = [4, 14, 32, 88, 135, 215];
+function ziele() { aufholen(); const c = st.stadt; if (c.ort !== 1)
+    return stadt(); dialog('Waaagh! · Kriegsrat', 'Einsatz: 15 Saft, 5 Wampe. Mindestens 15 Wampe und 25 Blech. Gefallene bleiben weg. Jedes Ziel gibt einmal Beute. Die Liste funktioniert offline.', [...zielNamen.map((n, i) => [(i + 1) + ' · ' + n + '\n' + (sperre(c, i) || feind[i] + ' Wundpunkte'), () => dialog(n, aufstellung(c) + '\nAngriff mit echten Verlusten?', [['Angreifen', () => schlacht(i, false), true], ['Abbrechen', ziele]]), false, !!sperre(c, i)]), ['Aufstellung', armee], ['Übung ohne Verluste', () => schlacht(0, true)], heimat]); }
+const aufstellung = c => trupp.map((n, i) => `${n}: ${menge(c, i)} · ${formation[c['p' + i]]}`).join('\n');
+function feldzug(c, i, boss, wurf) {
+    let hp = feind[i], log = [], vor = zahl(c);
+    const w6 = () => 1 + wurf(6), ziel = (s, w) => s >= 2 * w ? 2 : s > w ? 3 : s === w ? 4 : s * 2 <= w ? 6 : 5;
+    const aktiv = () => [0, 1, 2, 3, 4].filter(j => c['p' + j] && c['t' + j]).sort((a, b) => c['p' + a] - c['p' + b] || b - a);
+    for (let r = 1; r <= 12 && hp && aktiv().length; r++) {
+        let treffer = 0, wunden = 0, ab = 0, alt = hp, verlust = 0;
+        const hau = (staerke, trifft) => { if (w6() < trifft)
+            return; treffer++; if (w6() < ziel(staerke, 3 + Math.floor(i / 2)))
+            return; wunden++; if (w6() >= 6 - Math.floor(i / 3)) {
+            ab++;
+            return;
+        } hp = Math.max(0, hp - 1); };
+        for (const j of aktiv())
+            for (let n = menge(c, j); n && hp; n--) {
+                const hit = 4 + (c.hunger ? 1 : 0) - (c['p' + j] === 3 ? 1 : 0) - (boss.glaube >= 80 ? 1 : 0);
+                hau(2 + j + c.b3, hit);
+                if (wurf(100) < 5 * c.b12)
+                    hau(2 + j + c.b3, hit);
+            }
+        for (let n = 0; n < 2 && hp; n++)
+            hau(5 + (boss.waffe && boss.koerper[3] !== 1 ? 2 : 0), 3);
+        for (let n = 0; n < Math.ceil(hp / 2) + 1 && aktiv().length; n++) {
+            const j = aktiv()[0];
+            if (w6() >= 4 && w6() >= ziel(3 + i, 2 + j) && w6() < [7, 6, 5, 3, 4][j] && wurf(100) >= 10 * c.b11) {
+                c['t' + j]--;
+                verlust++;
+            }
+        }
+        log.push(`${r}. ${treffer} Treffer · ${wunden} Wunden · ${ab} geblockt · ${alt - hp} Schaden · ${verlust} kassiert`);
+    }
+    return { sieg: hp === 0, log, tot: vor - zahl(c), hp };
+}
+function schlacht(i, probe) {
+    aufholen();
+    const c = probe ? { ...neueStadt(), t0: 10, p0: 1, t2: 10, p2: 3 } : st.stadt;
+    if (!probe && sperre(c, i))
+        return ziele();
+    const wurf = wuerfel(saatNeu()), b = feldzug(c, i, st, wurf);
+    let loot = 'Übung · keine Kosten oder Verluste';
+    if (!probe) {
+        st.energie -= 15;
+        st.satt -= 5;
+        c.zug = Math.min(1000000, c.zug + 1);
+        loot = 'Keine Beute. Neu aufstellen!';
+        if (b.sieg) {
+            c.besiegt |= 1 << i;
+            const m = 40 * (i + 1), f = 10 * (i + 1), kern = i >= 3 && wurf(100) < 10;
+            st.schrott += m;
+            st.futter += f;
+            st.glaube = Math.min(100, st.glaube + 8 + 2 * c.b10);
+            if (kern)
+                st.kerne++;
+            loot = `+${m} Schrott · +${f} Gammel${kern ? ' · Reliktkern!' : ''}`;
+        }
+        stadtSpeichern();
+    }
+    dialog(b.sieg ? (i === 5 ? 'WAAAGH! Stadtmeister!' : 'Sieg!') : 'Rückzug', liste([loot, `${b.tot} Gefallene · Gegner: ${b.hp} WP`, ...b.log]), probe ? [['Weiter im Lehrgang', () => stadtKurs(5)], heimat] : [['Kriegsrat', ziele], heimat]);
+}
+document.addEventListener('keydown', e => { if (!$('dlg').open || !RICHTUNG[e.key] || e.target.tagName === 'INPUT')
+    return; const a = [...$('dlg').querySelectorAll('button:not(:disabled)')]; if (!a.length)
+    return; e.preventDefault(); const [dx, dy] = RICHTUNG[e.key]; a[(a.indexOf(document.activeElement) + dx + dy + a.length) % a.length].focus(); });
+
 // ---- Ablauf ---------------------------------------------------------
 function zurueck() { uhrPruefen(); nachrechnen(st, jetzt(), true); auftragPruefen(true); erfolgeMelden(); anzeigen(); if (st.tot && !dialogOffen()) grabZeigen(0, true); }
 function takt() {
   if (document.hidden) return;                    // Hintergrund zählt als Abwesenheit
+  if(!lehre&&!dialogOffen()&&!st.tot&&st.rang===5&&!st.stadt.kurs&&!beschaeftigt(st))stadtKurs(0);
   if (lehre) { lehreTakt(); anzeigen(); return; }
+  const bau=st.stadt.rest;
   aufholen();
+  if(bau&&!st.stadt.rest){speichern();sagen('Bauhof: Fertig!');if($('dlg').open&&['Schrottstadt','Bauhof','Deine Horde'].includes($('dlgTitel').textContent))stadt()}
+  const countdown=document.querySelector?.('#bauRest');if(countdown)countdown.textContent=bauText(st.stadt);
   auftragPruefen();
   if (Date.now() - letztesSpeichern > 300000) { erfolgeMelden(); speichern(); }
   anzeigen();
@@ -2743,12 +3059,12 @@ function takt() {
 document.addEventListener("visibilitychange", () => {
   if (lehre) return;
   if (document.hidden) { kampfPause(); aufholen(); speichern(); }
-  else { const s = laden(); if (s && s.nummer > st.nummer) st = s; zurueck(); speichern(); }
+  else { const s = laden(); if (s && s.nummer > st.nummer) {if($("dlg").open)$("dlg").close();st=s;} zurueck(); speichern(); }
 });
 addEventListener("pagehide", () => { if (!document.hidden) speichern(); });
 addEventListener("storage", e => {                // zweites Fenster: neueren Stand übernehmen
   if (lehre || e.key !== V + "a" && e.key !== V + "b") return;
-  const s = laden(); if (s && s.nummer > st.nummer) { st = s; anzeigen(); }
+  const s = laden(); if (s && s.nummer > st.nummer) { if($('dlg').open)$('dlg').close();st = s; anzeigen(); }
 });
 zurueck(); speichern(); if (erstesMal) lehreStarten(true); setInterval(takt, 1000); requestAnimationFrame(bild);
 if (ablage && navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(() => {});

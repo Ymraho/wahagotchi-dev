@@ -1,5 +1,5 @@
 // Offline-Betrieb: erst Netz (damit Updates sofort ankommen), sonst Kopie.
-const LAGER = "krawall-dateien-16-dev";
+const LAGER = "krawall-dateien-17-dev";
 const DATEIEN = ["./", "index.html", "manifest.webmanifest", "icon-180.png", "icon-192.png", "icon-512.png"];
 self.addEventListener("install", e => e.waitUntil(caches.open(LAGER).then(c => c.addAll(DATEIEN)).then(() => self.skipWaiting())));
 self.addEventListener("activate", e => e.waitUntil(self.clients.claim()));

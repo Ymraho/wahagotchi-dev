@@ -500,6 +500,12 @@ const GRAFIK = {
   .hinweise:empty { display: none; }
   @media (prefers-reduced-motion: reduce) { .schirm.wackel, .leucht { animation: none; } }
   .tippbar { cursor: pointer; }
+  /* Untere Leiste: Schnellzugriff direkt sichtbar */
+  .leiste { position: fixed; left: 0; right: 0; bottom: 0; z-index: 5; display: flex; background: #120e0b; border-top: 2px solid #3a2a20; padding-bottom: env(safe-area-inset-bottom); }
+  .leiste button { flex: 1 1 0; min-height: 58px; padding: 5px 2px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; background: none; border: 0; border-top: 3px solid transparent; color: var(--matt); font-size: 11px; line-height: 1.1; }
+  .leiste button .ico { width: 24px; height: 24px; fill: var(--matt); }
+  .leiste button:active, .leiste button:focus-visible { border-top-color: var(--senf); outline: none; }
+  body { padding-bottom: calc(74px + env(safe-area-inset-bottom)); }
 </style>
 </head>
 <body>
@@ -590,6 +596,13 @@ const GRAFIK = {
   </section>
 </aside>
 
+<nav class="leiste" aria-label="Schnellzugriff">
+  <button id="nZeug" aria-label="Ausrüstung"><svg class="ico" aria-hidden="true"><use href="#i-zeug"/></svg><span>Ausrüstung</span></button>
+  <button id="nWerk" aria-label="Werkstatt"><svg class="ico" aria-hidden="true"><use href="#i-werk"/></svg><span>Werkstatt</span></button>
+  <button id="nSchrein" aria-label="Schrein"><svg class="ico" aria-hidden="true"><use href="#i-schrein"/></svg><span>Schrein</span></button>
+  <button id="nErfolge" aria-label="Erfolge"><svg class="ico" aria-hidden="true"><use href="#i-erfolg"/></svg><span>Erfolge</span></button>
+  <button id="nMehr" aria-label="Mehr"><svg class="ico" aria-hidden="true"><use href="#i-mehr"/></svg><span>Mehr</span></button>
+</nav>
 <dialog id="dlg" aria-labelledby="dlgTitel"><h2 id="dlgTitel"></h2><div id="dlgInhalt"></div><div class="stapel" id="dlgTasten"></div></dialog>
 <dialog id="tasche" aria-labelledby="tTitel">
   <header><button id="tZurueck" aria-label="Zurück" hidden>‹</button><h2 id="tTitel" tabindex="-1"></h2><button id="tZu" aria-label="Schließen">×</button></header>
@@ -2304,6 +2317,9 @@ $("tZurueck").onclick = () => { if (tasche && tasche.sub !== null) uebersicht(ta
 $("tasche").oncancel = e => { if (tasche && tasche.sub !== null) { e.preventDefault(); uebersicht(tasche.seite); } };
 $("tasche").onclose = () => { tasche = null; anzeigen(); };      // ein wartender Bericht kommt mit dem nächsten Takt
 $("kZeug").onclick = () => tascheAuf();
+// Untere Leiste leitet an die gleichen Knöpfe weiter, sie sind nur an anderer Stelle sichtbar
+const leisteZu = (nid, kid) => { $(nid).onclick = () => { if ($(kid).disabled) return; $(kid).onclick(); }; };
+leisteZu("nZeug", "kZeug"); leisteZu("nWerk", "kWerkstatt"); leisteZu("nSchrein", "kSchrein"); leisteZu("nErfolge", "kErfolge"); leisteZu("nMehr", "kMehr");
 tippbar($("mackenZeile"), () => tascheAuf("psyche")); tippbar($("wahnZeile"), () => tascheAuf("psyche")); tippbar($("schwerZeile"), () => tascheAuf("koerper"));
 $("kErfolge").onclick = erfolgeZeigen; $("kChronik").onclick = zeigeChronik;
 

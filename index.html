@@ -684,6 +684,10 @@ const STUFEN_XP = [
   [0, 360, 1440, 3600,  8400, 16800],
 ];
 let ZEITRAFFER = 1;
+// VORSCHAU: nur in der dev-Version true. Dort dauert jede Aktion höchstens 3 Sekunden. Im Live-Stand false.
+const VORSCHAU = true;
+const dauerSek = s => VORSCHAU ? Math.min(s, 3) : s;
+const SCHLAF_SEKUNDEN = 8 * 3600;                 // eine Nacht; in der Vorschau nach 3 Sekunden wach mit voller Energie
 // Abenteuer 1 bis 3. saft = nötig, kosten = verbraucht. Prozent: sieg, gefahr (Wunde), schwer (Anteil
 // schwerer Wunden), fund (Gegenstand bei Sieg), verband, ohr (Ohr ab). von/bis = Güte der Gegenstände.
 const ABENTEUER = [null,
@@ -813,6 +817,9 @@ function nachrechnen(s, jetzt, abwesend) {
     if (abwesend) vergehen(s, grenze(h, 0, ABWESEND_MAX_H), ABWESEND_MINDEST);
     else vergehen(s, h, 0);
   }
+  if (VORSCHAU && s.schlaeft && s.schlafBis && jetzt >= s.schlafBis) {   // Vorschau: die Nacht ist nach 3 Sekunden um
+    s.energie = saftMax(s); s.schlaeft = 0; s.schlafBis = 0; s.stunden.wach = 0; s.z.geweckt++;
+  }
   s.zeit = jetzt;
 }
 function stufe(xp, fraktion) {
@@ -852,14 +859,14 @@ function pennen(s) {                      // hinlegen oder wecken
   if (s.auftragEnde || s.tot) return "GEHT_NICHT";
   if (s.schlaeft && hat(s, TRAIT.WANDLER) && !s.gerufen) { s.gerufen = 1; return "SCHLAEFT_WEITER"; }
   s.gerufen = 0;
-  if (s.schlaeft) { s.schlaeft = 0; s.z.geweckt++; s.stunden.wach = 0; }
-  else { s.schlaeft = 1; s.z.seitSchlaf = 0; s.stunden.schlaf = 0; }
+  if (s.schlaeft) { s.schlaeft = 0; s.schlafBis = 0; s.z.geweckt++; s.stunden.wach = 0; }
+  else { s.schlaeft = 1; s.z.seitSchlaf = 0; s.stunden.schlaf = 0; if (VORSCHAU) s.schlafBis = s.zeit + dauerSek(SCHLAF_SEKUNDEN); }
   return "OK";
 }
 function sammelnStarten(s, jetzt) {
   if (beschaeftigt(s)) return "GEHT_NICHT";
   if (s.energie < 10) return "ZU_MUEDE";
-  s.auftragEnde = jetzt + (Math.trunc(SAMMELN_SEKUNDEN / ZEITRAFFER) || 1);
+  s.auftragEnde = jetzt + (Math.trunc(dauerSek(SAMMELN_SEKUNDEN) / ZEITRAFFER) || 1);
   return "OK";
 }
 function sammelnFertig(s, jetzt, zufall) {   // zufall: 1 bis 2 (Futter und Schrott)
@@ -875,7 +882,7 @@ const kopfSchutz = s => s.koerper[7] === 1 ? 0 : Math.round(dingBonus(ding(s, s.
 const beinTempo = s => s.koerper[4] === 1 || s.koerper[5] === 1 ? 0 : Math.round(dingBonus(ding(s, s.beine)) / 2);
 // Jedes fehlende Bein und ein schiefer Fuß machen Touren 20 % länger
 const langsam = s => 1.2 ** ((s.koerper[4] === 1) + (s.koerper[5] === 1) + hat(s, TRAIT.FUSS)) * (bemalt(s, ROT) ? 0.85 : 1) * (1 - beinTempo(s) / 100);
-const auftragDauer = (s, art) => Math.trunc((art ? ABENTEUER[art].min * 60 * langsam(s) : SAMMELN_SEKUNDEN) / ZEITRAFFER) || 1;
+const auftragDauer = (s, art) => Math.trunc(dauerSek(art ? ABENTEUER[art].min * 60 * langsam(s) : SAMMELN_SEKUNDEN) / ZEITRAFFER) || 1;
 const saftNoetig = (s, art) => Math.max(ABENTEUER[art].saft, hat(s, TRAIT.PFLEGE) ? 50 : 0);
 const saftKosten = (s, art) => Math.trunc(ABENTEUER[art].kosten * (hat(s, TRAIT.KNOCHEN) ? 1.2 : 1));
 function losschicken(s, art, jetzt) {

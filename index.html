@@ -381,7 +381,7 @@ const GRAFIK = {
     border: 4px solid; border-color: #4a423b #26201c #1c1714 #39322c; padding: 14px 12px; display: grid; grid-template-columns: minmax(0, 1fr); gap: 8px;
     box-shadow: 0 0 0 2px #000, inset 0 0 30px #000;
   }
-  .schirm.wackel { animation: wackel .32s linear; }
+  .schirm.wackel { animation: wackel .32s .29s linear; }
   @keyframes wackel { 20% { transform: translate(-5px, 2px); } 45% { transform: translate(5px, -3px); } 70% { transform: translate(-3px, 1px); } }
   .rang { text-align: center; font-size: 26px; line-height: 1; color: var(--senf); }
   .xp { height: 10px; border: 1px solid var(--kante); background: #000; }
@@ -718,7 +718,7 @@ const GRAFIK = {
 
 <script>
 "use strict";
-const APP_VERSION = "0.14.0-dev";
+const APP_VERSION = "0.14.1-dev";
 
 // <REGELN> ------------------------------------------------------------
 // Grundregeln wie spiel.h in der Firmware. Abenteuer, Wunden, Tod, Werkstatt, Macken und
@@ -1524,11 +1524,35 @@ function orkStueck(c, name, x, y, { s = 0.5, w = 0, ax = 0.5, ay = 0.5, sp = 1, 
 const orkWuchs = (n, fort) => n < 5 ? 1 + (orkMass[n + 1].kopf[1] / orkMass[n].kopf[1] - 1) * 0.3 * (fort || 0) : 1;
 const orkBau = (n, fort) => { const M = orkMass[n], k = orkWuchs(n, fort), y = v => 248 + v * k;    // Knochenmaße fürs Röntgenbild
   return { r: M.kopf[0] * 1.08 * k, cy: y(M.kopf[1]) + M.kopf[0] * 1.15 * k, sb: M.schulter[0] * k, sy: y(M.schulter[1]), hb: M.huefte[0] * k, hy: y(M.huefte[1]), fx: M.faust[0] * k, fy: y(M.faust[1]), fr: M.faust[2] * k, ad: M.arm * k, bx: M.knie[0] * k, kn: y(M.knie[1]), bd: M.fuss[0] * 0.6 * k }; };
+// ---- Bewegung: Schlag in vier Teilen (ausholen, zuhauen, kurzer Halt beim Treffer, auspendeln)
+// Je Zeile: Zeit in ms, Arm (0 hängt, 1.57 waagerecht nach vorn, 3 über dem Kopf), Waffe, Oberkörper (+ = nach vorn), Schritt (1 = am Gegner), Streckung. null = Grundhaltung
+const HIEB_TREFFER = 290, HIEB_ENDE = 700;
+const HIEB_LUFT = [[0, null, null, 0, 0, 1], [170, 2.75, -0.7, -0.13, -0.16, 0.97], [215, 2.9, -0.95, -0.15, -0.18, 0.97], [HIEB_TREFFER, 1.2, 1.75, 0.19, 1, 1.1], [355, 1.1, 1.9, 0.21, 1.04, 1.1], [480, 0.5, 1.75, 0.1, 0.62, 1.02], [HIEB_ENDE, null, null, 0, 0, 1]];
+const HIEB_BODEN = [null, [2, -0.9], [2.1, -1.15], [0.5, 1.98], [0.44, 2.04], [0.3, 1.6], null];   // daheim: auf den Boden, sonst haut der Große aus dem Bild
+function hiebHaltung(u, arm = 0, waffe = 0, boden = 0) {                       // boden: 0 = in der Luft, sonst wie weit der Arm ausholt
+  const HIEB = boden ? HIEB_LUFT.map((z, i) => HIEB_BODEN[i] ? [z[0], HIEB_BODEN[i][0] * boden, HIEB_BODEN[i][1], ...z.slice(3)] : z) : HIEB_LUFT;
+  const voll = z => [z[1] ?? arm, z[2] ?? waffe, z[3], z[4], z[5]];
+  if (!(u > 0 && u < HIEB_ENDE)) return voll(HIEB[0]);
+  const i = HIEB.findIndex(z => z[0] > u), a = HIEB[i - 1], b = HIEB[i], q = (u - a[0]) / (b[0] - a[0]);
+  const k = b[0] === HIEB_TREFFER ? q * q : i < 3 ? 1 - (1 - q) * (1 - q) : q * q * (3 - 2 * q), A = voll(a), B = voll(b);   // zuhauen wird immer schneller, der Rest ist weich
+  return A.map((v, j) => v + (B[j] - v) * k);
+}
+const taumel = u => u > 0 && u < 900 ? Math.min(1, u / 45) * Math.exp(-u / 190) * Math.cos(u / 120) : 0;        // Getroffener kippt weg und pendelt aus
+const sanftes = {};                                        // gleitet zum Zielwert statt zu springen. wer = Figur, leer = sofort
+function sanft(wer, was, ziel, ms, traege = 90) {
+  if (!wer) return ziel;
+  const x = sanftes[wer + was], dt = x ? ms - x[1] : 0, v = dt > 0 && dt < 300 ? x[0] + (ziel - x[0]) * (1 - Math.exp(-dt / traege)) : ziel;
+  sanftes[wer + was] = [v, ms]; return v;
+}
 function orkFigur(g, s, n, ms, akt, auftrag, zeug, nurErsatz) {
   const M = orkMass[n], k = orkWuchs(n, zeug.fort), t = ms / 1000, wild = s === "RAUFLUSTIG", pennt = s === "SCHLAEFT", tour = auftrag === "ABENTEUER", klaut = auftrag && !tour;
   const teil = i => (zeug.koerper || [])[i] || 0, narbe = i => (zeug.narben || 0) >>> i & 1, farbe = FARBEN[zeug.farbe || 0], ganz = !nurErsatz;
-  let cx = 184, atem = Math.sin(t * (wild ? 9 : pennt ? 1.4 : 2.6)) * (wild ? 2 : 1.3), hub = 0;
-  if (wild) cx += Math.sin(t * 31) * 2;
+  let cx = 184, atem = Math.sin(t * (wild ? 6 : pennt ? 1.4 : 2.6)) * (wild ? 2 : 1.3), hub = 0;
+  const wer = zeug.wer, uhr = zeug.hieb ?? (akt === "KLOPPEN" ? ms % (HIEB_TREFFER * 2 + HIEB_ENDE) : -1), pocht = taumel(zeug.treffer ?? -1);
+  const doppelt = akt === "KLOPPEN" && !zeug.einzeln, hiebUhr = seite => seite > 0 ? uhr : doppelt ? uhr - 440 : -1;      // daheim: rechts, dann links
+  const HR = hiebHaltung(hiebUhr(1)), HL = hiebHaltung(hiebUhr(-1));
+  let neig = HR[2] - HL[2] - pocht * 0.3 + (pennt ? 0 : tour || klaut ? Math.sin(t * 8) * 0.025 : Math.sin(t * (wild ? 3 : 1.1)) * (wild ? 0.03 : 0.014)) + sanft(wer, "neig", (tour ? 0.05 : 0) + (zeug.droht ? -0.1 : 0) + (s === "MUEDE" ? 0.05 : 0), ms, 110);
+  if (doppelt) cx += (HR[3] - HL[3]) * (n > 2 ? -26 : 14);                 // die Großen treten zurück, sonst ragt die Waffe aus dem Bild
   if (auftrag) { cx += tour ? 0 : Math.sin(t * 1.6) * (60 - n * 10); hub = -Math.abs(Math.sin(t * 8)) * 6; atem = 0; }
   if (s === "STOLZ") { hub = -Math.abs(Math.sin(t * 6)) * (n < 4 ? 10 : 6); atem = 0; }
   const X = x => cx + x * k, U = y => 248 + y * k + hub, Y = y => U(y) + atem, id = "k" + (n + 1), px = Math.max(1.5, 2.2 * k);
@@ -1542,22 +1566,32 @@ function orkFigur(g, s, n, ms, akt, auftrag, zeug, nurErsatz) {
   const wm = [54, 68, 86, 100, 112, 122][n] * k, arme = [-1, 1].map(seite => {
     const a = teil(seite < 0 ? 2 : 3), haelt = seite > 0 && zeug.waffe && a !== 1 && !klaut;
     let phi = haelt ? 0.22 : 0.04, gross = 1;
-    if (wild) phi = 0.6 + Math.sin(t * 16 + seite) * 0.16;
+    if (wild) phi = 0.6 + Math.sin(t * 6 + seite) * 0.13;
+    else if (!auftrag && !pennt) phi += Math.sin(t * 2.6 - 0.8) * 0.025;                  // Arme atmen leicht verzögert mit
     if (s === "STOLZ") phi = haelt ? 1.5 : 2.5 + Math.sin(t * 6) * 0.12;
     if (tour) phi += Math.sin(t * 8 + seite * 1.57) * 0.14;
     if (klaut) phi = seite > 0 ? 0.42 : 0.12 + Math.sin(t * 8) * 0.12;
-    if (akt === "KLOPPEN" && (Math.floor(t * 8) % 2 ? 1 : -1) === seite) { phi = haelt ? 0.95 : -0.42; gross = 1.12; }
     if (pennt || s === "MUEDE") phi = haelt ? 0.12 : 0;
+    if (zeug.droht && seite > 0) phi = 2.45 + Math.sin(t * 9) * 0.05;                    // Gegner hat schon ausgeholt
+    phi = sanft(wer, "arm" + seite, phi, ms, zeug.droht ? 120 : 80) + Math.abs(pocht) * 0.55;
+    const schlag = hiebUhr(seite), haltung = u => hiebHaltung(u, phi, zeug.droht && seite > 0 ? -0.5 : 0.42 + (s === "STOLZ" ? 0.12 : seite * phi * 0.35), doppelt ? n > 2 ? 0.78 : 1 : 0), H = haltung(schlag);
+    phi = H[0]; gross = H[4];
     const w = -seite * phi, vx = (M.faust[0] - M.schulter[0]) * seite * k * gross, vy = (M.faust[1] - M.schulter[1]) * k * gross, sx = X(M.schulter[0] * seite), sy = Y(M.schulter[1]);
-    return { seite, a, haelt, w, gross, sx, sy, fx: sx + vx * Math.cos(w) - vy * Math.sin(w), fy: sy + vx * Math.sin(w) + vy * Math.cos(w) };
+    return { seite, a, haelt, w, gross, sx, sy, schlag, haltung, vx, vy, ww: sanft(wer, "waffe" + seite, H[1], ms, schlag > 0 && schlag < HIEB_ENDE ? 8 : 80), fx: sx + vx * Math.cos(w) - vy * Math.sin(w), fy: sy + vx * Math.sin(w) + vy * Math.cos(w) };
   });
   // ---- Rüstung: tracht = Set je Platz (0 = nackt), glanz = Seltenheit je Platz
   const T = zeug.tracht || [], funkel = (p, x, y, b) => { const r = (zeug.glanz || [])[p]; if (r > 3) for (let i = 0; i < 3; i++) { const q = (t * 0.7 + i / 3 + p * 0.21) % 1, a = Math.sin(q * 3.14) * px * 1.5; g.fillRect(x + Math.sin(i * 2.4 + p) * b * 0.45 - a / 2, y + Math.cos(i * 1.9 + p * 2) * b * 0.4 - q * 6 * k, a, a, r > 4 ? "#9dff6a" : "#ffd75e"); } };
   const waffe = (x, y, w) => { const nm = "waffe-" + zeug.waffe; bild(nm, x, y, { s: hoch(nm, wm * [0, 0.72, 1, 1.05, 1.05][zeug.waffe]), w, ay: zeug.waffe === 1 ? 0.76 : 0.85 }); };
   const arm = A => {
     const { seite, a, w, sx, sy } = A;
+    if (ganz && a !== 1 && A.schlag > 225 && A.schlag < 400) for (let j = 24; j > 0; j--) {     // Schweif hinter Waffe oder Faust
+      const u = A.schlag - j * 3; if (u < 215 || u > HIEB_TREFFER + 10) continue;
+      const h = A.haltung(u), c = -seite * h[0], l = A.haelt ? wm * 0.72 : 0, q = px * (A.haelt ? 4 : 3) * (1 - j / 27);
+      const x = sx + A.vx * Math.cos(c) - A.vy * Math.sin(c) + Math.sin(h[1]) * l, y = sy + A.vx * Math.sin(c) + A.vy * Math.cos(c) - Math.cos(h[1]) * l;
+      g.fillRect(x - q, y - q, q * 2, q * 2, `rgba(255,${238 - j * 4},${200 - j * 6},${(0.34 - j * 0.013).toFixed(2)})`);
+    }
     if (a === 1) return bild("stumpf", sx + seite * M.arm * 0.12 * k, sy + M.arm * 0.3 * k, { s: breit("stumpf", M.arm * 1.25 * k), w: Math.PI - seite * 0.35, ay: 0.6, sp: seite });
-    if (ganz && A.haelt) waffe(A.fx, A.fy, 0.42 + (s === "STOLZ" ? 0.12 : -w * 0.35) + (akt === "KLOPPEN" ? Math.sin(t * 25) * 0.5 : 0));
+    if (ganz && A.haelt) waffe(A.fx, A.fy, A.ww);
     if (a) { const nm = "ersatz-arm-" + (a - 1); return bild(nm, sx, sy, { s: hoch(nm, (Math.hypot(A.fx - sx, A.fy - sy) + M.faust[2] * 1.2 * k)), w: Math.atan2(sx - A.fx, A.fy - sy), ay: 0.05, sp: seite }); }
     if (!ganz) return;
     const nm = id + (seite < 0 ? "al" : "an"), p = M.t[seite < 0 ? "al" : "an"], q = orkTeile[nm];
@@ -1578,6 +1612,7 @@ function orkFigur(g, s, n, ms, akt, auftrag, zeug, nurErsatz) {
     if (ganz && T[5] && !b) { const nm = "r-beine-" + T[5]; bild(nm, x + M.fuss[0] * 0.04 * seite * k, U(M.fuss[1] * 0.12 - 3) - heb, { s: hoch(nm, -M.knie[1] * 1.5 * k), ay: 1, sp: -seite }); if (seite < 0) funkel(5, x, U(M.knie[1]) - heb, M.fuss[0] * k); }
     if (ganz && zeug.beine && b !== 1) { const nm = "beine-" + (zeug.beine - 16); bild(nm, X(M.fuss[1] * 0 + (M.knie[0] + (M.fuss[0] * 0.08)) * seite), U(1) - heb, { s: breit(nm, M.fuss[0] * (zeug.beine === 17 ? 1.15 : 1.22) * k), ay: 1, ax: 0.5, sp: seite }); }
   }
+  if (g.neigen) g.neigen(cx, U(M.huefte[1]), neig);          // ab hier kippt alles mit dem Oberkörper
   if (M.hinten) arme.forEach(arm);
 
   // ---- Rumpf mit Kopf
@@ -1594,7 +1629,7 @@ function orkFigur(g, s, n, ms, akt, auftrag, zeug, nurErsatz) {
 
   // ---- Gesicht
   const [ex, ey, er] = M.auge, kh = M.kopf[0], [jw, jy, jh] = M.kiefer, haut = ["#93a238", "#4c9333", "#69923a", "#6b8a37", "#587437", "#476a30"][n], kk = teil(6), ks = teil(7);
-  const offen = (({ HUNGRIG: 0.55, RAUFLUSTIG: 0.8, STOLZ: 0.7, VERLETZT: 0.2, SCHLAEFT: 0.35 + 0.2 * Math.sin(t * 1.4) }[s] || 0) * jh + (akt === "MAMPFEN" ? Math.abs(Math.sin(t * 14)) * jh * 0.9 : 0)) * k;
+  const offen = (({ HUNGRIG: 0.55, RAUFLUSTIG: 0.8, STOLZ: 0.7, VERLETZT: 0.2, SCHLAEFT: 0.35 + 0.2 * Math.sin(t * 1.4) }[s] || 0) * jh + (akt === "MAMPFEN" ? Math.abs(Math.sin(t * 14)) * jh * 0.9 : 0) + Math.max(0, HR[2], HL[2], Math.abs(pocht) * 0.2) * jh * 3.5) * k;
   if (!kk && ganz && offen > 0.4) { g.fillRect(X(-jw * 0.78), Y(jy - jh), jw * 1.56 * k, offen + 1, "#160705"); const p = M.t.j; if (p) bild(id + "j", X(p[0]), Y(p[1]) + offen, { s: 0.5 * k, ax: 0, ay: 0 }); }
   if (kk === 1) { g.fillRect(X(-jw * 0.8), Y(jy - jh * 0.6), jw * 1.6 * k, jh * 1.7 * k, "#160705"); for (let i = -2; i <= 2; i++) g.fillRect(X(i * jw * 0.32), Y(jy - jh * 0.6), px, jh * k * (0.5 + (i & 1) * 0.4), i % 2 ? "#8f1309" : "#c4281a"); }
   else if (kk) { const nm = "ersatz-kiefer-" + (kk - 1); bild(nm, cx, Y(jy + jh * 0.1) + offen * 0.5, { s: breit(nm, jw * 2.35 * k), ay: 0.55 }); }
@@ -1622,13 +1657,17 @@ function orkFigur(g, s, n, ms, akt, auftrag, zeug, nurErsatz) {
   if (ks === 1) for (let i = 0; i < 7; i++) { g.fillRect(X(kh * 0.05) + i * px, Y(M.kopf[1] + kh * 0.1) + (i % 3) * px, px * 1.6, px * 2.6, "#160705"); g.fillRect(X(kh * 0.05) + i * px, Y(M.kopf[1] + kh * 0.1) + (i % 3 + 2) * px, px, px, "#c4281a"); }
   else if (ks) { const nm = "ersatz-schaedel-" + (ks - 1); bild(nm, cx, Y(M.kopf[1] + (ey - M.kopf[1]) * 0.66), { s: breit(nm, kh * 2.2 * k), ay: 1 }); }
   if (ganz && zeug.kopf) { const p = zeug.kopf - 12, nm = "kopf-" + p; bild(nm, cx, Y(ey - er * (n < 2 ? 0.75 : 1.2)), { s: breit(nm, kh * [0, 2.3, 3.5, 3.1, 2.9][p] * k), ax: p === 2 ? 0.33 : 0.5, ay: [0, 0.86, 0.98, 0.84, 0.95][p], sy: p === 2 ? 0.62 : 1 }); }
-  if (ganz && zeug.krempel) { const nm = "krempel-" + (zeug.krempel - 8); bild(nm, X(-M.huefte[0] * 0.62), Y(M.huefte[1] + 1), { s: hoch(nm, (13 + n * 3.6) * k), ay: 0.05, w: Math.sin(t * 3) * 0.09 }); }
+  if (ganz && zeug.krempel) { const nm = "krempel-" + (zeug.krempel - 8); bild(nm, X(-M.huefte[0] * 0.62), Y(M.huefte[1] + 1), { s: hoch(nm, (13 + n * 3.6) * k), ay: 0.05, w: Math.sin(t * 3) * 0.09 - neig * 1.6 }); }
 
   // ---- Arme vor dem Rumpf, Schild, Beute
   if (!M.hinten) arme.forEach(arm);
   if (ganz && T[1]) for (const A of arme) { const nm = "r-schulter-" + T[1]; bild(nm, A.sx + A.seite * M.arm * 0.12 * k, A.sy - M.arm * 0.3 * k, { s: breit(nm, M.arm * (T[1] === 8 ? 3.3 : 2.7) * k), w: A.w * 0.45, sp: -A.seite, ay: 0.55 }); if (A.seite < 0) funkel(1, A.sx, A.sy, M.arm * 2 * k); }
   if (ganz && klaut) bild("sack", sack.fx, sack.fy - 2, { s: hoch("sack", (34 + n * 9) * k), ay: 0.2, w: Math.sin(t * 8) * 0.07 });
   if (ganz && zeug.panzer && arme[0].a !== 1) { const A = arme[0], nm = "panzer-" + (zeug.panzer - 4); bild(nm, A.sx + (A.fx - A.sx) * 0.8, A.sy + (A.fy - A.sy) * 0.8, { s: hoch(nm, [34, 44, 60, 70, 78, 80][n] * k), w: A.w * 0.4 }); }
+  if (g.neigen) g.gerade();
+  if (doppelt) for (const A of arme) { const u = A.schlag - HIEB_TREFFER; if (u > 0 && u < 420) for (let i = 0; i < 10; i++) {      // Dreck spritzt, wo es kracht
+    const q = u / 420, v = (i - 4.5) * (6 + n) * (1 - (1 - q) ** 2), h = (12 + (i * 7 % 5) * 7) * 4 * q * (1 - q), b = Math.round((1 - q) * (i % 3 ? 5 : 8)); 
+    g.fillRect(Math.round(184 + (A.fx - cx) * 1.15 + v), Math.round(246 - h - b), b, b, i % 3 ? "#6b4a33" : i % 2 ? "#a5764a" : "#3d2418"); } }
 }
 function kulisse(g, t, weg = 0) {
   if (g.grund && g.grund(weg)) {                  // Schrottplatz als Bild, Asche und Funken darüber
@@ -2015,19 +2054,29 @@ function grab(g, n, ms) {
 }
 // Beide Kämpfer auf einem Bild. halb(x, spiegel, hoch, malen) verkleinert und spiegelt.
 function duellSzene(g, halb, ms, d) {
-  const t = ms / 1000, f = d.folge, stoss = f ? smoothstep(Math.max(0, 1 - d.uhr / 450)) : 0;   // weicher Ruck: schnell rein, sanft aus
+  const t = ms / 1000, f = d.folge, art = f ? f.art : "", uhr = d.uhr;
+  const konter = art === "KONTER", ichHaut = f && (f.aus > 0 || art === "BLECH"), erHaut = f && (konter || f.ein > 0 && art !== "BLECH");
+  const ichAb = konter ? 230 : 0, ichTrifft = ichAb + HIEB_TREFFER;                      // beim Konter erst ducken, dann hauen
+  const ichUhr = ichHaut ? uhr - ichAb : -1, erUhr = erHaut ? uhr : -1;
+  const ichWund = f && f.ein > 0 ? uhr - HIEB_TREFFER : -1, erWund = f && f.aus > 0 ? uhr - ichTrifft : -1;
+  const weg = u => u > 0 ? (1 - Math.exp(-u / 45)) * Math.exp(-u / 260) * 34 : 0;        // Getroffener rutscht zurück
+  const schritt = ichHaut && erHaut && !konter ? 22 : 46;
+  // Besiegte kippen um, prallen einmal ab und bleiben liegen. Das Bild rückt dabei zur Mitte, damit sie ganz zu sehen sind
+  const fall = u => { const q = Math.max(0, Math.min(1, (u - 60) / 430)); return q * q * 1.5 - (u > 490 && u < 640 ? Math.sin((u - 490) / 150 * Math.PI) * 0.12 : 0); };
+  const kippen = (u, n, malen) => { if (!g.neigen) return malen(); g.neigen(184 - orkBau(n, 0).bx * 2, 248, -fall(u)); malen(); g.gerade(); };
+  const platt = u => g.neigen ? 1 : u > 0 ? 0.35 : 1;
   const neu = g.bereit && g.bereit();
   kulisse(g, t); if (!neu) g.fillRect(0, 232, 368, 30, F.boden);
   if (neu) for (let i = 0; i < 11; i++) g.stueck("m" + (i * 3 % 5), 6 + i * 36, 226 - Math.abs(Math.sin(t * 5 + i * 2)) * 6, { s: 0.62, ay: 1, sp: i % 2 ? 1 : -1 });
   else for (let i = 0; i < 9; i++) g.fillCircle(20 + i * 41, 214 + (i % 3) * 5 - Math.abs(Math.sin(t * 5 + i * 2)) * 6, 13, F.schrott);      // die Meute grölt
   const koerper = Array(8).fill(0); if (d.ab[0]) koerper[3] = 1; if (d.ab[1]) koerper[5] = 1; if (d.ab[2]) koerper[7] = 1;
-  const haut = f && f.aus > 0, kriegt = f && f.ein > 0, duckt = f && d.antwort === 1, bruellt = f && d.antwort === 2;
+  const kriegt = f && f.ein > 0, bruellt = f && d.antwort === 2, duckt = f && d.antwort === 1 && uhr < (konter ? 330 : 700);
   // Boss rechts, gespiegelt
-  halb(262 - (d.a === 0 ? 8 + Math.sin(t * 20) * 2 : 0) + (haut ? stoss * 16 : 0) - (kriegt ? stoss * 26 : 0), -1, d.tot ? 0.35 : 1, () =>
-    figur(g, d.tot || d.a === 2 ? "MUEDE" : d.schiss ? "VERLETZT" : d.a === 0 || kriegt ? "RAUFLUSTIG" : "ZUFRIEDEN", d.bossStufe, ms, kriegt ? "KLOPPEN" : null, false,
-      { ...(d.bossTracht || {}), koerper, waffe: d.ab[0] ? 0 : d.waffe, farbe: d.farbe, narben: 0, ohneGrund: true }));
-  halb(100 + (haut ? stoss * 26 : 0) - (kriegt ? stoss * 12 : 0), 1, d.platt ? 0.35 : duckt ? 0.68 : 1, () =>
-    figur(g, d.platt ? "MUEDE" : bruellt ? "RAUFLUSTIG" : d.ich[1].wunde > 1 ? "VERLETZT" : "ZUFRIEDEN", d.ich[0], ms + 700, haut ? "KLOPPEN" : null, false, d.ich[1]));
+  halb(262 - hiebHaltung(erUhr)[3] * schritt + weg(erWund) - (d.tot ? fall(erWund) * (24 + d.bossStufe * 11) : 0), -1, d.tot ? platt(erWund) : 1 - Math.abs(taumel(erWund)) * 0.07, () =>
+    kippen(d.tot ? erWund : -1, d.bossStufe, () => figur(g, d.tot || d.a === 2 ? "MUEDE" : d.schiss ? "VERLETZT" : d.a === 0 || erHaut ? "RAUFLUSTIG" : "ZUFRIEDEN", d.bossStufe, ms, null, false,
+      { ...(d.bossTracht || {}), koerper, waffe: d.ab[0] ? 0 : d.waffe, farbe: d.farbe, narben: 0, ohneGrund: true, wer: "boss", hieb: erUhr, treffer: erWund, droht: d.a === 0 })));
+  halb(100 + hiebHaltung(ichUhr)[3] * schritt - weg(ichWund) + (d.platt ? fall(ichWund) * (24 + d.ich[0] * 11) : 0), 1, d.platt ? platt(ichWund) : sanft("ich", "hoch", duckt ? 0.68 : 1, ms + 700, 55) - Math.abs(taumel(ichWund)) * 0.07, () =>
+    kippen(d.platt ? ichWund : -1, d.ich[0], () => figur(g, d.platt ? "MUEDE" : bruellt ? "RAUFLUSTIG" : d.ich[1].wunde > 1 ? "VERLETZT" : "ZUFRIEDEN", d.ich[0], ms + 700, null, false, { ...d.ich[1], wer: "ich", hieb: ichUhr, treffer: ichWund })));
   // Ansage als Zeichen, nicht nur als Text
   if (neu && d.a === 0) g.stueck("warn", 182, 48, { s: 0.8 + Math.sin(t * 12) * 0.06 });
   else if (neu && d.a === 1) g.stueck("panzer-3", 190, 160, { s: 0.85 });
@@ -2035,8 +2084,13 @@ function duellSzene(g, halb, ms, d) {
   else if (d.a === 0) { g.fillTriangle(150, 20, 214, 20, 182, 78, F.rot); g.fillRect(177, 26, 10, 26, F.knochen); g.fillRect(177, 57, 10, 9, F.knochen); }
   else if (d.a === 1) { g.fillRoundRect(172, 92, 46, 118, 8, F.stahl); g.fillRoundRect(178, 98, 34, 106, 5, F.stahl2); for (const y of [104, 198]) for (const x of [182, 208]) g.fillCircle(x, y, 3, F.senf); }
   else if (d.a === 2) { const q = 20 + Math.sin(t * 9) * 3; g.fillCircle(262, 192, q + 6, F.senf); g.fillCircle(262, 192, q, F.schwarz); g.fillCircle(262, 192, q * 0.45, F.rot); }
-  if (haut || kriegt) for (const [x, an] of [[250, haut], [112, kriegt]]) if (an && stoss) for (let i = 0; i < 6; i++) {
-    const w = i * 1.05 + 0.4, l = 26 + stoss * 22; if (neu) { for (let j = 1; j < 5; j++) { const q = 11 - j * 2; g.fillRect(Math.round(x + Math.cos(w) * l * j / 4 - q / 2), Math.round(140 + Math.sin(w) * l * j / 4 - q / 2), q, q, j < 3 ? "#fff3d0" : j < 4 ? F.senf : "#e0661f"); } } else g.fillTriangle(x + Math.cos(w + 0.3) * 12, 140 + Math.sin(w + 0.3) * 12, x + Math.cos(w - 0.3) * 12, 140 + Math.sin(w - 0.3) * 12, x + Math.cos(w) * l, 140 + Math.sin(w) * l, F.senf); }
+  // Funken erst, wenn der Hieb ankommt: fliegen schnell raus, werden kleiner und fallen
+  for (const [x, u, hin] of [[236, art === "BLECH" ? uhr - HIEB_TREFFER : erWund, 1], [126, art === "BLECH" ? -1 : ichWund, -1]]) if (u >= 0 && u < 340) {
+    const q = u / 340, l = (1 - (1 - q) ** 3) * 62, stahl = art === "BLECH";
+    if (u < 50) for (const [b, h] of [[26, 8], [8, 26], [16, 16]]) g.fillRect(x - b / 2, 132 - h / 2, b, h, "#fff3d0");
+    for (let i = 0; i < 12; i++) { const w = i * 0.52 + (i % 3) * 0.2, p = Math.round((1 - q) * (i % 3 ? 7 : 10)), v = l * (0.6 + (i * 7 % 5) * 0.13);
+      if (p > 0) g.fillRect(Math.round(x + Math.cos(w) * v + hin * l * 0.35 - p / 2), Math.round(132 + Math.sin(w) * v + q * q * 34 - p / 2), p, p, stahl ? i % 2 ? "#dfe6e8" : F.stahl2 : q < 0.25 ? "#fff3d0" : i % 2 ? F.senf : "#e0661f"); }
+  }
   if (bruellt) for (let i = 0; i < 3; i++) { const x = 158 + i * 20, h = 14 + i * 12; g.fillRoundRect(x, 118 - h, 6, h * 2, 3, F.senf); }
 }
 // </FIGUR>
@@ -2103,6 +2157,7 @@ let erstesMal = false;                             // ganz neu: Lehrgang anbiete
 if (!st) { erstesMal = !lies("beginn"); st = neuesSpiel(jetzt(), Math.floor(Math.random() * 144)); if (ablage && !lies("beginn")) try { schreib("beginn", String(jetzt())); } catch {} }
 if (erstesMal && lies("lehre") === null) try { if (ablage) schreib("lehre", "1"); } catch {}
 if (lies("lehre") !== "1" || st.xp || st.ahnen.length) erstesMal = erstesMal && !ablage; else erstesMal = true;
+const KLOPP_MS = 440 + HIEB_ENDE;                  // zwei Hiebe daheim, der zweite startet beim Auspendeln des ersten
 let meldung = "", meldungBis = 0, stolzBis = 0, akt = null, aktBis = 0;
 const ruhig = matchMedia("(prefers-reduced-motion: reduce)");
 
@@ -2163,7 +2218,7 @@ function machen(tat, art, spruch, extra) {
   const vorher = stufe(st.xp, st.fraktion), e = tat();
   if (FEHLER()[e]) sagen(FEHLER()[e]);
   if (e === "OK") {
-    if (art) { akt = art; aktBis = Date.now() + 900; }
+    if (art) { akt = art; aktBis = Date.now() + (art === "KLOPPEN" ? KLOPP_MS : 900); }
     if (art === "KLOPPEN") { const w = $("schirm"); w.classList.remove("wackel"); void w.offsetWidth; w.classList.add("wackel"); }
     if (spruch) sagen(spruch);
     aufstiegPruefen(vorher); erfolgeMelden(null, extra); speichern();
@@ -2945,6 +3000,7 @@ const maler = ctx => ({
   },
   bereit: () => !!(orkBlatt.orks && orkBlatt.orks.da),
   stueck: (name, x, y, o) => orkStueck(ctx, name, x, y, o),
+  neigen(x, y, w) { ctx.save(); ctx.translate(x, y); ctx.rotate(w); ctx.translate(-x, -y); }, gerade() { ctx.restore(); },
   grund(weg) {                                    // auf Tour läuft das Bild endlos: Original und Spiegelbild im Wechsel
     const b = orkBlatt.grund; if (!b || !b.da) return false;
     const w = 510, x = weg ? -(weg % (w * 2)) : -71; ctx.drawImage(b, x, 0, w + 0.5, 262);
@@ -2985,14 +3041,12 @@ function kampfMalen(ms) {
   const m = k.rang > 2 ? 0.62 : 0.7;               // die Großen brauchen Platz
   const halb = (x, spiegel, hoch, malen) => { ctx2.setTransform(2 * m * spiegel, 0, 0, 2 * m * hoch, 2 * (x - 184 * m * spiegel), 2 * (232 - 248 * m * hoch)); malen(); ctx2.setTransform(2, 0, 0, 2, 0, 0); };
   duellSzene(g2, halb, ms, { ich: [st.rang, { ...aussehen(), ohneGrund: true }], bossStufe: Math.min(5, k.rang + 1), bossTracht: bossTracht(k.rang, st.geburt), farbe: BOSS_FARBE[k.rang], waffe: Math.min(4, k.rang + 1),
-    ab: [0, 1, 2].map(i => bossTeilAb(k, i)), a, folge: phase === "FOLGE" ? folge : null, antwort, uhr, schiss: k.schiss > 1, tot: k.ende === "SIEG", platt: k.ende === "PLEITE" });
+    ab: [0, 1, 2].map(i => bossTeilAb(k, i)), a, folge: phase === "FOLGE" ? folge : null, antwort, uhr: ruhig.matches ? 5000 : uhr, schiss: k.schiss > 1, tot: k.ende === "SIEG", platt: k.ende === "PLEITE" });
 }
 let letztesBild = 0;
-// Weiche Kurve 0..1: Schlag kommt scharf, klingt aber nicht abrupt ab
-const smoothstep = k => k * k * (3 - 2 * k);
 function bild(ms) {
   requestAnimationFrame(bild);
-  if (ms - letztesBild < 40) return;
+  if (ms - letztesBild < (kampf || akt || st.auftragEnde ? 12 : 28)) return;      // Bewegung mit bis zu 60 Bildern, Ruhe mit 30 (spart Akku)
   letztesBild = ms;
   if (kampf) { kampfTakt(); if (kampf) kampfMalen(ruhig.matches ? 1000 : ms); return; }
   if (tasche) { if (!ruhig.matches) tascheMalen(ms); return; }
@@ -3000,7 +3054,7 @@ function bild(ms) {
   lehreTakt();
   ctx.setTransform(2, 0, 0, 2, 0, 0); ctx.clearRect(0, 0, 368, 262);
   if (st.tot) { grab(g, st.rang, ruhig.matches ? 1000 : ms); return; }
-  figur(g, laune(), st.rang, ruhig.matches ? 1000 : ms, akt, st.auftragArt ? "ABENTEUER" : !!st.auftragEnde, aussehen());
+  figur(g, laune(), st.rang, ruhig.matches ? 1000 : ms, akt, st.auftragArt ? "ABENTEUER" : !!st.auftragEnde, { ...aussehen(), wer: ruhig.matches ? "" : "daheim", hieb: akt === "KLOPPEN" && !ruhig.matches ? KLOPP_MS - (aktBis - Date.now()) : -1 });
 }
 
 // ---- Dialoge --------------------------------------------------------

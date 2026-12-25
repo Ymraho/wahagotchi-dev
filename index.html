@@ -105,9 +105,26 @@ const NAMEN = {
   verdorben: "verdorben",                       // 🟦 stark, macht aber irre
   flickwerk: "Flickwerk",                       // 🟦 aus zwei Krempeln gebaut
 
+  // 🟨 RÜSTUNG: 6 Plätze mal 8 Sets. Reihenfolge der Namen = Reihenfolge der Sets.
+  tracht: {
+    plaetze: ["Kiefer", "Schultern", "Brust", "Arme", "Gürtel", "Beine"],
+    sets: ["Schrottkloppa", "Schwarzhörna", "Brandstifta", "Protza", "Schleicha", "Knochenbeißa", "Funkahirn", "Stampfpanza"],
+    teile: [
+      ["Nagelbeißa", "Hauerkralle", "Glutfresse", "Goldgosche", "Fetzenmaske", "Knochenkiefa", "Zischzahn", "Sägemaul"],
+      ["Radkappe", "Hörnabuckel", "Flammbuckel", "Protzbuckel", "Buschbuckel", "Viechschädel", "Spulenbuckel", "Stachelbuckel"],
+      ["Blechwanst", "Karopanza", "Ofenwanst", "Goldwanst", "Schleichweste", "Rippenfell", "Röhrenwanst", "Dampframma"],
+      ["Drahtstulpe", "Dornstulpe", "Brandstulpe", "Zahnstulpe", "Dolchwickel", "Knochwickel", "Spulstulpe", "Kolbstulpe"],
+      ["Kettengurt", "Schädelgurt", "Spritgurt", "Fressgurt", "Knallagurt", "Knochengurt", "Akkugurt", "Plattengurt"],
+      ["Blechschienen", "Dornknie", "Grinseknie", "Goldknie", "Kriechwickel", "Schädelknie", "Funkenknie", "Stampfknie"],
+    ],
+    werte: ["Wucht", "Panzung", "Dickkopf", "Tempo", "Glück", "Raffgier", "Ruhm"],
+    wirkt: ["Sieg +# %", "Wunde -# %", "schwere Wunde -# %", "Touren # % kürzer", "Funde +# %", "Beute +# %", "XP +# %"],
+    haerten: "Härten", zerlegen: "Zerlegen", hart: "Härter! Beule is drin, gehört so.", kaputt: "Alles Schrott. Schön.", leer: "Hier hat er nix. Siege auf Touren bringen Rüstung.",
+  },
+
   // 🟨 TASCHE: Seiten und Felder. Kurz halten, die Felder sind schmal.
   tasche: {
-    seiten: { ruest: "Ausrüstung", koerper: "Körper", psyche: "Psyche" },
+    seiten: { ruest: "Waffen", tracht: "Rüstung", koerper: "Körper", psyche: "Psyche" },
     plaetze: ["Waffe", "Schildhand", "Krempel", "Kopf", "Beine", "Farbe"],   // Reihenfolge wie plaetze, dazu Farbe
     leer: "nix", heil: "heil", ab: "AB!", lahm: "geht nich", eigenes: "Eigenes",
     anlegen: "Anlegen", ablegen: "Ablegen", angelegt: "Sitzt! Wackelt bloß.", dran: "Hat er dran.", unentdeckt: "Noch nich gefunden. Abenteuer bringen Zeug.",
@@ -494,7 +511,7 @@ const GRAFIK = {
   #tasche .kachel[aria-pressed="true"] { border-color: var(--senf); border-bottom-color: var(--f, var(--senf)); background: #33230d; }
   .fragezeichen { font: 700 2.2em/1.3 var(--laut); color: var(--matt); } .kachel.ab .fragezeichen { color: var(--rot); }
   #tasche .detail { flex: 1 1 0; margin: .4em 0; overflow: hidden; font-size: .9375em; line-height: 1.28; } #tasche .detail h3 { font: 700 1.2em/1.25 var(--laut); color: var(--knochen); padding: 0; border: 0; }
-  .tKnoepfe { flex: none; height: 3.3em; display: flex; gap: .4em; } .tKnoepfe button { flex: 1 1 0; } #tasche .tKnoepfe .pfeil { flex: 0 0 2.6em; } .tKnoepfe b, .tKnoepfe small { display: block; } .pfeil { font-size: 1.3em; }
+  .tKnoepfe { flex: none; height: 3.3em; display: flex; gap: .4em; } .tKnoepfe button { flex: 1 1 0; min-width: 0; padding: 0 .1em; } #tasche .tKnoepfe .pfeil { flex: 0 0 2.6em; } .tKnoepfe b, .tKnoepfe small { display: block; } .pfeil { font-size: 1.3em; }
   #tasche .haupt small { color: inherit; } #tasche .tKnoepfe .f-geist { border-color: var(--geist); } #tasche .tKnoepfe button:disabled { border-color: #40372f; }
   .psyche { flex: 1 1 0; display: flex; flex-direction: column; justify-content: space-between; font-size: .9375em; } .psyche h3 { font: 700 1.25em/1.2 var(--laut); color: var(--wahn); }
   .quelle { display: flex; padding: .22em 0; border-bottom: 1px solid #2b2420; } .quelle span:first-child { flex: 1 1 0; } .quelle b, .quelle .matt { width: 4em; text-align: right; }
@@ -701,7 +718,7 @@ const GRAFIK = {
 
 <script>
 "use strict";
-const APP_VERSION = "0.13.0-dev";
+const APP_VERSION = "0.14.0-dev";
 
 // <REGELN> ------------------------------------------------------------
 // Grundregeln wie spiel.h in der Firmware. Abenteuer, Wunden, Tod, Werkstatt, Macken und
@@ -828,7 +845,7 @@ function rueckgabe(s, sieg) {
 function neuesSpiel(jetzt, name = 0) {
   return { stadt: neueStadt(), fraktion: 0, nummer: 0, zeit: jetzt, auftragEnde: 0, xp: 0, futter: 0,
            satt: 60, energie: 80, laune: 70, zustand: 100, krawall: 20, schlaeft: 0,
-           auftragArt: 0, wunde: 0, heilung: 0, narben: 0, verband: 0, waffe: 0, panzer: 0, krempel: 0, kopf: 0, beine: 0, ruest: Array(40).fill(0),
+           auftragArt: 0, wunde: 0, heilung: 0, narben: 0, verband: 0, waffe: 0, panzer: 0, krempel: 0, kopf: 0, beine: 0, ruest: Array(40).fill(0), tracht: [], jagd: [0, 0, 0, 0],
            name, rang: 0, wut: 0, geburt: jetzt, eisen: 0, trank: 0, tot: 0, schrott: 0, kerne: 0, infektion: 0, rache: 0,
            glaube: GLAUBE_START, farbe: 0, koerper: Array(TEILE).fill(0), dinge: Array(60).fill(0), verdorben: Array(12).fill(0), flickwerk: [0, 0, 0], traits: [],
            z: Object.fromEntries(ZAEHLER.map(k => [k, 0])), stunden: Object.fromEntries(STUNDEN.map(k => [k, 0])),
@@ -841,6 +858,62 @@ const wundenGrenze = s => s.eisen ? 3 : 3 + s.rang;   // so viele schwere Wunden
 const saftMax = s => [100, 80, 75, 70][mal(s, TRAIT.FETT)];
 const bemalt = (s, f) => s.farbe === f && s.glaube >= GLAUBE_FARBE;     // Farbe wirkt nur, wenn er dran glaubt
 const glaubeBonus = s => s.glaube >= 80 ? 8 : s.glaube >= 50 ? 4 : 0;
+// ---- Rüstung: jedes Fundstück ist ein eigenes Teil mit gewürfelten Werten.
+// Teil = [Art 1 bis 48, Seltenheit 1 bis 5, Härte 0 bis 5, angelegt 0/1, Wert, Punkte, Wert, Punkte, Wert, Punkte]. Art = Platz * 8 + Set.
+// Werte: 1 Wucht, 2 Panzung, 3 Dickkopf, 4 Tempo, 5 Glück, 6 Raffgier, 7 Ruhm
+const TRACHT_LANG = 10, TRACHT_MAX = 60, HART_MAX = 5, TRACHT_HAUPT = [1, 2, 2, 1, 6, 4], SET_WERT = [6, 1, 1, 5, 4, 3, 7, 2], SET_BONUS = [0, 0, 6, 6, 14, 14, 30];
+const WERT_KURVE = [null, [40, 60], [40, 60], [30, 40], [35, 50], [30, 40], [100, 60], [60, 60]];   // höchstens, Punkte für die Hälfte davon
+const trachtPlatz = x => Math.trunc((x[0] - 1) / 8), trachtSet = x => (x[0] - 1) % 8 + 1;
+const trachtPunkte = (x, i) => Math.round(x[5 + i * 2] * (1 + x[2] * 0.1));
+const trachtSumme = x => trachtPunkte(x, 0) + trachtPunkte(x, 1) + trachtPunkte(x, 2);
+const trachtLahm = (s, p) => p === 0 ? s.koerper[6] === 1 : p === 3 ? s.koerper[2] === 1 && s.koerper[3] === 1 : p === 5 && s.koerper[4] === 1 && s.koerper[5] === 1;   // kein Kiefer, keine Arme, keine Beine
+const trachtTraegt = s => s.tracht.filter(x => x[3] && !trachtLahm(s, trachtPlatz(x)));
+const setZahl = s => { const n = Array(9).fill(0); for (const x of trachtTraegt(s)) n[trachtSet(x)]++; return n; };
+function wertPunkte(s) {
+  const w = Array(8).fill(0); if (!s.tracht.length) return w;
+  for (const x of trachtTraegt(s)) for (let i = 0; i < 3; i++) if (x[4 + i * 2]) w[x[4 + i * 2]] += trachtPunkte(x, i);
+  setZahl(s).forEach((n, i) => { if (i) w[SET_WERT[i - 1]] += SET_BONUS[n]; });
+  return w;
+}
+const wertWirkung = s => wertPunkte(s).map((p, i) => i ? Math.round(WERT_KURVE[i][0] * p / (p + WERT_KURVE[i][1])) : 0);   // jeder Punkt hilft, aber immer weniger
+const hartPreis = x => x[1] * 6 * (x[2] + 1), schrottWert = x => [0, 1, 3, 8, 20, 60][x[1]] + Math.trunc(x[1] * 6 * x[2] * (x[2] + 1) / 4);   // die Hälfte vom Härten kommt zurück
+function trachtSchmieden(w, art, r) {
+  const x = [art, r, 0, 0, 0, 0, 0, 0, 0, 0], frei = [1, 2, 3, 4, 5, 6, 7], nimm = k => frei.splice(frei.indexOf(k), 1)[0];
+  x[4] = nimm(TRACHT_HAUPT[trachtPlatz(x)]); x[5] = [0, 3, 5, 8, 12, 17][r] + w(r + 2);
+  for (let i = 1; i <= (r > 3 ? 2 : r > 1 ? 1 : 0); i++) { x[4 + i * 2] = nimm(frei[w(frei.length)]); x[5 + i * 2] = [0, 0, 2, 4, 6, 9][r] + w(r + 2); }
+  return x;
+}
+// jagd = [Siege ohne Fund, Funde seit dem letzten Legendären, Funde gesamt, zerlegt]
+function trachtFund(s, art, sieg, saat, gluck) {
+  const w = wuerfel((saat ^ 0x5bd1e995) || 1), j = s.jagd; w(100); w(100);
+  const trifft = w(100) < (sieg ? [0, 45, 70, 95][art] + gluck / 5 : 10);
+  if (!trifft && !(sieg && j[0] >= 2)) { if (sieg) j[0]++; return null; }          // Pechschutz: spätestens jeder dritte Sieg bringt was
+  if (sieg) j[0] = 0;
+  const q = w(1000), a = [0, 3, 10, 30][art] + gluck / 4, b = a + [0, 30, 80, 180][art] + gluck, c = b + [0, 150, 250, 350][art] + gluck * 2;
+  let r = q < a ? 5 : q < b ? 4 : q < c ? 3 : q < c + 300 ? 2 : 1;
+  if (r < 4 && j[1] >= 19) r = 4;                                                  // spätestens das zwanzigste Teil ist Legendär
+  j[1] = r > 3 ? 0 : j[1] + 1; j[2]++;
+  const x = trachtSchmieden(w, 1 + w(48), r); s.tracht.push(x);
+  if (s.tracht.length > TRACHT_MAX) {                                              // voll: das mieseste nicht angelegte Teil wird Schrott
+    const weg = s.tracht.filter(y => !y[3]).sort((p, q) => p[1] - q[1] || p[2] - q[2] || trachtSumme(p) - trachtSumme(q))[0];
+    s.tracht.splice(s.tracht.indexOf(weg), 1); s.schrott += schrottWert(weg); j[3]++;
+  }
+  return x;
+}
+function trachtAn(s, x) {
+  if (s.auftragEnde || s.tot || !s.tracht.includes(x)) return "GEHT_NICHT";
+  const an = x[3]; for (const y of s.tracht) if (trachtPlatz(y) === trachtPlatz(x)) y[3] = 0;
+  x[3] = an ? 0 : 1; return "OK";
+}
+function trachtHaerten(s, x) {
+  if (!s.tracht.includes(x) || x[2] >= HART_MAX) return "GEHT_NICHT";
+  const e = zahlen(s, hartPreis(x)); if (e === "OK") x[2]++; return e;
+}
+function trachtZerlegen(s, x) {
+  if (s.auftragEnde || s.tot || !s.tracht.includes(x) || x[3]) return "GEHT_NICHT";
+  s.tracht.splice(s.tracht.indexOf(x), 1); s.schrott += schrottWert(x); s.jagd[3]++; return "OK";
+}
+const trachtMies = s => s.tracht.filter(x => !x[3] && x[1] < 3 && !x[2]);           // Schrott und Brauchbares, ungehärtet, nicht angelegt
 const beschaeftigt = s => s.schlaeft || s.auftragEnde || s.tot;
 const kalendertag = t => Math.floor(t / 86400 - new Date(t * 1000).getTimezoneOffset() / 1440);
 function tagPruefen(s) {
@@ -985,7 +1058,7 @@ function sammelnFertig(s, jetzt, zufall) {   // zufall: 1 bis 2 (Futter und Schr
 const kopfSchutz = s => s.koerper[7] === 1 ? 0 : Math.round(dingBonus(ding(s, s.kopf)) / 2);
 const beinTempo = s => s.koerper[4] === 1 || s.koerper[5] === 1 ? 0 : Math.round(dingBonus(ding(s, s.beine)) / 2);
 // Jedes fehlende Bein und ein schiefer Fuß machen Touren 20 % länger
-const langsam = s => 1.2 ** ((s.koerper[4] === 1) + (s.koerper[5] === 1) + mal(s, TRAIT.FUSS)) * (bemalt(s, ROT) ? 0.85 : 1) * (1 - beinTempo(s) / 100);
+const langsam = s => 1.2 ** ((s.koerper[4] === 1) + (s.koerper[5] === 1) + mal(s, TRAIT.FUSS)) * (bemalt(s, ROT) ? 0.85 : 1) * (1 - beinTempo(s) / 100) * (1 - wertWirkung(s)[4] / 100);
 const auftragDauer = (s, art) => Math.trunc(dauerSek(art ? ABENTEUER[art].min * 60 * langsam(s) : SAMMELN_SEKUNDEN) / ZEITRAFFER) || 1;
 const saftNoetig = (s, art) => Math.max(ABENTEUER[art].saft, saftKosten(s, art), [0, 50, 60, 70][mal(s, TRAIT.PFLEGE)]);
 const saftKosten = (s, art) => Math.trunc(ABENTEUER[art].kosten * (1 + mal(s, TRAIT.KNOCHEN) * 0.2));
@@ -1004,15 +1077,16 @@ function zurueckpfeifen(s) {              // ohne Beute, Saft bleibt verbraucht
   return "OK";
 }
 function chancen(s, art) {
-  const a = ABENTEUER[art], n = s.rang, k = s.koerper;
+  const a = ABENTEUER[art], n = s.rang, k = s.koerper, w = wertWirkung(s);
   const augen = (k[0] === 1) + (k[1] === 1), bonus = k.reduce((x, v) => x + (v > 1 ? ERSATZ_BONUS[v - 1] : 0), 0);
   const waffe = k[3] === 1 ? null : ding(s, s.waffe), panzer = k[2] === 1 ? null : ding(s, s.panzer);   // Arm ab = Platz nutzlos
-  const sieg = a.sieg + n * 4 + dingBonus(waffe) + bonus + Math.min(10, s.ahnen.length) + glaubeBonus(s) - augen * 10
+  const sieg = a.sieg + w[1] + n * 4 + dingBonus(waffe) + bonus + Math.min(10, s.ahnen.length) + glaubeBonus(s) - augen * 10
     + mal(s, TRAIT.BRUMM) * 5 + (waffe ? mal(s, TRAIT.EISENARM) * 10 : 0) - mal(s, TRAIT.ZAHN) * 5
     + mal(s, TRAIT.MUTIG) * 10 - mal(s, TRAIT.ANGST) * 10 - (s.verband ? 0 : mal(s, TRAIT.PARANOID) * 10);
-  const gefahr = a.gefahr - n * 3 - dingBonus(panzer) - bonus + s.wunde * 10 + augen * 5 - (bemalt(s, SCHWARZ) ? 5 : 0)
+  const gefahr = a.gefahr - w[2] - n * 3 - dingBonus(panzer) - bonus + s.wunde * 10 + augen * 5 - (bemalt(s, SCHWARZ) ? 5 : 0)
     + mal(s, TRAIT.BRUMM) * 10 + mal(s, TRAIT.MUTIG) * 10 - mal(s, TRAIT.KNOCHEN) * 10;
-  const c = { sieg: grenze(sieg, 20, 95), gefahr: grenze(gefahr, 5, 90), schwer: Math.max(3, a.schwer + s.wunde * 5 - (bemalt(s, LILA) ? 10 : 0) - kopfSchutz(s)) };
+  const c = { sieg: grenze(sieg, 20, 95), gefahr: grenze(gefahr, 5, 90), schwer: Math.max(3, a.schwer + s.wunde * 5 - (bemalt(s, LILA) ? 10 : 0) - kopfSchutz(s) - w[3]) };
+  c.ueber = Math.max(0, sieg - 95) + Math.max(0, 5 - gefahr);           // was über die Grenze geht, wird Fundglück
   c.verlust = Math.round((c.sieg * c.gefahr + (100 - c.sieg) * Math.min(100, c.gefahr + 20)) * c.schwer / 10000);   // Gesamtchance
   return c;
 }
@@ -1022,7 +1096,7 @@ function wuerfel(saat) { return n => { saat ^= saat << 13; saat ^= saat >>> 17; 
 function abenteuerFertig(s, jetzt, saat) {
   if (!s.auftragEnde || !s.auftragArt || jetzt < s.auftragEnde) return null;
   const wurf = wuerfel(saat); wurf(100); wurf(100);
-  const art = s.auftragArt, a = ABENTEUER[art], c = chancen(s, art), n = s.rang, z = s.z;
+  const art = s.auftragArt, a = ABENTEUER[art], c = chancen(s, art), n = s.rang, z = s.z, W = wertWirkung(s), fundGlueck = wertPunkte(s)[5] + c.ueber;
   const b = { art, sieg: false, xp: 0, gammel: 0, schrott: 0, ding: 0, doppelt: false, kern: 0, verband: 0, wunde: 0, ohr: false,
               schwer: 0, gehalten: 0, infiziert: false, gegner: wurf(5), rache: false, trait: 0, gerettet: false, tod: false,
               vorWunde: s.wunde, chance: c.sieg, waffe: s.koerper[3] === 1 ? null : ding(s, s.waffe), panzer: !!s.panzer && s.koerper[2] !== 1,
@@ -1034,9 +1108,9 @@ function abenteuerFertig(s, jetzt, saat) {
 
   // Beute
   let xp = b.sieg ? a.xp : a.xp / 3;
-  const t = krempel(s, TROETE), f = krempel(s, TASCHE), k = krempel(s, KNOCHEN), beute = (1 + mal(s, TRAIT.FUSS) * 0.1) * (bemalt(s, GELB) ? 1.2 : 1), gluck = bemalt(s, BLAU) ? 10 : 0;
+  const t = krempel(s, TROETE), f = krempel(s, TASCHE), k = krempel(s, KNOCHEN), beute = (1 + mal(s, TRAIT.FUSS) * 0.1) * (bemalt(s, GELB) ? 1.2 : 1) * (1 + W[6] / 100), gluck = (bemalt(s, BLAU) ? 10 : 0) + W[5];
   if (t) xp *= 1.15 + t * 0.05;
-  xp *= 1 + mal(s, TRAIT.RUHM) * 0.15;
+  xp *= 1 + mal(s, TRAIT.RUHM) * 0.15; xp *= 1 + W[7] / 100;
   if (s.eisen) xp *= 1.25;
   if (b.rache && b.sieg) xp *= 1.5;
   if (s.koerper[7] === 1) xp *= 0.8;
@@ -1107,7 +1181,7 @@ function abenteuerFertig(s, jetzt, saat) {
     const letzte = [0, 1, 2].flatMap(i => s.chronik[i] || [0, 0, 0, 0, 0, 0, 0, 0]);
     s.ahnen.unshift([s.name, s.rang, s.xp, art, b.gegner, jetzt, Math.max(0, Math.trunc((jetzt - s.geburt) / 86400)), erbe, s.eisen, s.narben, ...letzte]);
     s.ahnen.length = Math.min(30, s.ahnen.length);
-  }
+  } else b.stueck = trachtFund(s, art, b.sieg, saat, fundGlueck);
   return b;
 }
 function neueKreatur(s, jetzt, eisen, name) {   // nach dem Tod: nur Ahnen, Erfolge und Zähler bleiben
@@ -1118,6 +1192,9 @@ function neueKreatur(s, jetzt, eisen, name) {   // nach dem Tod: nur Ahnen, Erfo
   n.eisen = eisen ? 1 : 0; n.z.warDrei = n.z.seitSchlaf = n.z.seitFlicken = 0;
   n.glaube = GLAUBE_START + GLAUBE_JE_AHNE * Math.min(6, s.ahnen.length);   // die Sporen erinnern sich
   traitDazu(n, s.ahnen[0][7]);
+  const erbe = s.tracht.filter(x => x[3]).sort((a, b) => b[1] - a[1] || trachtSumme(b) - trachtSumme(a))[0];   // das beste getragene Teil wird Erbstück
+  if (erbe) n.tracht.push([...erbe.slice(0, 3), 0, ...erbe.slice(4)]);
+  n.jagd = [...s.jagd];
   return n;
 }
 function flicken(s) {
@@ -1205,10 +1282,10 @@ function duellPruefen(s) {
 function duellStart(s, saat) {            // ändert den Spielstand nicht, das macht erst duellEnde
   const d = DUELL[Math.min(4, s.rang)], k = s.koerper, weg = i => k[i] === 1, gut = i => Math.max(0, k[i] - 2);   // gut: 0 bis 4 ab Ersatzstufe 1
   const waffe = weg(3) ? null : ding(s, s.waffe), panzer = weg(2) ? null : ding(s, s.panzer);
-  const lp = Math.round(60 + s.zustand * 0.4 - s.wunde * 10), boss = Math.round(d.lp * (1 - Math.min(5, s.wut) * DUELL_WUT / 100));
+  const W = wertWirkung(s), lp = Math.round(60 + s.zustand * 0.4 - s.wunde * 10 + W[3]), boss = Math.round(d.lp * (1 - Math.min(5, s.wut) * DUELL_WUT / 100));
   return { rang: s.rang, wurf: wuerfel(saat), runde: 0, vorher: [-1, -1], lp, lpMax: lp, boss, bossMax: boss, hieb: d.hieb, finte: d.finte,
-           schlag: 10 + dingBonus(waffe) * 0.3 + gut(2) + gut(3) + glaubeBonus(s) / 2 - (weg(3) ? 3 : 0) - (weg(2) ? 1 : 0),
-           schutz: Math.min(0.6, dingBonus(panzer) * 0.01 + gut(7) * 0.03), weich: weg(7) ? 1.2 : 1,
+           schlag: 10 + W[1] * 0.2 + dingBonus(waffe) * 0.3 + gut(2) + gut(3) + glaubeBonus(s) / 2 - (weg(3) ? 3 : 0) - (weg(2) ? 1 : 0),
+           schutz: Math.min(0.6, dingBonus(panzer) * 0.01 + W[2] * 0.005 + gut(7) * 0.03), weich: weg(7) ? 1.2 : 1,
            beine: weg(4) + weg(5), konter: 0.4 + (gut(4) + gut(5)) * 0.05, bruell: weg(6) ? 1.4 : 2 + gut(6) * 0.1,
            zeit: d.zeit + (gut(0) + gut(1)) * 40, blind: (weg(0) + weg(1)) * 300,      // je fehlendem Auge kommt die Ansage 0,3 s später
            schiss: 1, treffer: [0, 0, 0], ansage: 0, schein: 0, ende: "" };            // treffer: Arm, Bein, Schädel des Bosses
@@ -1297,7 +1374,7 @@ function erfolgePruefen(s, b, u) {
 
 // <FORMAT> ------------------------------------------------------------
 // Spielstand-Datei, Version 7 (liest auch Version 1 bis 6). Beschreibung: SPIELSTAND.md
-const FORMAT = "krawallgotchi", FORMAT_VERSION = 9;
+const FORMAT = "krawallgotchi", FORMAT_VERSION = 10;
 const FELDER_V1 = ["version", "fraktion", "nummer", "zeit", "auftragRest", "xp", "futter",
                 "satt", "energie", "laune", "zustand", "krawall", "schlaeft"];
 const FELDER_V2 = [...FELDER_V1, "auftragArt", "wunde", "heilung", "narben", "verband", "besitz", "waffe", "panzer", "krempel"];
@@ -1306,16 +1383,16 @@ const LISTEN = ["koerper", "dinge", "verdorben", "flickwerk", "traits", "z", "st
 const FELDER_V3 = [...FELDER_V2.filter(f => f !== "besitz"), ...EINFACH_V3, "infektion", ...LISTEN];
 const FELDER_V4 = [...FELDER_V3, "glaube", "farbe"];
 const FELDER_V5 = [...FELDER_V4, "rang", "wut"];
-const FELDER_V6 = [...FELDER_V5, "kopf", "beine", "ruest"], FELDER=[...FELDER_V6,"stadt"];
+const FELDER_V6 = [...FELDER_V5, "kopf", "beine", "ruest"], FELDER_V7 = [...FELDER_V6, "stadt"], FELDER = [...FELDER_V7, "tracht", "jagd"];
 const VIEL = 4294967295, REST_MAX = 60000, EINTRAG = 8, GRAB = 34;
 const OBERGRENZE = { version: 1e6, fraktion: 2, nummer: VIEL, zeit: VIEL, auftragRest: 28800,
                      xp: VIEL, futter: VIEL, satt: 10000, energie: 10000, laune: 10000, zustand: 10000, krawall: 10000, schlaeft: 1,
                      auftragArt: 3, wunde: 3, heilung: HEILEN_H * 100, narben: 7, verband: VIEL, besitz: 4095, waffe: 4, panzer: 8, krempel: 12 };
 const OBERGRENZE_V3 = { ...OBERGRENZE, auftragRest: REST_MAX, narben: 511, waffe: 72, panzer: 72, krempel: FLICKWERK, kopf: 113, beine: 113,
                      name: 1e6, geburt: VIEL, eisen: 1, trank: 2, tot: 1, schrott: VIEL, kerne: VIEL, rache: 15, infektion: INFEKTION_H * 100, glaube: 10000, farbe: 5, rang: 5, wut: 5 };
-const LISTE = { stadt:[stadtKeys.length,VIEL], koerper: [TEILE, 6], dinge: [60, VIEL], ruest: [40, VIEL], verdorben: [12, 5], flickwerk: [3, 12], traits: [-54, 18], z: [ZAEHLER.length, VIEL],   // Länge (minus = höchstens), Höchstwert
+const LISTE = { stadt:[stadtKeys.length,VIEL], koerper: [TEILE, 6], dinge: [60, VIEL], ruest: [40, VIEL], verdorben: [12, 5], flickwerk: [3, 12], traits: [-54, 18], tracht: [-TRACHT_MAX * TRACHT_LANG, 99], jagd: [4, VIEL], z: [ZAEHLER.length, VIEL],   // Länge (minus = höchstens), Höchstwert
                 stunden: [STUNDEN.length, VIEL], gegner: [15, VIEL], erfolge: [4, 67108863], chronik: [-30 * EINTRAG, VIEL], ahnen: [-30 * GRAB, VIEL] };
-const felder = d => d.version === 1 ? FELDER_V1 : d.version === 2 ? FELDER_V2 : d.version === 3 ? FELDER_V3 : d.version === 4 ? FELDER_V4 : d.version === 5 ? FELDER_V5 : d.version===6 ? FELDER_V6 : FELDER;
+const felder = d => d.version === 1 ? FELDER_V1 : d.version === 2 ? FELDER_V2 : d.version === 3 ? FELDER_V3 : d.version === 4 ? FELDER_V4 : d.version === 5 ? FELDER_V5 : d.version===6 ? FELDER_V6 : d.version < 10 ? FELDER_V7 : FELDER;
 function pruefsumme(d) {   // FNV-1a, 32 Bit, über "feld=zahl;" in fester Reihenfolge, Listen mit Komma
   let h = 2166136261;
   for (const c of felder(d).map(f => f + "=" + d[f] + ";").join("")) {
@@ -1338,6 +1415,7 @@ function verpacken(s) {
   d.z = ZAEHLER.map(k => s.z[k]); d.stunden = STUNDEN.map(k => Math.round(s.stunden[k] * 100));
   d.chronik = s.chronik.flat(); d.ahnen = s.ahnen.flat();
   d.stadt=stadtKeys.map(k=>(s.stadt||{})[k]??0);
+  d.tracht = s.tracht.flat(); d.jagd = [...s.jagd];
   d.pruefsumme = pruefsumme(d);
   return JSON.stringify(d);
 }
@@ -1380,6 +1458,8 @@ function auspacken(text) {
   d = umwandeln(d);
   if(d.version<7)d.stadt=stadtKeys.map(()=>0);
   else if(d.version===7)d.stadt=[...d.stadt,...Array(STADT_LAENGE).fill(0)];
+  if (d.version < 10 || !d.tracht) { d.tracht = []; d.jagd = [0, 0, 0, 0]; }
+  if (d.tracht.length % TRACHT_LANG) kaputt("tracht");
   if (d.chronik.length % EINTRAG) kaputt("chronik");
   if (d.ahnen.length % GRAB) kaputt("ahnen");
   const s = { auftragEnde: d.auftragRest ? d.zeit + d.auftragRest : 0, schlaeft: d.schlaeft, heilung: d.heilung / 100, infektion: d.infektion / 100 };
@@ -1388,6 +1468,9 @@ function auspacken(text) {
   for (const f of ["koerper", "dinge", "ruest", "verdorben", "flickwerk", "traits", "gegner", "erfolge"]) s[f] = [...d[f]];
   s.z = Object.fromEntries(ZAEHLER.map((k, i) => [k, d.z[i]]));
   s.stunden = Object.fromEntries(STUNDEN.map((k, i) => [k, d.stunden[i] / 100]));
+  s.tracht = stuecke(d.tracht, TRACHT_LANG); s.jagd = [...d.jagd];
+  if (s.tracht.some((x, i) => x[0] < 1 || x[0] > 48 || x[1] < 1 || x[1] > 5 || x[2] > HART_MAX || x[3] > 1 || !x[4] || [4, 6, 8].some(j => x[j] > 7 || x[j + 1] > 40 || !x[j] !== !x[j + 1])
+    || x[3] && s.tracht.some((y, j) => j < i && y[3] && trachtPlatz(y) === trachtPlatz(x)))) kaputt("tracht");
   s.chronik = stuecke(d.chronik, EINTRAG); s.ahnen = stuecke(d.ahnen, GRAB);
   const c=s.stadt=Object.fromEntries(stadtKeys.map((k,i)=>[k,d.stadt[i]]));
   if(stadtKeys.some(k=>!passt(c[k],stadtMax[k]))||!!c.auftrag!==!!c.rest||c.ort===1&&(s.rang!==5||s.tot)||c.auftrag&&c.auftrag<=13&&c['b'+(c.auftrag-1)]>=3)kaputt('Stadt');
@@ -1426,7 +1509,7 @@ const bau = (n, fort) => { const B = {}, w = n < 5 ? (fort || 0) * 0.3 : 0; for 
 // zeug: {waffe 1-4, panzer 5-8, krempel 9-12, kopf 13-16, beine 17-20, narben, wunde, koerper, infektion, farbe 0-5, fort 0-1}. Jede Ebene kann durch ein Bild ersetzt werden.
 // Pixelbilder der Orks aus grafik/orks.webp. orkTeile: [x, y, Breite, Höhe] im Bogen, 2 Bildpunkte = 1 Einheit.
 // orkMass: Maße je Rang, gemessen von der Fußmitte (0, 0), nach oben negativ. Erzeugt mit bau.py.
-const orkTeile = {"k6r":[0,0,330,395],"k4r":[332,0,253,345],"k5r":[587,0,297,333],"grab":[886,0,440,307],"k6al":[0,397,112,294],"k6an":[114,397,110,294],"waffe-2":[226,397,88,280],"waffe-3":[316,397,99,280],"waffe-4":[417,397,132,280],"k3r":[551,397,208,275],"k5al":[761,397,100,270],"k5an":[863,397,98,269],"k4al":[963,397,87,242],"k4an":[1052,397,86,242],"k2r":[1140,397,111,233],"ersatz-arm-1":[1253,397,59,230],"ersatz-arm-2":[1314,397,82,230],"ersatz-arm-3":[0,693,125,230],"ersatz-arm-4":[127,693,136,230],"ersatz-arm-5":[265,693,71,230],"waffe-1":[338,693,100,220],"k3an":[440,693,71,184],"k3al":[513,693,71,183],"k1r":[586,693,116,179],"panzer-1":[704,693,130,130],"panzer-2":[836,693,133,130],"panzer-3":[971,693,103,130],"panzer-4":[1076,693,111,130],"ersatz-bein-1":[1189,693,37,130],"ersatz-bein-2":[1228,693,25,130],"ersatz-bein-3":[1255,693,62,130],"ersatz-bein-4":[1319,693,40,130],"ersatz-bein-5":[0,925,39,130],"sack":[41,925,107,130],"k2al":[150,925,38,125],"k6bl":[190,925,92,122],"k6bn":[284,925,90,122],"k2an":[376,925,32,120],"beine-3":[410,925,96,120],"k5bl":[508,925,90,117],"k5bn":[600,925,89,117],"kopf-4":[691,925,96,114],"beine-2":[789,925,96,109],"beine-4":[887,925,96,107],"ersatz-kiefer-4":[985,925,84,106],"kopf-3":[1071,925,110,103],"ersatz-kiefer-3":[1183,925,84,99],"kopf-1":[1269,925,80,94],"k1al":[1351,925,24,90],"k1an":[0,1057,22,89],"kopf-2":[24,1057,130,87],"warn":[156,1057,91,84],"glut":[249,1057,59,84],"ersatz-kiefer-5":[310,1057,84,83],"ersatz-kiefer-1":[396,1057,84,81],"ersatz-kiefer-2":[482,1057,84,80],"zÄ":[568,1057,36,79],"zÖ":[606,1057,55,79],"zÜ":[663,1057,45,79],"m4":[710,1057,89,76],"beine-1":[801,1057,96,75],"ersatz-schaedel-3":[899,1057,90,75],"stumpf":[991,1057,64,73],"krempel-1":[1057,1057,19,70],"krempel-2":[1078,1057,81,70],"krempel-3":[1161,1057,81,70],"krempel-4":[1244,1057,73,70],"m3":[1319,1057,53,68],"k3bl":[0,1148,76,67],"k3bn":[78,1148,75,67],"zA":[155,1148,36,64],"zB":[193,1148,34,64],"zC":[229,1148,32,64],"zD":[263,1148,36,64],"zE":[301,1148,31,64],"zF":[334,1148,31,64],"zG":[367,1148,34,64],"zH":[403,1148,33,64],"zI":[438,1148,19,64],"zJ":[459,1148,31,64],"zK":[492,1148,32,64],"zM":[526,1148,41,64],"zY":[569,1148,36,64],"zN":[607,1148,31,64],"zO":[640,1148,55,64],"zP":[697,1148,35,64],"zQ":[734,1148,44,64],"zR":[780,1148,29,64],"zS":[811,1148,31,64],"zT":[844,1148,35,64],"zU":[881,1148,45,64],"zV":[928,1148,51,64],"zW":[981,1148,63,64],"zX":[1046,1148,43,64],"zZ":[1091,1148,48,64],"z!":[1141,1148,19,64],"z?":[1162,1148,35,64],"zA2":[1199,1148,49,64],"zE2":[1250,1148,38,64],"zI2":[1290,1148,15,64],"zN2":[1307,1148,38,64],"zR2":[1347,1148,37,64],"zS2":[0,1217,35,64],"zO2":[37,1217,59,64],"zU2":[98,1217,45,64],"zD2":[145,1217,42,64],"zL":[189,1217,35,64],"zG2":[226,1217,45,64],"zG3":[273,1217,40,64],"z0":[315,1217,43,64],"z1":[360,1217,31,64],"z3":[393,1217,38,64],"z4":[433,1217,46,64],"z5":[481,1217,42,64],"z6":[525,1217,42,64],"z7":[569,1217,55,64],"z8":[626,1217,43,64],"z9":[671,1217,43,64],"z&":[716,1217,51,64],"z2":[769,1217,44,64],"zT2":[815,1217,46,64],"zT3":[863,1217,48,64],"zH2":[913,1217,44,64],"zC2":[959,1217,45,64],"zM2":[1006,1217,51,64],"zK2":[1059,1217,48,64],"zB2":[1109,1217,41,64],"zL2":[1152,1217,47,64],"z-":[1201,1217,30,64],"z.":[1233,1217,18,64],"m2":[1253,1217,69,62],"ersatz-schaedel-4":[0,1283,90,61],"k4bl":[92,1283,70,60],"k4bn":[164,1283,69,60],"ersatz-schaedel-2":[235,1283,90,60],"flicken":[327,1283,60,59],"ersatz-schaedel-5":[389,1283,90,58],"pflaster":[481,1283,52,53],"k2bl":[535,1283,37,52],"k2bn":[574,1283,36,52],"ersatz-auge-1":[612,1283,52,52],"ersatz-auge-2":[666,1283,53,52],"ersatz-auge-3":[721,1283,54,52],"ersatz-auge-4":[777,1283,52,52],"ersatz-auge-5":[831,1283,52,52],"m1":[885,1283,42,50],"ersatz-schaedel-1":[929,1283,90,49],"k1o":[1021,1283,53,45],"k2o":[1076,1283,25,43],"binde":[1103,1283,110,42],"k1bl":[1215,1283,30,40],"k1bn":[1247,1283,29,40],"m0":[1278,1283,31,34],"k6j":[1311,1283,57,33],"k5j":[0,1346,54,31],"k4j":[56,1346,52,30],"k3j":[110,1346,41,23],"k2j":[153,1346,46,16],"k1j":[201,1346,40,11]};
+const orkTeile = {"k6r":[0,0,330,395],"k4r":[332,0,253,345],"k5r":[587,0,297,333],"grab":[886,0,440,307],"k6al":[0,397,112,294],"k6an":[114,397,110,294],"waffe-2":[226,397,88,280],"waffe-3":[316,397,99,280],"waffe-4":[417,397,132,280],"k3r":[551,397,208,275],"k5al":[761,397,100,270],"k5an":[863,397,98,269],"k4al":[963,397,87,242],"k4an":[1052,397,86,242],"k2r":[1140,397,111,233],"ersatz-arm-1":[1253,397,59,230],"ersatz-arm-2":[1314,397,82,230],"ersatz-arm-3":[0,693,125,230],"ersatz-arm-4":[127,693,136,230],"ersatz-arm-5":[265,693,71,230],"waffe-1":[338,693,100,220],"r-brust-4":[440,693,190,193],"k3an":[632,693,71,184],"k3al":[705,693,71,183],"r-brust-8":[778,693,190,180],"k1r":[970,693,116,179],"r-brust-3":[1088,693,190,167],"r-brust-5":[0,925,190,162],"r-brust-6":[192,925,190,158],"r-brust-7":[384,925,190,153],"r-brust-2":[576,925,190,150],"r-brust-1":[768,925,190,148],"panzer-1":[960,925,130,130],"panzer-2":[1092,925,133,130],"panzer-3":[1227,925,103,130],"panzer-4":[0,1089,111,130],"ersatz-bein-1":[113,1089,37,130],"ersatz-bein-2":[152,1089,25,130],"ersatz-bein-3":[179,1089,62,130],"ersatz-bein-4":[243,1089,40,130],"ersatz-bein-5":[285,1089,39,130],"sack":[326,1089,107,130],"r-beine-1":[435,1089,64,130],"r-beine-2":[501,1089,84,130],"r-beine-3":[587,1089,63,130],"r-beine-4":[652,1089,64,130],"r-beine-5":[718,1089,64,130],"r-beine-6":[784,1089,71,130],"r-beine-7":[857,1089,70,130],"r-beine-8":[929,1089,70,130],"k2al":[1001,1089,38,125],"k6bl":[1041,1089,92,122],"k6bn":[1135,1089,90,122],"k2an":[1227,1089,32,120],"beine-3":[1261,1089,96,120],"r-arme-1":[0,1221,79,120],"r-arme-2":[81,1221,92,120],"r-arme-3":[175,1221,109,120],"r-arme-4":[286,1221,89,120],"r-arme-5":[377,1221,87,120],"r-arme-6":[466,1221,87,120],"r-arme-7":[555,1221,70,120],"r-arme-8":[627,1221,78,120],"k5bl":[707,1221,90,117],"k5bn":[799,1221,89,117],"kopf-4":[890,1221,96,114],"beine-2":[988,1221,96,109],"beine-4":[1086,1221,96,107],"ersatz-kiefer-4":[1184,1221,84,106],"r-schulter-6":[1270,1221,104,106],"kopf-3":[0,1343,110,103],"ersatz-kiefer-3":[112,1343,84,99],"kopf-1":[198,1343,80,94],"r-schulter-3":[280,1343,104,94],"r-schulter-2":[386,1343,104,92],"k1al":[492,1343,24,90],"k1an":[518,1343,22,89],"kopf-2":[542,1343,130,87],"warn":[674,1343,91,84],"glut":[767,1343,59,84],"r-schulter-5":[828,1343,104,84],"ersatz-kiefer-5":[934,1343,84,83],"r-schulter-4":[1020,1343,104,82],"ersatz-kiefer-1":[1126,1343,84,81],"r-schulter-7":[1212,1343,104,81],"ersatz-kiefer-2":[0,1448,84,80],"zÄ":[86,1448,36,79],"zÖ":[124,1448,55,79],"zÜ":[181,1448,45,79],"r-schulter-1":[228,1448,104,77],"m4":[334,1448,89,76],"r-kiefer-3":[425,1448,92,76],"r-kiefer-7":[519,1448,92,76],"beine-1":[613,1448,96,75],"ersatz-schaedel-3":[711,1448,90,75],"r-kiefer-8":[803,1448,92,75],"r-schulter-8":[897,1448,104,75],"stumpf":[1003,1448,64,73],"r-kiefer-4":[1069,1448,92,73],"r-kiefer-2":[1163,1448,92,72],"krempel-1":[1257,1448,19,70],"krempel-2":[1278,1448,81,70],"krempel-3":[0,1530,81,70],"krempel-4":[83,1530,73,70],"r-kiefer-6":[158,1530,92,70],"r-kiefer-1":[252,1530,92,69],"m3":[346,1530,53,68],"k3bl":[401,1530,76,67],"k3bn":[479,1530,75,67],"r-kiefer-5":[556,1530,92,65],"zA":[650,1530,36,64],"zB":[688,1530,34,64],"zC":[724,1530,32,64],"zD":[758,1530,36,64],"zE":[796,1530,31,64],"zF":[829,1530,31,64],"zG":[862,1530,34,64],"zH":[898,1530,33,64],"zI":[933,1530,19,64],"zJ":[954,1530,31,64],"zK":[987,1530,32,64],"zM":[1021,1530,41,64],"zY":[1064,1530,36,64],"zN":[1102,1530,31,64],"zO":[1135,1530,55,64],"zP":[1192,1530,35,64],"zQ":[1229,1530,44,64],"zR":[1275,1530,29,64],"zS":[1306,1530,31,64],"zT":[1339,1530,35,64],"zU":[0,1602,45,64],"zV":[47,1602,51,64],"zW":[100,1602,63,64],"zX":[165,1602,43,64],"zZ":[210,1602,48,64],"z!":[260,1602,19,64],"z?":[281,1602,35,64],"zA2":[318,1602,49,64],"zE2":[369,1602,38,64],"zI2":[409,1602,15,64],"zN2":[426,1602,38,64],"zR2":[466,1602,37,64],"zS2":[505,1602,35,64],"zO2":[542,1602,59,64],"zU2":[603,1602,45,64],"zD2":[650,1602,42,64],"zL":[694,1602,35,64],"zG2":[731,1602,45,64],"zG3":[778,1602,40,64],"z0":[820,1602,43,64],"z1":[865,1602,31,64],"z3":[898,1602,38,64],"z4":[938,1602,46,64],"z5":[986,1602,42,64],"z6":[1030,1602,42,64],"z7":[1074,1602,55,64],"z8":[1131,1602,43,64],"z9":[1176,1602,43,64],"z&":[1221,1602,51,64],"z2":[1274,1602,44,64],"zT2":[1320,1602,46,64],"zT3":[0,1668,48,64],"zH2":[50,1668,44,64],"zC2":[96,1668,45,64],"zM2":[143,1668,51,64],"zK2":[196,1668,48,64],"zB2":[246,1668,41,64],"zL2":[289,1668,47,64],"z-":[338,1668,30,64],"z.":[370,1668,18,64],"r-guertel-2":[390,1668,168,64],"m2":[560,1668,69,62],"ersatz-schaedel-4":[631,1668,90,61],"k4bl":[723,1668,70,60],"k4bn":[795,1668,69,60],"ersatz-schaedel-2":[866,1668,90,60],"r-guertel-4":[958,1668,168,60],"flicken":[1128,1668,60,59],"ersatz-schaedel-5":[1190,1668,90,58],"r-guertel-5":[0,1734,168,58],"pflaster":[170,1734,52,53],"r-guertel-1":[224,1734,168,53],"r-guertel-3":[394,1734,168,53],"k2bl":[564,1734,37,52],"k2bn":[603,1734,36,52],"ersatz-auge-1":[641,1734,52,52],"ersatz-auge-2":[695,1734,53,52],"ersatz-auge-3":[750,1734,54,52],"ersatz-auge-4":[806,1734,52,52],"ersatz-auge-5":[860,1734,52,52],"r-guertel-8":[914,1734,168,52],"r-guertel-6":[1084,1734,168,51],"m1":[1254,1734,42,50],"ersatz-schaedel-1":[1298,1734,90,49],"k1o":[0,1794,53,45],"k2o":[55,1794,25,43],"binde":[82,1794,110,42],"k1bl":[194,1794,30,40],"k1bn":[226,1794,29,40],"r-guertel-7":[257,1794,168,37],"m0":[427,1794,31,34],"k6j":[460,1794,57,33],"k5j":[519,1794,54,31],"k4j":[575,1794,52,30],"k3j":[629,1794,41,23],"k2j":[672,1794,46,16],"k1j":[720,1794,40,11]};
 const orkMass = [{"t":{"r":[-40.7,-100.0],"al":[-24.2,-68.4],"bl":[-20.5,-19.8],"an":[12.6,-67.7],"bn":[5.4,-19.8],"o":[13.8,-100.0],"j":[-9.9,-76.7]},"auge":[8.7,-84.5,3.7],"kiefer":[10.1,-73.9,2.9],"kopf":[13.8,-98.8],"schulter":[15.4,-63.6],"faust":[19.9,-28.6,4.2],"knie":[9.5,-17.5],"huefte":[11.9,-37.1],"fuss":[13.8,7.2],"brust":[8.0,-57.0],"arm":4.2,"hinten":0},{"t":{"r":[-28.9,-138.4],"al":[-39.3,-99.3],"bl":[-25.4,-25.3],"an":[20.8,-97.0],"bn":[4.9,-25.3],"o":[13.0,-134.6],"j":[-11.3,-110.3]},"auge":[9.0,-120.6,4.9],"kiefer":[11.3,-106.3,4.1],"kopf":[12.4,-138.0],"schulter":[24.9,-92.4],"faust":[33.2,-42.6,5.7],"knie":[13.2,-21.9],"huefte":[20.7,-57.7],"fuss":[16.2,8.7],"brust":[7.5,-78.4],"arm":6.4,"hinten":0},{"t":{"r":[-51.9,-166.2],"al":[-62.2,-140.5],"bl":[-50.6,-32.2],"an":[26.8,-140.7],"bn":[12.9,-32.2],"j":[-10.1,-140.5]},"auge":[6.2,-151.2,2.2],"kiefer":[10.2,-134.9,5.7],"kopf":[11.3,-165.8],"schulter":[42.5,-122.6],"faust":[49.8,-57.5,8.8],"knie":[32.9,-28.9],"huefte":[24.9,-75.8],"fuss":[35.9,14.6],"brust":[16.5,-113.5],"arm":12.4,"hinten":0},{"t":{"r":[-63.3,-186.3],"al":[-81.6,-162.3],"bl":[-50.8,-29.3],"an":[38.5,-162.3],"bn":[16.1,-29.3],"j":[-12.8,-154.6]},"auge":[7.0,-168.7,2.3],"kiefer":[13.0,-147.3,7.5],"kopf":[14.0,-185.9],"schulter":[50.3,-137.5],"faust":[65.2,-51.3,11.2],"knie":[30.8,-25.2],"huefte":[44.3,-66.2],"fuss":[33.6,17.2],"brust":[25.6,-114.2],"arm":15.8,"hinten":0},{"t":{"r":[-74.1,-204.3],"al":[-91.5,-175.5],"bl":[-59.8,-57.1],"an":[42.0,-175.2],"bn":[14.9,-57.1],"j":[-13.4,-170.6]},"auge":[7.8,-185.4,2.9],"kiefer":[13.7,-163.0,7.8],"kopf":[15.6,-205.0],"schulter":[59.5,-155.2],"faust":[69.8,-53.7,13.2],"knie":[36.6,-52.7],"huefte":[41.5,-86.9],"fuss":[40.0,19.5],"brust":[24.4,-136.6],"arm":17.6,"hinten":0},{"t":{"r":[-82.4,-214.9],"al":[-103.2,-188.7],"bl":[-64.3,-59.2],"an":[47.7,-188.7],"bn":[18.7,-59.2],"j":[-14.2,-179.0]},"auge":[8.2,-194.2,3.1],"kiefer":[14.4,-171.0,8.2],"kopf":[16.5,-215.3],"schulter":[67.0,-162.7],"faust":[82.4,-55.6,13.9],"knie":[38.6,-54.6],"huefte":[43.8,-86.5],"fuss":[42.2,20.6],"brust":[25.8,-143.2],"arm":19.6,"hinten":0}];
 const orkBlatt = {};
 function orkLaden() {
@@ -1468,6 +1551,8 @@ function orkFigur(g, s, n, ms, akt, auftrag, zeug, nurErsatz) {
     const w = -seite * phi, vx = (M.faust[0] - M.schulter[0]) * seite * k * gross, vy = (M.faust[1] - M.schulter[1]) * k * gross, sx = X(M.schulter[0] * seite), sy = Y(M.schulter[1]);
     return { seite, a, haelt, w, gross, sx, sy, fx: sx + vx * Math.cos(w) - vy * Math.sin(w), fy: sy + vx * Math.sin(w) + vy * Math.cos(w) };
   });
+  // ---- Rüstung: tracht = Set je Platz (0 = nackt), glanz = Seltenheit je Platz
+  const T = zeug.tracht || [], funkel = (p, x, y, b) => { const r = (zeug.glanz || [])[p]; if (r > 3) for (let i = 0; i < 3; i++) { const q = (t * 0.7 + i / 3 + p * 0.21) % 1, a = Math.sin(q * 3.14) * px * 1.5; g.fillRect(x + Math.sin(i * 2.4 + p) * b * 0.45 - a / 2, y + Math.cos(i * 1.9 + p * 2) * b * 0.4 - q * 6 * k, a, a, r > 4 ? "#9dff6a" : "#ffd75e"); } };
   const waffe = (x, y, w) => { const nm = "waffe-" + zeug.waffe; bild(nm, x, y, { s: hoch(nm, wm * [0, 0.72, 1, 1.05, 1.05][zeug.waffe]), w, ay: zeug.waffe === 1 ? 0.76 : 0.85 }); };
   const arm = A => {
     const { seite, a, w, sx, sy } = A;
@@ -1478,7 +1563,8 @@ function orkFigur(g, s, n, ms, akt, auftrag, zeug, nurErsatz) {
     const nm = id + (seite < 0 ? "al" : "an"), p = M.t[seite < 0 ? "al" : "an"], q = orkTeile[nm];
     bild(nm, sx, sy, { s: 0.5 * k * A.gross, w, ax: (M.schulter[0] * seite - p[0]) * 2 / q[2], ay: (M.schulter[1] - p[1]) * 2 / q[3] });
     if (narbe(seite < 0 ? 2 : 3)) naht((sx + A.fx) / 2 - px * 2, (sy + A.fy) / 2, 5);
-    if (farbe) for (const i of [0, 1]) g.fillRect(sx + (A.fx - sx) * (0.36 + i * 0.12) - M.arm * 0.36 * k, sy + (A.fy - sy) * (0.36 + i * 0.12), M.arm * 0.72 * k, px * 1.4, farbe);
+    if (T[3]) { const nm = "r-arme-" + T[3], len = Math.hypot(A.fx - sx, A.fy - sy), x = sx + (A.fx - sx) * 0.66, y = sy + (A.fy - sy) * 0.66; bild(nm, x, y, { s: hoch(nm, len * 0.62), w: Math.atan2(sx - A.fx, A.fy - sy) * 0.9, sp: -seite }); if (seite > 0) funkel(3, x, y, M.arm * 2 * k); }
+    else if (farbe) for (const i of [0, 1]) g.fillRect(sx + (A.fx - sx) * (0.36 + i * 0.12) - M.arm * 0.36 * k, sy + (A.fy - sy) * (0.36 + i * 0.12), M.arm * 0.72 * k, px * 1.4, farbe);
   };
   const sack = arme[1];
   if (ganz && klaut && zeug.waffe) waffe(X(-M.schulter[0] * 0.35), Y(M.schulter[1] * 0.72), -0.55);
@@ -1489,6 +1575,7 @@ function orkFigur(g, s, n, ms, akt, auftrag, zeug, nurErsatz) {
     if (b === 1) bild("stumpf", x, U(M.knie[1]) + 3 * k, { s: breit("stumpf", M.fuss[0] * 0.62 * k), w: Math.PI, ay: 0.5, sp: seite });
     else if (b) { const nm = "ersatz-bein-" + (b - 1); bild(nm, x, U(1) - heb, { s: hoch(nm, -M.knie[1] * k + 9 * k), ay: 1, sp: seite }); }
     else if (ganz) { koerper(seite < 0 ? "bl" : "bn", y => U(y) - heb); if (narbe(seite < 0 ? 4 : 5)) naht(x - px * 2, U(M.knie[1] * 0.7) - heb, 5); }
+    if (ganz && T[5] && !b) { const nm = "r-beine-" + T[5]; bild(nm, x + M.fuss[0] * 0.04 * seite * k, U(M.fuss[1] * 0.12 - 3) - heb, { s: hoch(nm, -M.knie[1] * 1.5 * k), ay: 1, sp: -seite }); if (seite < 0) funkel(5, x, U(M.knie[1]) - heb, M.fuss[0] * k); }
     if (ganz && zeug.beine && b !== 1) { const nm = "beine-" + (zeug.beine - 16); bild(nm, X(M.fuss[1] * 0 + (M.knie[0] + (M.fuss[0] * 0.08)) * seite), U(1) - heb, { s: breit(nm, M.fuss[0] * (zeug.beine === 17 ? 1.15 : 1.22) * k), ay: 1, ax: 0.5, sp: seite }); }
   }
   if (M.hinten) arme.forEach(arm);
@@ -1499,6 +1586,9 @@ function orkFigur(g, s, n, ms, akt, auftrag, zeug, nurErsatz) {
     koerper("r", Y);
     if (narbe(8)) { if (n > 1) g.fillRect(X(M.kopf[0] * 1.04), Y(M.auge[1] - 4), px * 3, px * 4, "#4a120d"); else { g.fillRect(X(M.kopf[0] * 0.98), Y(M.auge[1]) - px * 2, px * 1.5, px * 5, "#6b1f14"); } } else koerper("o", Y);
     if (farbe) for (const i of [-1, 0, 1]) for (let j = 0; j < 5; j++) { const q = n < 2 ? 1.1 : px * 1.5; g.fillRect(X(M.brust[0] * 0.1 + i * M.brust[0] * 0.42) + j * q * 0.5, Y(M.brust[1]) + j * q * 0.95, q, q, farbe); }   // Kriegsbemalung: drei Krallenstriche
+    if (T[4]) { const nm = "r-guertel-" + T[4]; bild(nm, cx, Y(M.huefte[1] + 1), { s: breit(nm, M.huefte[0] * 2.25 * k), ay: 0.35 }); }
+    if (T[2]) { const nm = "r-brust-" + T[2], o = Math.max(M.schulter[1] - M.arm * 0.75, M.kiefer[1] - M.kiefer[2]), h = M.huefte[1] + 3 - o; bild(nm, cx, Y(o), { s: breit(nm, M.schulter[0] * [2.15, 2.1, 2.05, 2.1, 2.05, 2.05][n] * k), ay: 0, sy: h / (M.schulter[0] * 2.1 / orkTeile[nm][2] * orkTeile[nm][3]) }); const j = M.t.j; if (j) bild(id + "j", X(j[0]), Y(j[1]), { s: 0.5 * k, ax: 0, ay: 0 }); funkel(2, cx, Y(M.brust[1]), M.schulter[0] * 1.4 * k); }
+    if (T[4]) funkel(4, cx, Y(M.huefte[1]), M.huefte[0] * 1.6 * k);
     if (zeug.wunde > 1) bild("binde", cx, Y((M.brust[1] + M.huefte[1]) / 2), { s: breit("binde", M.huefte[0] * 1.75 * k), w: -0.12, sy: 0.8 });
   }
 
@@ -1508,6 +1598,7 @@ function orkFigur(g, s, n, ms, akt, auftrag, zeug, nurErsatz) {
   if (!kk && ganz && offen > 0.4) { g.fillRect(X(-jw * 0.78), Y(jy - jh), jw * 1.56 * k, offen + 1, "#160705"); const p = M.t.j; if (p) bild(id + "j", X(p[0]), Y(p[1]) + offen, { s: 0.5 * k, ax: 0, ay: 0 }); }
   if (kk === 1) { g.fillRect(X(-jw * 0.8), Y(jy - jh * 0.6), jw * 1.6 * k, jh * 1.7 * k, "#160705"); for (let i = -2; i <= 2; i++) g.fillRect(X(i * jw * 0.32), Y(jy - jh * 0.6), px, jh * k * (0.5 + (i & 1) * 0.4), i % 2 ? "#8f1309" : "#c4281a"); }
   else if (kk) { const nm = "ersatz-kiefer-" + (kk - 1); bild(nm, cx, Y(jy + jh * 0.1) + offen * 0.5, { s: breit(nm, jw * 2.35 * k), ay: 0.55 }); }
+  if (ganz && T[0] && !kk) { const nm = "r-kiefer-" + T[0]; bild(nm, cx, Y(jy + jh * 0.35) + offen * 0.8, { s: breit(nm, Math.max(jw * 3, kh * 2.1) * k), ay: 0.62 }); funkel(0, cx, Y(jy), jw * 2 * k); }
   const zu = pennt || t % 4.3 < 0.13;
   for (const seite of [-1, 1]) {
     const a = teil(seite < 0 ? 0 : 1), x = X(ex * seite), y = Y(ey), r = er * k;
@@ -1535,6 +1626,7 @@ function orkFigur(g, s, n, ms, akt, auftrag, zeug, nurErsatz) {
 
   // ---- Arme vor dem Rumpf, Schild, Beute
   if (!M.hinten) arme.forEach(arm);
+  if (ganz && T[1]) for (const A of arme) { const nm = "r-schulter-" + T[1]; bild(nm, A.sx + A.seite * M.arm * 0.12 * k, A.sy - M.arm * 0.3 * k, { s: breit(nm, M.arm * (T[1] === 8 ? 3.3 : 2.7) * k), w: A.w * 0.45, sp: -A.seite, ay: 0.55 }); if (A.seite < 0) funkel(1, A.sx, A.sy, M.arm * 2 * k); }
   if (ganz && klaut) bild("sack", sack.fx, sack.fy - 2, { s: hoch("sack", (34 + n * 9) * k), ay: 0.2, w: Math.sin(t * 8) * 0.07 });
   if (ganz && zeug.panzer && arme[0].a !== 1) { const A = arme[0], nm = "panzer-" + (zeug.panzer - 4); bild(nm, A.sx + (A.fx - A.sx) * 0.8, A.sy + (A.fy - A.sy) * 0.8, { s: hoch(nm, [34, 44, 60, 70, 78, 80][n] * k), w: A.w * 0.4 }); }
 }
@@ -1933,7 +2025,7 @@ function duellSzene(g, halb, ms, d) {
   // Boss rechts, gespiegelt
   halb(262 - (d.a === 0 ? 8 + Math.sin(t * 20) * 2 : 0) + (haut ? stoss * 16 : 0) - (kriegt ? stoss * 26 : 0), -1, d.tot ? 0.35 : 1, () =>
     figur(g, d.tot || d.a === 2 ? "MUEDE" : d.schiss ? "VERLETZT" : d.a === 0 || kriegt ? "RAUFLUSTIG" : "ZUFRIEDEN", d.bossStufe, ms, kriegt ? "KLOPPEN" : null, false,
-      { koerper, waffe: d.ab[0] ? 0 : d.waffe, farbe: d.farbe, narben: 0, ohneGrund: true }));
+      { ...(d.bossTracht || {}), koerper, waffe: d.ab[0] ? 0 : d.waffe, farbe: d.farbe, narben: 0, ohneGrund: true }));
   halb(100 + (haut ? stoss * 26 : 0) - (kriegt ? stoss * 12 : 0), 1, d.platt ? 0.35 : duckt ? 0.68 : 1, () =>
     figur(g, d.platt ? "MUEDE" : bruellt ? "RAUFLUSTIG" : d.ich[1].wunde > 1 ? "VERLETZT" : "ZUFRIEDEN", d.ich[0], ms + 700, haut ? "KLOPPEN" : null, false, d.ich[1]));
   // Ansage als Zeichen, nicht nur als Text
@@ -2133,6 +2225,7 @@ function berichten(b) {
   const z = [b.gerettet ? NAMEN.gerettet : b.sieg ? NAMEN.sieg : NAMEN.pleite, (b.rache ? "Rache: " : "Gegner: ") + gegnerName(b.art, b.gegner), "+" + b.xp + " XP", "+" + b.gammel + " " + NAMEN.futter + ", +" + b.schrott + " " + NAMEN.schrott];
   z.push((b.glaube > 0 ? "+" : "") + b.glaube + " " + NAMEN.werte.glaube);
   if (b.ding) z.push((b.doppelt ? "Noch eins: " : "Neu: ") + dingName(b.ding));
+  if (b.stueck) z.push("Rüstung: " + trachtName(b.stueck) + ", " + trachtWerte(b.stueck));
   if (b.kern) z.push("+1 " + NAMEN.kern + ": baut das beste Körperteil");
   if (b.verband) z.push("+1 " + NAMEN.verband);
   if (b.schwer) z.push("SCHWERE WUNDE: " + NAMEN.teile[b.schwer - 1] + " verloren", "Narbe für immer: " + NAMEN.narben[b.schwer - 1]);
@@ -2147,6 +2240,7 @@ function berichten(b) {
   const tasten = [[b.tod ? "Zum Grab" : "Gut so", b.tod ? () => grabZeigen(0, true) : null, true]];
   if (!b.tod && b.schwer) tasten.unshift(["Körper ansehen", () => tascheAuf("koerper")]);
   if (b.ding && !b.doppelt && !b.tod) tasten.unshift([dingName(b.ding) + " anlegen\n" + wirkung(b.ding), () => { if (st[PLAETZE[ding(st, b.ding).platz]] !== b.ding) machen(() => anlegen(st, b.ding)); }]);
+  if (b.stueck && !b.tod && st.tracht.includes(b.stueck)) { const x = b.stueck, alt = st.tracht.find(q => q[3] && trachtPlatz(q) === trachtPlatz(x)); if (!alt || trachtSumme(x) > trachtSumme(alt)) tasten.unshift([trachtKurz(x) + " anlegen\n" + (alt ? "besser als " + trachtKurz(alt) : NAMEN.tracht.plaetze[trachtPlatz(x)] + " is noch nackt"), () => { if (!x[3]) machen(() => trachtAn(st, x)); }]); }
   dialog("Zurück: " + NAMEN.abenteuer[b.art - 1], liste(z.filter(Boolean)), tasten);
 }
 
@@ -2442,7 +2536,7 @@ const mackenListe = s => [...new Set(s.traits)].map(t => [t, mal(s, t)]), stufen
 // Festes Format 23em x 28em = 368 x 448 Punkte wie das Display des Geräts. Nichts scrollt, lange Listen werden geblättert.
 // tasche = { seite, sub: null oder Nummer von Platz/Teil, blatt, wahl }. Steht nie im Spielstand.
 const PLATZ_BILD = ["waffe", "panzer", "krempel", "kopf", "beine"], FARBPLATZ = 5, JE_BLATT = 6;
-const FELD_ORDNUNG = { ruest: [[3, 1, 4], [0, 2, 5]], koerper: [[7, 0, 2, 4], [6, 1, 3, 5]] };   // links, rechts neben der Figur
+const FELD_ORDNUNG = { ruest: [[3, 1, 4], [0, 2, 5]], tracht: [[0, 2, 4], [1, 3, 5]], koerper: [[7, 0, 2, 4], [6, 1, 3, 5]] };   // links, rechts neben der Figur
 const neu = (tag, klasse, text) => { const e = document.createElement(tag); if (klasse) e.className = klasse; if (text !== undefined) e.textContent = text; return e; };
 const zuTun = () => !!(st.auftragEnde || st.tot);        // gerade kein Umbau möglich
 
@@ -2511,7 +2605,7 @@ function roentgen(cv) {
   for (const [f, p, hell] of l) if (hell) g[f](...farbe(p, hell));
 }
 
-const tascheSig = () => JSON.stringify([!!st.auftragEnde, st.tot, st.koerper, st.schrott, st.kerne, Math.floor(st.glaube), st.farbe, PLAETZE.map(p => st[p]), st.traits, st.narben, st.rang, st.geburt, st.wunde]);
+const tascheSig = () => JSON.stringify([!!st.auftragEnde, st.tot, st.koerper, st.schrott, st.kerne, Math.floor(st.glaube), st.farbe, PLAETZE.map(p => st[p]), st.tracht, st.traits, st.narben, st.rang, st.geburt, st.wunde]);
 function tascheAuf(seite = "ruest", sub = null) {
   if (lehre) return;
   tasche = { seite, sub: null, blatt: 0, wahl: null, knoepfe: {} };
@@ -2521,6 +2615,7 @@ function tascheAuf(seite = "ruest", sub = null) {
 function subAuf(i) {                                     // Unterseite: auf dem Angelegten oder dem nächsten Umbau beginnen
   tasche.sub = i; tasche.blatt = 0;
   if (tasche.seite === "koerper") { const k = st.koerper[i]; tasche.wahl = k ? Math.min(5, Math.max(1, k)) : 0; if (tasche.wahl === 5 && !st.kerne && k < 6 && k > 1) tasche.wahl = k - 1; }
+  else if (tasche.seite === "tracht") tasche.wahl = 0;
   else if (i === FARBPLATZ) tasche.wahl = st.farbe || 1;
   else { const l = platzListe(i), n = Math.max(0, l.findIndex(x => x.v && x.v === st[PLAETZE[i]])); tasche.wahl = n; tasche.blatt = Math.floor(n / JE_BLATT); }
   tascheZeigen();
@@ -2555,11 +2650,12 @@ function tascheZeigen() {
   let pfad = T.seiten[t.seite];
   if (t.sub === null) {
     if (t.seite === "psyche") psycheSeite(inhalt); else feldSeite(inhalt);
-    for (const s of ["ruest", "koerper", "psyche"]) $("tReiter").append(tascheKnopf("r" + s, { ruest: "f-eisen", koerper: "f-rot", psyche: "f-wahn" }[s], [T.seiten[s]], () => uebersicht(s), { an: s === t.seite }));
+    for (const s of ["ruest", "tracht", "koerper", "psyche"]) $("tReiter").append(tascheKnopf("r" + s, { ruest: "f-eisen", tracht: "f-geist", koerper: "f-rot", psyche: "f-wahn" }[s], [T.seiten[s]], () => uebersicht(s), { an: s === t.seite }));
   } else {
-    const l = t.seite === "ruest" && t.sub !== FARBPLATZ ? platzListe(t.sub) : null, blaetter = l ? Math.ceil(l.length / JE_BLATT) : 1;
-    pfad += " › " + (t.seite === "ruest" ? T.plaetze[t.sub] : NAMEN.teile[t.sub]) + (blaetter > 1 ? ` ${t.blatt + 1}/${blaetter}` : "");
-    if (t.seite === "koerper") teilSeite(inhalt); else if (t.sub === FARBPLATZ) farbSeite(inhalt); else platzSeite(inhalt, l, blaetter);
+    const l = t.seite === "tracht" ? trachtListe(t.sub) : t.seite === "ruest" && t.sub !== FARBPLATZ ? platzListe(t.sub) : null, blaetter = l ? Math.max(1, Math.ceil(l.length / JE_BLATT)) : 1;
+    t.blatt = Math.min(t.blatt, blaetter - 1);
+    pfad += " › " + (t.seite === "tracht" ? NAMEN.tracht.plaetze[t.sub] : t.seite === "ruest" ? T.plaetze[t.sub] : NAMEN.teile[t.sub]) + (blaetter > 1 ? ` ${t.blatt + 1}/${blaetter}` : "");
+    if (t.seite === "koerper") teilSeite(inhalt); else if (t.seite === "tracht") trachtSeite(inhalt, l, blaetter); else if (t.sub === FARBPLATZ) farbSeite(inhalt); else platzSeite(inhalt, l, blaetter);
   }
   setze($("tTitel"), pfad); tascheRuf();
   if (war) { const ziel = t.knoepfe[war] && !t.knoepfe[war].disabled ? t.knoepfe[war] : $("tTitel"); if (ziel.focus) ziel.focus(); }
@@ -2575,6 +2671,8 @@ function feldSeite(box) {                                // Figur in der Mitte, 
       const k = st.koerper[i], was = !k ? T.heil : k === 1 ? T.ab : NAMEN.ersatz[teilArt(i)][k - 2].replace(" vom Urkrach", "");
       return tascheKnopf("f" + i, "feld " + (k === 1 ? "f-rot ab" : k ? "f-eisen" : ""), [neu("small", "", NAMEN.teile[i]), k > 1 && teilSymbol(i, k - 1), neu("b", "", was)], () => subAuf(i), { name: NAMEN.teile[i] + ": " + was });
     }
+    if (tasche.seite === "tracht") { const x = st.tracht.find(q => q[3] && trachtPlatz(q) === i), P = NAMEN.tracht.plaetze[i], viele = st.tracht.filter(q => !q[3] && trachtPlatz(q) === i).length, name = x ? trachtKurz(x) : viele ? viele + " da" : T.leer;
+      return tascheKnopf("f" + i, "feld " + (x ? "s" + x[1] : "") + (trachtLahm(st, i) ? " ab" : ""), [neu("small", "", P), x ? trachtSymbol(x) : neu("i", "leer"), neu("b", "", trachtLahm(st, i) ? T.lahm : name)], () => subAuf(i), { name: P + ": " + (x ? trachtName(x) + ", " + trachtWerte(x) : name) }); }
     if (i === FARBPLATZ) { const name = st.farbe ? NAMEN.farben[st.farbe - 1][0] : T.leer; return tascheKnopf("f5", "feld " + (st.farbe ? "m" + st.farbe : ""), [neu("small", "", T.plaetze[5]), st.farbe ? farbSymbol(st.farbe) : neu("i", "leer"), neu("b", "", name)], () => subAuf(i), { name: T.plaetze[5] + ": " + name }); }
     const v = st[PLAETZE[i]], tot = platzTot(i) >= 0, name = v ? ohneRang(v) : T.leer;
     return tascheKnopf("f" + i, "feld " + (v ? dingFarbe(v) : "") + (tot ? " ab" : ""), [neu("small", "", T.plaetze[i]), v ? dingSymbol(v) : neu("i", "leer"), neu("b", "", tot ? T.lahm : name)], () => subAuf(i), { name: T.plaetze[i] + ": " + (v ? dingName(v) + ", " + wirkung(v) : name) + (tot ? ", " + NAMEN.teile[platzTot(i)] + " fehlt" : "") });
@@ -2585,7 +2683,7 @@ function feldSeite(box) {                                // Figur in der Mitte, 
   mitte.append(cv);
   if (koerper) { roentgen(cv); const v = verluste(st), p = neu("p", v >= wundenGrenze(st) - 1 ? "gefahr" : "", `Offen: ${v}, tot bei ${wundenGrenze(st)}`); mitte.append(p); }
   else { const [m, l] = mitschrift(""); figur(m, "ZUFRIEDEN", st.rang, 1000, null, false, { ...aussehen(), ohneGrund: true }); const r = rahmen(l); tasche.figur = { cv, r: [r[0] - 4, r[1] - 6, r[2] + 4, r[3]] };
-    const c = chancen(st, 1); mitte.append(neu("p", "", `Sieg ${c.sieg} %`), neu("p", "", `Wunde ${c.gefahr} %`), neu("p", "matt", NAMEN.abenteuer[0])); tascheMalen(1000); }
+    const c = chancen(st, 1); mitte.append(neu("p", "", `Sieg ${c.sieg} %`), neu("p", "", `Wunde ${c.gefahr} %`), tasche.seite === "tracht" ? tascheKnopf("werte", "", ["Werte"], werteZeigen) : neu("p", "matt", NAMEN.abenteuer[0])); tascheMalen(1000); }
   seite.append(spalten[0], mitte, spalten[1]); box.append(seite);
 }
 function tascheMalen(ms) {                               // im Takt der Hauptanzeige, nur auf der Ausrüstungsseite
@@ -2608,6 +2706,34 @@ function platzSeite(box, l, blaetter) {
   const los = tascheKnopf("los", "haupt", [x.v && x.v === jetzt ? T.ablegen : T.anlegen], () => machen(() => anlegen(st, x.v), null, x.v === jetzt ? "" : T.angelegt), { aus: !x.v || zuTun() });
   unterseite(box, kacheln, x.v ? [[dingName(x.v)], [wirkung(x.v)], tot >= 0 ? [NAMEN.teile[tot] + T.fehltHier, "gefahr"] : x.v === jetzt ? [T.dran] : [jetzt ? "Jetzt: " + ohneRang(jetzt) + ", " + wirkung(jetzt) : "Jetzt: " + T.leer]] : [["?"], [T.unentdeckt]],
     blaetter > 1 ? [tascheKnopf("vor", "pfeil", ["‹"], blatt(-1), { name: "Vorige Seite" }), los, tascheKnopf("nach", "pfeil", ["›"], blatt(1), { name: "Nächste Seite" })] : [los]);
+}
+// ---- Rüstung mit Werten
+const trachtKurz = x => NAMEN.tracht.teile[trachtPlatz(x)][trachtSet(x) - 1];
+const trachtName = x => trachtKurz(x) + (x[2] ? " +" + x[2] : "") + " (" + NAMEN.seltenheit[x[1] - 1] + ")";
+const trachtWerte = x => [0, 1, 2].filter(i => x[4 + i * 2]).map(i => NAMEN.tracht.werte[x[4 + i * 2] - 1] + " +" + trachtPunkte(x, i)).join(", ");
+const trachtSymbol = x => symbol("r-" + ["kiefer", "schulter", "brust", "arme", "guertel", "beine"][trachtPlatz(x)] + "-" + trachtSet(x), {});
+const trachtListe = p => st.tracht.filter(x => trachtPlatz(x) === p).sort((a, b) => b[3] - a[3] || b[1] - a[1] || trachtSumme(b) - trachtSumme(a));
+function trachtSeite(box, l, blaetter) {
+  const T = NAMEN.tasche, N = NAMEN.tracht, p = tasche.sub;
+  if (tasche.wahl >= l.length) tasche.wahl = Math.max(0, l.length - 1);
+  if (Math.floor(tasche.wahl / JE_BLATT) !== tasche.blatt) tasche.wahl = tasche.blatt * JE_BLATT;
+  const x = l[tasche.wahl], dran = l.find(q => q[3]), ab = tasche.blatt * JE_BLATT, set = x && trachtSet(x);
+  const kacheln = l.slice(ab, ab + JE_BLATT).map((q, j) => kachel(ab + j, "s" + q[1], trachtSymbol(q), trachtKurz(q), (q[3] ? "✓ " : "") + NAMEN.seltenheit[q[1] - 1] + (q[2] ? " +" + q[2] : ""), ab + j === tasche.wahl, waehlen(ab + j), trachtName(q) + ", " + trachtWerte(q) + (q[3] ? ", angelegt" : "")));
+  const blatt = q => () => { tasche.blatt = (tasche.blatt + q + blaetter) % blaetter; tasche.wahl = tasche.blatt * JE_BLATT; tascheZeigen(); }, zwei = (a, b) => [a, neu("small", "", b)];
+  const knoepfe = !x ? [] : [
+    tascheKnopf("los", "haupt", [x[3] ? T.ablegen : T.anlegen], () => machen(() => { const e = trachtAn(st, x); if (e === "OK") { tasche.wahl = trachtListe(p).indexOf(x); tasche.blatt = Math.floor(tasche.wahl / JE_BLATT); } return e; }, null, x[3] ? T.angelegt : ""), { aus: zuTun() }),
+    tascheKnopf("hart", "", zwei(N.haerten, x[2] < HART_MAX ? hartPreis(x) + " " + NAMEN.schrott : "geht nich mehr"), () => machen(() => trachtHaerten(st, x), null, N.hart), { aus: zuTun() || x[2] >= HART_MAX || st.schrott < hartPreis(x) }),
+    tascheKnopf("weg", "", zwei(N.zerlegen, "+" + schrottWert(x) + " " + NAMEN.schrott), () => { const tun = () => machen(() => trachtZerlegen(st, x), null, N.kaputt); if (x[1] > 2 || x[2]) fragen(trachtName(x) + " zerlegen?", "Das Teil is dann weg. Du kriegst " + schrottWert(x) + " " + NAMEN.schrott + ".", "Zerlegen", tun); else tun(); }, { aus: zuTun() || !!x[3] })];
+  unterseite(box, kacheln, x ? [[trachtName(x)], [trachtWerte(x)], ["Set " + N.sets[set - 1] + ": " + setZahl(st)[set] + " von 6 dran"], trachtLahm(st, p) ? ["Körperteil fehlt: bringt gerade nichts.", "gefahr"] : x[3] ? [T.dran] : ["Jetzt: " + (dran ? trachtWerte(dran) : T.leer)]] : [[N.plaetze[p]], [N.leer]],
+    blaetter > 1 ? [tascheKnopf("vor", "pfeil", ["‹"], blatt(-1), { name: "Vorige Seite" }), ...knoepfe, tascheKnopf("nach", "pfeil", ["›"], blatt(1), { name: "Nächste Seite" })] : knoepfe);
+}
+function werteZeigen() {
+  const N = NAMEN.tracht, w = wertPunkte(st), q = wertWirkung(st), box = kasten(), mies = trachtMies(st), gibt = mies.reduce((a, x) => a + schrottWert(x), 0);
+  box.append(liste(N.werte.map((n, i) => n + " " + w[i + 1] + ": " + N.wirkt[i].replace("#", q[i + 1]))));
+  absatz(box, "Sets", "h3");
+  box.append(liste(setZahl(st).map((n, i) => n > 1 ? N.sets[i - 1] + " " + n + "/6: " + N.werte[SET_WERT[i - 1] - 1] + " +" + SET_BONUS[n] : "").filter(Boolean), "Ab 2 Teilen vom selben Set gibt's was drauf, mehr bei 4 und 6."));
+  absatz(box, st.tracht.length + " von " + TRACHT_MAX + " Teilen, " + st.jagd[2] + " gefunden. Is der Haufen voll, wird das mieseste Teil zu " + NAMEN.schrott + ". Stirbt er, erbt der Nächste das beste angelegte Teil.");
+  dialog("Werte", box, [["Schließen", null, true], ...(mies.length && !zuTun() ? [[`Mieses Zeug zerlegen\n${mies.length} Teile, +${gibt} ${NAMEN.schrott}`, () => machen(() => { for (const x of mies) trachtZerlegen(st, x); return "OK"; }, null, N.kaputt)]] : [])]);
 }
 function farbSeite(box) {
   const T = NAMEN.tasche, f = tasche.wahl, [name, satz, was] = NAMEN.farben[f - 1], drauf = st.farbe === f;
@@ -2843,7 +2969,14 @@ function titelMalen() {                            // Spielname aus Schrottbuchs
 orkBlatt.orks.fertig = titelMalen;
 const g = maler(ctx), g2 = maler(ctx2);
 const aussehen = () => { const art = p => { const d = ding(st, st[p]); return d ? d.art : 0; };
-  return { waffe: art("waffe"), panzer: art("panzer"), krempel: art("krempel"), kopf: art("kopf"), beine: art("beine"), narben: st.narben, wunde: st.wunde, koerper: st.koerper, infektion: st.infektion, farbe: st.farbe, fort: wachstum() }; };
+  return { waffe: art("waffe"), panzer: art("panzer"), krempel: art("krempel"), kopf: art("kopf"), beine: art("beine"), narben: st.narben, wunde: st.wunde, koerper: st.koerper, infektion: st.infektion, farbe: st.farbe, fort: wachstum(), ...trachtBild(st.tracht.filter(x => x[3])) }; };
+const trachtBild = l => { const tracht = Array(6).fill(0), glanz = Array(6).fill(0); for (const x of l) { tracht[trachtPlatz(x)] = trachtSet(x); glanz[trachtPlatz(x)] = x[1]; } return { tracht, glanz }; };
+// Jeder Rivale trägt eine eigene Mischung: ein Hauptset, dazu Zusammengeklautes. Je Leben anders, im selben Leben gleich.
+function bossTracht(rang, geburt) {
+  const w = wuerfel((Math.imul(geburt + 77, 2654435761) ^ (rang + 1) * 7919) | 1), haupt = [1, 6, 2, 4, 8][rang], tracht = Array(6).fill(0), glanz = Array(6).fill(0), reihe = [2, 1, 3, 4, 5, 0]; w(9); w(9);
+  for (let i = 0; i < Math.min(6, rang + 2); i++) { const p = reihe[i]; tracht[p] = w(100) < 55 ? haupt : 1 + w(8); glanz[p] = 1 + w(rang + 1); }
+  return { tracht, glanz };
+}
 const wachstum = () => { const n = st.rang, x = STUFEN_XP[st.fraktion]; return n < 5 ? grenze((st.xp - x[n]) / (x[n + 1] - x[n]), 0, 1) : 0; };
 const BOSS_FARBE = [4, 2, 1, 5, 4];                // damit man die zwei auseinanderhält
 function kampfMalen(ms) {
@@ -2851,7 +2984,7 @@ function kampfMalen(ms) {
   ctx2.setTransform(2, 0, 0, 2, 0, 0); ctx2.clearRect(0, 0, 368, 262);
   const m = k.rang > 2 ? 0.62 : 0.7;               // die Großen brauchen Platz
   const halb = (x, spiegel, hoch, malen) => { ctx2.setTransform(2 * m * spiegel, 0, 0, 2 * m * hoch, 2 * (x - 184 * m * spiegel), 2 * (232 - 248 * m * hoch)); malen(); ctx2.setTransform(2, 0, 0, 2, 0, 0); };
-  duellSzene(g2, halb, ms, { ich: [st.rang, { ...aussehen(), ohneGrund: true }], bossStufe: Math.min(5, k.rang + 1), farbe: BOSS_FARBE[k.rang], waffe: Math.min(4, k.rang + 1),
+  duellSzene(g2, halb, ms, { ich: [st.rang, { ...aussehen(), ohneGrund: true }], bossStufe: Math.min(5, k.rang + 1), bossTracht: bossTracht(k.rang, st.geburt), farbe: BOSS_FARBE[k.rang], waffe: Math.min(4, k.rang + 1),
     ab: [0, 1, 2].map(i => bossTeilAb(k, i)), a, folge: phase === "FOLGE" ? folge : null, antwort, uhr, schiss: k.schiss > 1, tot: k.ende === "SIEG", platt: k.ende === "PLEITE" });
 }
 let letztesBild = 0;
@@ -3009,7 +3142,7 @@ function raster(box, zeilen) { const g = kasten(); g.className = 'rost'; for (co
 } box.append(g); }
 // Stadtansicht: fertige Pixelbilder aus grafik/stadt.webp (Teile: [x, y, Breite, Höhe]).
 // stadtOrt: [Teil oder Gebäudenummer, Mitte x, Unterkante y], von hinten nach vorn.
-const stadtTeile = {"palast":[0,0,370,368],"b0_3":[372,0,179,249],"b8_3":[553,0,254,233],"b9_3":[809,0,192,233],"b2_3":[1003,0,157,224],"b3_3":[1162,0,219,222],"b4_3":[0,370,209,211],"b0_2":[211,370,148,202],"b5_3":[361,370,218,199],"b10_3":[581,370,209,197],"b1_3":[792,370,165,195],"b10_2":[959,370,111,181],"b4_2":[1072,370,170,173],"b3_2":[1244,370,119,170],"b8_2":[0,583,155,170],"b12_3":[157,583,255,166],"bau2":[414,583,180,163],"b1_2":[596,583,136,161],"b9_2":[734,583,142,158],"b2_2":[878,583,172,149],"b7_2":[1052,583,235,147],"b10_1":[1289,583,70,147],"b12_2":[0,755,197,142],"b6_3":[199,755,237,141],"b3_1":[438,755,112,140],"b9_1":[552,755,126,139],"b1_1":[680,755,113,134],"b7_3":[795,755,245,134],"b0_1":[1042,755,137,133],"b5_2":[1181,755,185,131],"bau1":[0,899,169,130],"b5_1":[171,899,129,129],"b6_2":[302,899,161,128],"b7_1":[465,899,161,125],"b4_1":[628,899,117,121],"b6_1":[747,899,121,118],"bau0":[870,899,153,113],"b11_3":[1025,899,188,110],"b12_1":[1215,899,137,109],"b2_1":[0,1031,114,104],"b8_1":[116,1031,94,90],"b11_2":[212,1031,167,89],"b11_1":[381,1031,160,85],"haufen":[543,1031,109,81],"t4":[654,1031,89,76],"t3":[745,1031,53,68],"t2":[800,1031,69,62],"schild":[871,1031,175,57],"t1":[1048,1031,42,50],"t0":[1092,1031,31,34]};
+const stadtTeile = {"palast":[0,0,324,319],"b2_3":[326,0,157,224],"b4_3":[485,0,209,211],"b0_2":[696,0,148,202],"b5_3":[846,0,218,199],"b10_3":[1066,0,78,194],"b10_2":[1146,0,111,181],"b4_2":[0,321,170,173],"b3_2":[172,321,119,170],"b8_2":[293,321,155,170],"b12_3":[450,321,255,166],"bau2":[707,321,180,163],"b1_2":[889,321,136,161],"b9_2":[1027,321,142,158],"b1_3":[1171,321,170,153],"b2_2":[0,496,172,149],"b7_2":[174,496,235,147],"b10_1":[411,496,70,147],"b8_3":[483,496,170,143],"b12_2":[655,496,197,142],"b6_3":[854,496,237,141],"b3_1":[1093,496,112,140],"b9_1":[1207,496,126,139],"b9_3":[0,647,170,136],"b1_1":[172,647,113,134],"b7_3":[287,647,245,134],"b0_1":[534,647,137,133],"b5_2":[673,647,185,131],"bau1":[860,647,169,130],"b5_1":[1031,647,129,129],"b3_3":[1162,647,170,128],"b6_2":[0,785,161,128],"b7_1":[163,785,161,125],"b4_1":[326,785,117,121],"b6_1":[445,785,121,118],"bau0":[568,785,153,113],"b11_3":[723,785,188,110],"b12_1":[913,785,137,109],"b2_1":[1052,785,114,104],"b0_3":[1168,785,170,101],"b8_1":[0,915,94,90],"b11_2":[96,915,167,89],"b11_1":[265,915,160,85],"haufen":[427,915,109,81],"t4":[538,915,89,76],"t3":[629,915,53,68],"t2":[684,915,69,62],"schild":[755,915,175,57],"t1":[932,915,42,50],"t0":[976,915,31,34]};
 const stadtOrt = [["haufen",60,330],["haufen",800,335],["10",815,335],["0",95,350],["2",205,340],["9",665,340],["palast",440,378],["3",235,415],["8",665,425],["1",80,455],["6",805,425],["4",325,455],["7",790,520],["5",175,530],["12",530,495],["haufen",40,590],["haufen",860,596],["11",100,596]];
 const stadtBilder = {};
 function stadtLaden(fertig) {
@@ -3078,7 +3211,7 @@ function stadtMalen(g, c) {
     };
     let balken = null;
     for (const [n, x, y] of stadtOrt) {
-        if (!(n in { 0: 1, 1: 1, 2: 1, 3: 1, 4: 1, 5: 1, 6: 1, 7: 1, 8: 1, 9: 1, 10: 1, 11: 1, 12: 1 })) { const f = teil(n, x, y); if (n === 'palast') schrottSchrift(g, stadtSchild(c), x, f[1] + 42, 440, 86, true); continue; }
+        if (!(n in { 0: 1, 1: 1, 2: 1, 3: 1, 4: 1, 5: 1, 6: 1, 7: 1, 8: 1, 9: 1, 10: 1, 11: 1, 12: 1 })) { const f = teil(n, x, y); if (n === 'palast') schrottSchrift(g, stadtSchild(c), x, 46, 440, 86, true); continue; }
         const j = +n, l = c['b' + j], bau = c.rest && c.auftrag === j + 1;
         if (l) {
             const f = teil('b' + j + '_' + l, x, y);

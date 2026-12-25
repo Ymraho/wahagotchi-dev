@@ -429,6 +429,20 @@ const GRAFIK = {
   .klein { font-size: 14px; color: var(--matt); margin: 8px 0 0; }
   .hinweis { background: var(--senf); color: #1b0f09; padding: 10px 14px; }
   .hinweis.schlimm { background: var(--blut); color: #fff; font-weight: 600; }
+  /* Schrottplatten aus grafik/rahmen.webp. Ohne Bild bleiben Farben und Kanten darunter gültig. */
+  .schirm, .platte, dialog { border-style: solid; border-width: 13px; border-image: url(grafik/rahmen.webp) 33 fill / 13px stretch; }
+  .schirm { padding: 8px 6px; } .platte { padding: 8px; } dialog { padding: 12px; }
+  button, .datei { background: linear-gradient(rgba(255, 255, 255, .05), rgba(0, 0, 0, .3)), url(grafik/rahmen.webp) center / 340px, #211b17; border-width: 3px; border-color: #6d625a #2c2521 #120e0c #51473f; box-shadow: 0 0 0 1px #000, inset 0 0 0 1px rgba(0, 0, 0, .55); }
+  .tasten button, .reihe button, .stapel button { background: var(--niete) calc(100% - 3px) 3px / 9px 9px no-repeat, var(--niete) calc(100% - 3px) calc(100% - 3px) / 9px 9px no-repeat, linear-gradient(rgba(255, 255, 255, .05), rgba(0, 0, 0, .3)), url(grafik/rahmen.webp) center / 340px, #211b17; }
+  button.haupt { background: var(--niete) 3px 3px / 9px 9px no-repeat, var(--niete) calc(100% - 3px) 3px / 9px 9px no-repeat, var(--niete) 3px calc(100% - 3px) / 9px 9px no-repeat, var(--niete) calc(100% - 3px) calc(100% - 3px) / 9px 9px no-repeat, repeating-linear-gradient(135deg, transparent 0 14px, rgba(90, 40, 5, .16) 14px 17px), linear-gradient(#dca544, #a06a17); }
+  .tasten button { grid-template-columns: 34px 1fr; } .tasten .ico { width: 34px; height: 34px; } .wert .ico, .vorrat .ico { width: 24px; height: 24px; }
+  .kopf { grid-template-columns: minmax(0, 1fr) auto; } .kopf > svg { display: none; } .kopf h1 { min-width: 0; } .titelbild { width: 100%; max-width: 300px; aspect-ratio: 560 / 84; border: 0; outline: 0; background: none; }
+  .vorlesen { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+  dialog#tasche { border-image: none; border-width: .125em; border-color: #5a2015 #2a100a #1a0a07 #4a1b11; padding: 0; } .wert { box-shadow: none; }
+  .tasten button:disabled, .reihe button:disabled, .stapel button:disabled { background: #120f0d; }
+  .blatt { border-top: 4px solid #51473f !important; background: linear-gradient(rgba(0, 0, 0, .35), rgba(0, 0, 0, .35)), url(grafik/rahmen.webp) center / 700px, #1a1411 !important; }
+  .schildprobe { width: 100%; aspect-ratio: 640 / 110; border: 0; outline: 0; margin: 10px 0; }
+  #stadtNameFeld { display: block; width: 100%; min-height: 46px; margin-top: 6px; padding: 8px 10px; font: 700 20px/1.2 var(--laut); color: var(--knochen); background: #0d0a09; border: 3px solid; border-color: #120e0c #51473f #6d625a #2c2521; border-radius: 0; }
   [hidden] { display: none !important; }
 
   dialog {
@@ -539,31 +553,31 @@ const GRAFIK = {
 </head>
 <body>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
-<symbol id="i-satt" viewBox="0 0 24 24"><path d="M14 2a7 7 0 0 0-7 9l-1 4-2 0a2.6 2.6 0 1 0 1.500 3.500A2.600 2.600 0 1 0 9 20l0-2 4-1a7 7 0 1 0 1-15z"/></symbol>
-<symbol id="i-energie" viewBox="0 0 24 24"><path d="M14 1 4 14h6l-3 9 13-14h-7z"/></symbol>
-<symbol id="i-laune" viewBox="0 0 24 24"><path d="M2 2l5 4h10l5-4-2 8v5l-4 7H8l-4-7v-5zM7 10v3h4zM17 10v3h-4zM8 16v3h8v-3z"/></symbol>
-<symbol id="i-zustand" viewBox="0 0 24 24"><path d="M3 3h18v10l-9 9-9-9zM6 5v2h2V5zM16 5v2h2V5zM11 8v9h2V8z"/></symbol>
-<symbol id="i-krawall" viewBox="0 0 24 24"><path d="M12 1c1 6 7 7 7 14a7 7 0 0 1-14 0c0-4 2-5 2-8 2 1 3 3 3 5 2-3 3-6 2-11zM12 14c-2 2-3 3-3 5a3 3 0 0 0 6 0c0-2-1-3-3-5z"/></symbol>
-<symbol id="i-glaube" viewBox="0 0 24 24"><path d="M1 13C6 5 18 5 23 13 18 21 6 21 1 13zM12 8a5 5 0 1 0 0 10 5 5 0 0 0 0-10zM12 11a2 2 0 1 1 0 4 2 2 0 0 1 0-4zM11 1h2v4h-2zM4 3l2-1 2 3-2 1zM20 3l-2-1-2 3 2 1z"/></symbol>
-<symbol id="i-tod" viewBox="0 0 24 24"><path d="M12 1C6 1 2 5 2 10c0 4 2 6 4 7v5h3v-3h2v3h2v-3h2v3h3v-5c2-1 4-3 4-7 0-5-4-9-10-9zM6 9h4v5H6zM14 9h4v5h-4zM11 14h2v3h-2z"/></symbol>
-<symbol id="i-schrott" viewBox="0 0 24 24"><path d="M7 3h10l5 9-5 9H7l-5-9zM12 7a5 5 0 1 0 0 10 5 5 0 0 0 0-10z"/></symbol>
-<symbol id="i-band" viewBox="0 0 24 24"><path d="M9 2h6v7h7v6h-7v7H9v-7H2V9h7z"/></symbol>
-<symbol id="i-wunde" viewBox="0 0 24 24"><path d="M12 1c4 7 7 10 7 14a7 7 0 0 1-14 0c0-4 3-7 7-14z"/></symbol>
-<symbol id="i-xp" viewBox="0 0 24 24"><path d="M2 20V6l5 5 5-9 5 9 5-5v14z"/></symbol>
-<symbol id="i-macken" viewBox="0 0 24 24"><path d="M12 2a10 10 0 1 0 10 10h-3a7 7 0 1 1-7-7 5 5 0 1 0 5 5h-3a2 2 0 1 1-2-2z"/></symbol>
-<symbol id="i-raus" viewBox="0 0 24 24"><path d="M3 21 15 9l-3-3 2-3 8 7-3 3-3-2L6 23zM3 3l7 6-2 2-6-6z"/></symbol>
-<symbol id="i-zeug" viewBox="0 0 24 24"><path d="M4 0h2v2h-2zM18 0h2v2h-2zM2 2h4v2h-4zM18 2h4v2h-4zM2 4h6v2h-6zM10 4h4v2h-4zM16 4h6v2h-6zM4 6h4v2h-4zM10 6h4v2h-4zM16 6h4v2h-4zM4 8h4v2h-4zM16 8h4v2h-4zM4 10h20v2h-20zM4 12h16v2h-16zM4 14h2v2h-2zM8 14h2v2h-2zM14 14h2v2h-2zM18 14h2v2h-2zM4 16h2v2h-2zM8 16h2v2h-2zM14 16h2v2h-2zM18 16h2v2h-2zM4 18h16v2h-16zM6 20h12v2h-12z"/></symbol>
-<symbol id="i-werk" viewBox="0 0 24 24"><path d="M4 0h20v2h-20zM4 2h6v2h-6zM12 2h8v2h-8zM4 4h20v2h-20zM12 6h4v2h-4zM12 8h4v2h-4zM12 10h4v2h-4zM12 12h4v2h-4zM12 14h4v2h-4zM12 16h4v2h-4zM12 18h4v2h-4zM12 20h4v2h-4zM8 22h12v2h-12z"/></symbol>
-<symbol id="i-schrein" viewBox="0 0 24 24"><path d="M8 0h8v2h-8zM4 2h16v2h-16zM2 4h20v2h-20zM2 6h4v2h-4zM8 6h8v2h-8zM18 6h4v2h-4zM2 8h4v2h-4zM8 8h8v2h-8zM18 8h4v2h-4zM4 10h16v2h-16zM6 12h2v2h-2zM10 12h4v2h-4zM16 12h2v2h-2zM8 14h8v2h-8zM8 16h2v2h-2zM14 16h2v2h-2zM4 18h16v2h-16zM2 20h20v2h-20zM2 22h20v2h-20z"/></symbol>
-<symbol id="i-erfolg" viewBox="0 0 24 24"><path d="M0 0h24v2h-24zM0 2h2v2h-2zM6 2h16v2h-16zM0 4h2v2h-2zM4 4h4v2h-4zM10 4h4v2h-4zM16 4h4v2h-4zM4 6h16v2h-16zM10 8h4v2h-4zM10 10h4v2h-4zM10 12h4v2h-4zM8 14h8v2h-8zM6 16h12v2h-12zM6 18h12v2h-12z"/></symbol>
-<symbol id="i-chronik" viewBox="0 0 24 24"><path fill-rule="evenodd" d="M0 0h20v2h-20zM0 2h2v2h-2zM18 2h2v2h-2zM0 4h2v2h-2zM4 4h12v2h-12zM18 4h2v2h-2zM0 6h2v2h-2zM4 6h2v2h-2zM8 6h4v2h-4zM14 6h2v2h-2zM18 6h2v2h-2zM0 8h2v2h-2zM4 8h12v2h-12zM18 8h2v2h-2zM0 10h2v2h-2zM18 10h2v2h-2zM0 12h2v2h-2zM4 12h12v2h-12zM18 12h2v2h-2zM0 14h2v2h-2zM4 14h2v2h-2zM14 14h2v2h-2zM18 14h2v2h-2zM0 16h2v2h-2zM4 16h12v2h-12zM18 16h2v2h-2zM0 18h2v2h-2zM18 18h2v2h-2zM0 20h20v2h-20z"/></symbol>
-<symbol id="i-export" viewBox="0 0 24 24"><path d="M10 0h4v2h-4zM8 2h8v2h-8zM6 4h12v2h-12zM4 6h16v2h-16zM2 8h20v2h-20zM10 10h4v2h-4zM10 12h4v2h-4zM10 14h4v2h-4zM10 16h4v2h-4zM0 20h24v2h-24zM0 22h24v2h-24z"/></symbol>
-<symbol id="i-import" viewBox="0 0 24 24"><path d="M0 0h24v2h-24zM0 2h24v2h-24zM10 6h4v2h-4zM10 8h4v2h-4zM10 10h4v2h-4zM10 12h4v2h-4zM2 14h20v2h-20zM4 16h16v2h-16zM6 18h12v2h-12zM8 20h8v2h-8zM10 22h4v2h-4z"/></symbol>
-<symbol id="i-hilfe" viewBox="0 0 24 24"><path d="M4 0h16v2h-16zM2 2h20v2h-20zM0 4h4v2h-4zM6 4h2v2h-2zM16 4h2v2h-2zM20 4h4v2h-4zM0 6h2v2h-2zM18 6h6v2h-6zM12 8h8v2h-8zM10 10h8v2h-8zM10 12h4v2h-4zM10 14h4v2h-4zM10 18h4v2h-4zM10 20h4v2h-4z"/></symbol>
-<symbol id="i-mehr" viewBox="0 0 24 24"><path d="M4 8h4v2h-4zM12 8h4v2h-4zM20 8h4v2h-4zM2 10h8v2h-8zM12 10h8v2h-8zM22 10h2v2h-2zM4 12h4v2h-4zM12 12h4v2h-4zM20 12h4v2h-4z"/></symbol>
-<symbol id="i-status" viewBox="0 0 24 24"><path fill-rule="evenodd" d="M2 12h2v-2h2V8h2V6h2V4h8v2h2v2h2v2h2v2h2v2h-2v2h-2v2h-2v2h-2v2h-8v-2H8v-2H6v-2H4v-2H2z M9 8h6v8H9z"/></symbol>
-<symbol id="i-aktion" viewBox="0 0 24 24"><path d="M6 2h10v3h2v3h2v8h-2v4h-2v2H6v-2H4v-6h2V5h0z"/></symbol>
-<symbol id="i-schlaf" viewBox="0 0 24 24"><path d="M3 3h11v3L8 13h6v3H3v-3l6-7H3zM15 12h7v2l-4 5h4v2h-7v-2l4-5h-4z"/></symbol>
+<symbol id="i-satt" viewBox="0 0 24 24"><image href="grafik/symbole.webp" x="0" y="0" width="672" height="24"/></symbol>
+<symbol id="i-energie" viewBox="0 0 24 24"><image href="grafik/symbole.webp" x="-24" y="0" width="672" height="24"/></symbol>
+<symbol id="i-laune" viewBox="0 0 24 24"><image href="grafik/symbole.webp" x="-48" y="0" width="672" height="24"/></symbol>
+<symbol id="i-zustand" viewBox="0 0 24 24"><image href="grafik/symbole.webp" x="-72" y="0" width="672" height="24"/></symbol>
+<symbol id="i-krawall" viewBox="0 0 24 24"><image href="grafik/symbole.webp" x="-96" y="0" width="672" height="24"/></symbol>
+<symbol id="i-glaube" viewBox="0 0 24 24"><image href="grafik/symbole.webp" x="-120" y="0" width="672" height="24"/></symbol>
+<symbol id="i-tod" viewBox="0 0 24 24"><image href="grafik/symbole.webp" x="-144" y="0" width="672" height="24"/></symbol>
+<symbol id="i-schrott" viewBox="0 0 24 24"><image href="grafik/symbole.webp" x="-168" y="0" width="672" height="24"/></symbol>
+<symbol id="i-band" viewBox="0 0 24 24"><image href="grafik/symbole.webp" x="-192" y="0" width="672" height="24"/></symbol>
+<symbol id="i-wunde" viewBox="0 0 24 24"><image href="grafik/symbole.webp" x="-216" y="0" width="672" height="24"/></symbol>
+<symbol id="i-xp" viewBox="0 0 24 24"><image href="grafik/symbole.webp" x="-240" y="0" width="672" height="24"/></symbol>
+<symbol id="i-macken" viewBox="0 0 24 24"><image href="grafik/symbole.webp" x="-264" y="0" width="672" height="24"/></symbol>
+<symbol id="i-raus" viewBox="0 0 24 24"><image href="grafik/symbole.webp" x="-288" y="0" width="672" height="24"/></symbol>
+<symbol id="i-zeug" viewBox="0 0 24 24"><image href="grafik/symbole.webp" x="-312" y="0" width="672" height="24"/></symbol>
+<symbol id="i-werk" viewBox="0 0 24 24"><image href="grafik/symbole.webp" x="-336" y="0" width="672" height="24"/></symbol>
+<symbol id="i-schrein" viewBox="0 0 24 24"><image href="grafik/symbole.webp" x="-360" y="0" width="672" height="24"/></symbol>
+<symbol id="i-erfolg" viewBox="0 0 24 24"><image href="grafik/symbole.webp" x="-384" y="0" width="672" height="24"/></symbol>
+<symbol id="i-chronik" viewBox="0 0 24 24"><image href="grafik/symbole.webp" x="-408" y="0" width="672" height="24"/></symbol>
+<symbol id="i-export" viewBox="0 0 24 24"><image href="grafik/symbole.webp" x="-432" y="0" width="672" height="24"/></symbol>
+<symbol id="i-import" viewBox="0 0 24 24"><image href="grafik/symbole.webp" x="-456" y="0" width="672" height="24"/></symbol>
+<symbol id="i-hilfe" viewBox="0 0 24 24"><image href="grafik/symbole.webp" x="-480" y="0" width="672" height="24"/></symbol>
+<symbol id="i-mehr" viewBox="0 0 24 24"><image href="grafik/symbole.webp" x="-504" y="0" width="672" height="24"/></symbol>
+<symbol id="i-status" viewBox="0 0 24 24"><image href="grafik/symbole.webp" x="-648" y="0" width="672" height="24"/></symbol>
+<symbol id="i-aktion" viewBox="0 0 24 24"><image href="grafik/symbole.webp" x="-528" y="0" width="672" height="24"/></symbol>
+<symbol id="i-schlaf" viewBox="0 0 24 24"><image href="grafik/symbole.webp" x="-552" y="0" width="672" height="24"/></symbol>
 </defs></svg>
 <header class="kopf"><h1 id="titel"></h1><svg viewBox="0 0 24 24" aria-hidden="true" fill-rule="evenodd"><use href="#i-tod"/></svg><span id="fraktion"></span></header>
 
@@ -686,7 +700,7 @@ const GRAFIK = {
 
 <script>
 "use strict";
-const APP_VERSION = "0.11.0-dev";
+const APP_VERSION = "0.12.0-dev";
 
 // <REGELN> ------------------------------------------------------------
 // Grundregeln wie spiel.h in der Firmware. Abenteuer, Wunden, Tod, Werkstatt, Macken und
@@ -747,6 +761,13 @@ for (let i = 0; i < 5; i++) {
     stadtMax['t' + i] = 30 * leben[i];
     stadtMax['p' + i] = 3;
 }
+// Stadtname: bis 18 Zeichen, je Zeichen eine Zahl (0 = Ende). Leer = Schrottstadt.
+const STADT_ZEICHEN = ' ABCDEFGHIJKLMNOPQRSTUVWXYZÄÖÜ0123456789!?&-.', STADT_LAENGE = 18;
+for (let i = 0; i < STADT_LAENGE; i++) stadtMax['n' + i] = STADT_ZEICHEN.length;
+const stadtRein = t => [...String(t || '').replace(/ß/g, 'SS').toUpperCase()].filter(z => STADT_ZEICHEN.includes(z)).join('').replace(/ +/g, ' ').trim().slice(0, STADT_LAENGE).trim();
+const stadtSchild = c => { let t = ''; for (let i = 0; i < STADT_LAENGE && c['n' + i]; i++) t += STADT_ZEICHEN[c['n' + i] - 1]; return t.trim() || 'SCHROTTSTADT'; };
+const stadtName = c => stadtSchild(c).toLowerCase().replace(/(^|[ \-.&])(\S)/g, (_, a, b) => a + b.toUpperCase());
+const stadtTaufen = (c, t) => { const n = stadtRein(t); for (let i = 0; i < STADT_LAENGE; i++) c['n' + i] = i < n.length ? STADT_ZEICHEN.indexOf(n[i]) + 1 : 0; };
 const stadtKeys = Object.keys(stadtMax), neueStadt = () => Object.fromEntries(stadtKeys.map(k => [k, 0]));
 const limit = c => [100, 250, 600, 1500][c.b2], menge = (c, i) => Math.ceil(c['t' + i] / leben[i]), bedarf = c => ration.reduce((a, v, i) => a + v * Math.ceil(menge(c, i) / 5), 0);
 function stadtZeit(s, sek) {
@@ -1278,7 +1299,7 @@ function erfolgePruefen(s, b, u) {
 
 // <FORMAT> ------------------------------------------------------------
 // Spielstand-Datei, Version 7 (liest auch Version 1 bis 6). Beschreibung: SPIELSTAND.md
-const FORMAT = "krawallgotchi", FORMAT_VERSION = 7;
+const FORMAT = "krawallgotchi", FORMAT_VERSION = 8;
 const FELDER_V1 = ["version", "fraktion", "nummer", "zeit", "auftragRest", "xp", "futter",
                 "satt", "energie", "laune", "zustand", "krawall", "schlaeft"];
 const FELDER_V2 = [...FELDER_V1, "auftragArt", "wunde", "heilung", "narben", "verband", "besitz", "waffe", "panzer", "krempel"];
@@ -1353,13 +1374,14 @@ function auspacken(text) {
   const max = d.version < 3 ? OBERGRENZE : OBERGRENZE_V3, passt = (x, m) => Number.isInteger(x) && x >= 0 && x <= m;
   for (const f of felder(d)) {
     if (!LISTE[f] || d.version < 3) { if (!passt(d[f], max[f])) kaputt(f); continue; }
-    const [n, m] = LISTE[f];
+    const [n0, m] = LISTE[f], n = f === "stadt" && d.version === 7 ? n0 - STADT_LAENGE : n0;     // Format 7 hatte noch keinen Stadtnamen
     if (!Array.isArray(d[f]) || (n < 0 ? d[f].length > -n : d[f].length !== n) || !d[f].every(x => passt(x, m))) kaputt(f);
   }
   if (d.pruefsumme !== pruefsumme(d)) throw new Error("Die Prüfsumme passt nicht. Der Spielstand ist beschädigt oder wurde verändert.");
   if (d.version === 2) PLAETZE.forEach((p, i) => { if (d[p] && (Math.trunc((d[p] - 1) / 4) !== i || !(d.besitz >>> (d[p] - 1) & 1))) kaputt(p); });
   d = umwandeln(d);
   if(d.version<7)d.stadt=stadtKeys.map(()=>0);
+  else if(d.version===7)d.stadt=[...d.stadt,...Array(STADT_LAENGE).fill(0)];
   if (d.chronik.length % EINTRAG) kaputt("chronik");
   if (d.ahnen.length % GRAB) kaputt("ahnen");
   const s = { auftragEnde: d.auftragRest ? d.zeit + d.auftragRest : 0, schlaeft: d.schlaeft, heilung: d.heilung / 100, infektion: d.infektion / 100 };
@@ -1404,7 +1426,126 @@ const HAUT = [["#bf6f3a", "#8a4420", "#e09a5c"], ["#b5602c", "#7d3817", "#d98548
 const FARBEN = [null, "#dc2814", "#3f7fd0", "#f0b429", "#0a0605", "#8d4fc4"];
 const bau = (n, fort) => { const B = {}, w = n < 5 ? (fort || 0) * 0.3 : 0; for (const k in BAU[n]) B[k] = BAU[n][k] + ((BAU[n + 1] || BAU[n])[k] - BAU[n][k]) * w; return B; };
 // zeug: {waffe 1-4, panzer 5-8, krempel 9-12, kopf 13-16, beine 17-20, narben, wunde, koerper, infektion, farbe 0-5, fort 0-1}. Jede Ebene kann durch ein Bild ersetzt werden.
-function kulisse(g, t, weg = 0) {                 // Smog, Mond, Fabrikruinen, Ketten, Asche. weg = Fahrt durchs Land
+// Pixelbilder der Orks aus grafik/orks.webp. orkTeile: [x, y, Breite, Höhe] im Bogen, 2 Bildpunkte = 1 Einheit.
+// orkMass: Maße je Rang, gemessen von der Fußmitte (0, 0), nach oben negativ. Erzeugt mit bau.py.
+const orkTeile = {"k6r":[0,0,361,396],"k5r":[363,0,297,360],"grab":[662,0,440,307],"k4r":[1104,0,253,306],"waffe-2":[0,398,88,280],"waffe-3":[90,398,99,280],"waffe-4":[191,398,132,280],"k3r":[325,398,208,275],"k5al":[535,398,100,275],"k5an":[637,398,98,273],"k4al":[737,398,87,242],"k4an":[826,398,86,242],"k2r":[914,398,111,233],"ersatz-arm-1":[1027,398,59,230],"ersatz-arm-2":[1088,398,82,230],"ersatz-arm-3":[1172,398,125,230],"ersatz-arm-4":[0,680,136,230],"ersatz-arm-5":[138,680,71,230],"waffe-1":[211,680,100,220],"k3al":[313,680,71,183],"k3an":[386,680,71,183],"k1r":[459,680,115,179],"k6al":[576,680,95,165],"k6an":[673,680,96,165],"k6bl":[771,680,94,131],"k6bn":[867,680,94,131],"panzer-1":[963,680,130,130],"panzer-2":[1095,680,133,130],"panzer-3":[1230,680,103,130],"panzer-4":[0,912,111,130],"ersatz-bein-1":[113,912,37,130],"ersatz-bein-2":[152,912,25,130],"ersatz-bein-3":[179,912,62,130],"ersatz-bein-4":[243,912,40,130],"ersatz-bein-5":[285,912,39,130],"sack":[326,912,107,130],"k2al":[435,912,38,129],"k2an":[475,912,32,127],"beine-3":[509,912,96,120],"k5bl":[607,912,88,116],"k5bn":[697,912,86,116],"kopf-4":[785,912,96,114],"beine-2":[883,912,96,109],"beine-4":[981,912,96,107],"ersatz-kiefer-4":[1079,912,84,106],"kopf-3":[1165,912,110,103],"ersatz-kiefer-3":[1277,912,84,99],"kopf-1":[0,1044,80,94],"k1al":[82,1044,24,90],"k1an":[108,1044,22,88],"kopf-2":[132,1044,130,87],"warn":[264,1044,91,84],"glut":[357,1044,59,84],"ersatz-kiefer-5":[418,1044,84,83],"ersatz-kiefer-1":[504,1044,84,81],"ersatz-kiefer-2":[590,1044,84,80],"k4bl":[676,1044,74,76],"k4bn":[752,1044,74,76],"m4":[828,1044,89,76],"beine-1":[919,1044,96,75],"ersatz-schaedel-3":[1017,1044,90,75],"stumpf":[1109,1044,64,73],"krempel-1":[1175,1044,19,70],"krempel-2":[1196,1044,81,70],"krempel-3":[1279,1044,81,70],"krempel-4":[0,1140,73,70],"m3":[75,1140,53,68],"k3bl":[130,1140,77,66],"k3bn":[209,1140,77,66],"m2":[288,1140,69,62],"ersatz-schaedel-4":[359,1140,90,61],"ersatz-schaedel-2":[451,1140,90,60],"flicken":[543,1140,60,59],"ersatz-schaedel-5":[605,1140,90,58],"zÄ":[697,1140,41,55],"zÖ":[740,1140,39,55],"zÜ":[781,1140,37,55],"pflaster":[820,1140,52,53],"k2bl":[874,1140,37,52],"k2bn":[913,1140,36,52],"ersatz-auge-1":[951,1140,52,52],"ersatz-auge-2":[1005,1140,53,52],"ersatz-auge-3":[1060,1140,54,52],"ersatz-auge-4":[1116,1140,52,52],"ersatz-auge-5":[1170,1140,52,52],"m1":[1224,1140,42,50],"ersatz-schaedel-1":[1268,1140,90,49],"zQ":[0,1212,39,48],"k1o":[41,1212,53,45],"z&":[96,1212,39,45],"zA":[137,1212,41,44],"zB":[180,1212,34,44],"zC":[216,1212,35,44],"zD":[253,1212,36,44],"zE":[291,1212,34,44],"zF":[327,1212,32,44],"zG":[361,1212,33,44],"zH":[396,1212,38,44],"zI":[436,1212,15,44],"zJ":[453,1212,34,44],"zK":[489,1212,38,44],"zM":[529,1212,50,44],"zN":[581,1212,39,44],"zO":[622,1212,39,44],"zP":[663,1212,33,44],"zR":[698,1212,36,44],"zT":[736,1212,39,44],"zU":[777,1212,37,44],"zV":[816,1212,37,44],"zW":[855,1212,48,44],"zX":[905,1212,35,44],"zY":[942,1212,38,44],"zZ":[982,1212,36,44],"z!":[1020,1212,13,44],"z0":[1035,1212,33,44],"z1":[1070,1212,21,44],"z2":[1093,1212,32,44],"z3":[1127,1212,32,44],"z4":[1161,1212,35,44],"z5":[1198,1212,32,44],"z6":[1232,1212,29,44],"z7":[1263,1212,31,44],"z8":[1296,1212,30,44],"z9":[1328,1212,30,44],"z?":[1360,1212,29,44],"zL":[0,1262,32,44],"zS":[34,1262,33,44],"z-":[69,1262,20,44],"z.":[91,1262,12,44],"k2o":[105,1262,25,43],"binde":[132,1262,110,42],"k1bl":[244,1262,30,40],"k1bn":[276,1262,29,40],"m0":[307,1262,31,34],"k6j":[340,1262,51,33],"k5j":[393,1262,54,31],"k4j":[449,1262,52,30],"k3j":[503,1262,41,23],"k2j":[546,1262,46,16],"k1j":[594,1262,40,11]};
+const orkMass = [{"t":{"r":[-40.5,-100.0],"al":[-24.2,-68.4],"bl":[-20.5,-19.8],"an":[12.6,-67.6],"bn":[5.4,-19.8],"o":[13.8,-100.0],"j":[-9.9,-76.7]},"auge":[8.7,-84.5,3.7],"kiefer":[10.1,-73.9,2.9],"kopf":[13.8,-98.8],"schulter":[15.4,-63.6],"faust":[19.9,-28.6,4.2],"knie":[9.5,-17.5],"huefte":[11.9,-37.1],"fuss":[13.8,7.2],"brust":[8.0,-57.0],"arm":4.2,"hinten":0},{"t":{"r":[-28.9,-138.4],"al":[-39.3,-101.5],"bl":[-25.4,-25.3],"an":[20.8,-100.4],"bn":[4.9,-25.3],"o":[13.0,-134.6],"j":[-11.3,-110.3]},"auge":[9.0,-120.6,4.9],"kiefer":[11.3,-106.3,4.1],"kopf":[12.4,-138.0],"schulter":[24.9,-92.4],"faust":[33.2,-42.6,5.7],"knie":[13.2,-21.9],"huefte":[20.7,-57.7],"fuss":[16.2,8.7],"brust":[7.5,-78.4],"arm":6.4,"hinten":0},{"t":{"r":[-51.9,-166.2],"al":[-62.2,-140.5],"bl":[-51.5,-32.2],"an":[26.8,-140.3],"bn":[12.9,-32.2],"j":[-10.1,-140.5]},"auge":[6.2,-151.2,2.2],"kiefer":[10.2,-134.9,5.7],"kopf":[11.3,-165.8],"schulter":[42.5,-122.6],"faust":[49.8,-57.5,8.8],"knie":[32.9,-28.9],"huefte":[24.9,-75.8],"fuss":[35.9,14.6],"brust":[16.5,-113.5],"arm":12.4,"hinten":0},{"t":{"r":[-63.3,-186.3],"al":[-81.6,-162.3],"bl":[-50.5,-37.5],"an":[38.5,-162.3],"bn":[13.7,-37.5],"j":[-12.8,-154.6]},"auge":[7.0,-168.7,2.3],"kiefer":[13.0,-147.3,7.5],"kopf":[14.0,-185.9],"schulter":[50.3,-137.5],"faust":[65.2,-51.3,11.2],"knie":[30.8,-33.6],"huefte":[44.3,-66.2],"fuss":[33.6,17.2],"brust":[25.6,-114.2],"arm":15.8,"hinten":0},{"t":{"r":[-74.1,-204.3],"al":[-91.8,-178.0],"bl":[-59.5,-57.1],"an":[42.0,-176.9],"bn":[15.7,-57.1],"j":[-13.4,-170.6]},"auge":[7.8,-185.4,2.9],"kiefer":[13.7,-163.0,7.8],"kopf":[15.6,-205.0],"schulter":[59.5,-155.2],"faust":[69.8,-53.7,13.2],"knie":[36.6,-52.7],"huefte":[41.5,-86.9],"fuss":[40.0,19.5],"brust":[24.4,-136.6],"arm":17.6,"hinten":0,"rohr":[[-31.7,-200.1],[30.7,-200.1]]},{"t":{"r":[-90.1,-218.5],"al":[-93.4,-130.9],"bl":[-63.9,-65.1],"an":[45.9,-130.9],"bn":[16.9,-65.1],"j":[-12.6,-174.5]},"auge":[7.5,-186.4,2.8],"kiefer":[12.6,-166.4,8.4],"kopf":[13.0,-205.0],"schulter":[59.6,-141.2],"faust":[69.9,-58.2,11.2],"knie":[42.9,-61.0],"huefte":[37.3,-89.9],"fuss":[41.9,21.0],"brust":[18.6,-144.5],"arm":12.1,"hinten":1,"rohr":[[-34.0,-218.1],[-17.7,-218.1],[18.6,-218.1],[33.6,-218.1]]}];
+const orkBlatt = {};
+function orkLaden() {
+  for (const n of ["orks", "grund"]) { const b = orkBlatt[n] = document.createElement("img"); b.onload = () => { b.da = true; if (b.fertig) b.fertig(); }; b.src = "grafik/" + n + ".webp"; }
+}
+// Malt ein Teil. ax/ay = Ankerpunkt im Teil (0 bis 1), s = Einheiten je Bildpunkt, w = Drehung, sp = gespiegelt
+function orkStueck(c, name, x, y, { s = 0.5, w = 0, ax = 0.5, ay = 0.5, sp = 1, sy = 1 } = {}) {
+  const q = orkTeile[name], b = orkBlatt.orks; if (!b || !b.da || !q) return false;
+  c.save(); c.translate(x, y); if (w) c.rotate(w); c.scale(s * sp, s * sy);
+  c.drawImage(b, q[0], q[1], q[2], q[3], -q[2] * ax, -q[3] * ay, q[2], q[3]); c.restore(); return true;
+}
+const orkWuchs = (n, fort) => n < 5 ? 1 + (orkMass[n + 1].kopf[1] / orkMass[n].kopf[1] - 1) * 0.3 * (fort || 0) : 1;
+const orkBau = (n, fort) => { const M = orkMass[n], k = orkWuchs(n, fort), y = v => 248 + v * k;    // Knochenmaße fürs Röntgenbild
+  return { r: M.kopf[0] * 1.08 * k, cy: y(M.kopf[1]) + M.kopf[0] * 1.15 * k, sb: M.schulter[0] * k, sy: y(M.schulter[1]), hb: M.huefte[0] * k, hy: y(M.huefte[1]), fx: M.faust[0] * k, fy: y(M.faust[1]), fr: M.faust[2] * k, ad: M.arm * k, bx: M.knie[0] * k, kn: y(M.knie[1]), bd: M.fuss[0] * 0.6 * k }; };
+function orkFigur(g, s, n, ms, akt, auftrag, zeug, nurErsatz) {
+  const M = orkMass[n], k = orkWuchs(n, zeug.fort), t = ms / 1000, wild = s === "RAUFLUSTIG", pennt = s === "SCHLAEFT", tour = auftrag === "ABENTEUER", klaut = auftrag && !tour;
+  const teil = i => (zeug.koerper || [])[i] || 0, narbe = i => (zeug.narben || 0) >>> i & 1, farbe = FARBEN[zeug.farbe || 0], ganz = !nurErsatz;
+  let cx = 184, atem = Math.sin(t * (wild ? 9 : pennt ? 1.4 : 2.6)) * (wild ? 2 : 1.3), hub = 0;
+  if (wild) cx += Math.sin(t * 31) * 2;
+  if (auftrag) { cx += tour ? 0 : Math.sin(t * 1.6) * (60 - n * 10); hub = -Math.abs(Math.sin(t * 8)) * 6; atem = 0; }
+  if (s === "STOLZ") { hub = -Math.abs(Math.sin(t * 6)) * (n < 4 ? 10 : 6); atem = 0; }
+  const X = x => cx + x * k, U = y => 248 + y * k + hub, Y = y => U(y) + atem, id = "k" + (n + 1), px = Math.max(1.5, 2.2 * k);
+  const bild = (name, x, y, o) => g.stueck(name, x, y, o), breit = (name, b) => b / orkTeile[name][2], hoch = (name, h) => h / orkTeile[name][3];
+  const koerper = (name, y) => { const p = M.t[name]; if (p) bild(id + name, X(p[0]), y(p[1]), { s: 0.5 * k, ax: 0, ay: 0 }); };
+  const naht = (x, y, l, steil) => { for (let i = 0; i < l; i++) { const a = x + (steil ? (i % 2) * px * 0.6 : i * px), b = y + (steil ? i * px : (i % 2) * px * 0.6); g.fillRect(a, b, px, px, "#4a120d"); if (i % 2) g.fillRect(a - (steil ? px : 0), b - (steil ? 0 : px), steil ? px * 3 : px, steil ? px * 0.7 : px * 3, "#c9a489"); } };
+  if (ganz && !zeug.ohneGrund) kulisse(g, t, tour ? t * 30 + 0.01 : 0);
+  if (ganz) g.fillRoundRect(cx - M.faust[0] * 0.85 * k, 244, M.faust[0] * 1.7 * k, 7, 3.5, "rgba(0,0,0,.42)");
+
+  // ---- Haltung der Arme: Winkel nach außen, 0 = hängt
+  const wm = [54, 68, 86, 100, 112, 122][n] * k, arme = [-1, 1].map(seite => {
+    const a = teil(seite < 0 ? 2 : 3), haelt = seite > 0 && zeug.waffe && a !== 1 && !klaut;
+    let phi = haelt ? 0.22 : 0.04, gross = 1;
+    if (wild) phi = 0.6 + Math.sin(t * 16 + seite) * 0.16;
+    if (s === "STOLZ") phi = haelt ? 1.5 : 2.5 + Math.sin(t * 6) * 0.12;
+    if (tour) phi += Math.sin(t * 8 + seite * 1.57) * 0.14;
+    if (klaut) phi = seite > 0 ? 0.42 : 0.12 + Math.sin(t * 8) * 0.12;
+    if (akt === "KLOPPEN" && (Math.floor(t * 8) % 2 ? 1 : -1) === seite) { phi = haelt ? 0.95 : -0.42; gross = 1.12; }
+    if (pennt || s === "MUEDE") phi = haelt ? 0.12 : 0;
+    const w = -seite * phi, vx = (M.faust[0] - M.schulter[0]) * seite * k * gross, vy = (M.faust[1] - M.schulter[1]) * k * gross, sx = X(M.schulter[0] * seite), sy = Y(M.schulter[1]);
+    return { seite, a, haelt, w, gross, sx, sy, fx: sx + vx * Math.cos(w) - vy * Math.sin(w), fy: sy + vx * Math.sin(w) + vy * Math.cos(w) };
+  });
+  const waffe = (x, y, w) => { const nm = "waffe-" + zeug.waffe; bild(nm, x, y, { s: hoch(nm, wm * [0, 0.72, 1, 1.05, 1.05][zeug.waffe]), w, ay: zeug.waffe === 1 ? 0.76 : 0.85 }); };
+  const arm = A => {
+    const { seite, a, w, sx, sy } = A;
+    if (a === 1) return bild("stumpf", sx + seite * M.arm * 0.12 * k, sy + M.arm * 0.3 * k, { s: breit("stumpf", M.arm * 1.25 * k), w: Math.PI - seite * 0.35, ay: 0.6, sp: seite });
+    if (ganz && A.haelt) waffe(A.fx, A.fy, 0.42 + (s === "STOLZ" ? 0.12 : -w * 0.35) + (akt === "KLOPPEN" ? Math.sin(t * 25) * 0.5 : 0));
+    if (a) { const nm = "ersatz-arm-" + (a - 1); return bild(nm, sx, sy, { s: hoch(nm, (Math.hypot(A.fx - sx, A.fy - sy) + M.faust[2] * 1.2 * k)), w: Math.atan2(sx - A.fx, A.fy - sy), ay: 0.05, sp: seite }); }
+    if (!ganz) return;
+    const nm = id + (seite < 0 ? "al" : "an"), p = M.t[seite < 0 ? "al" : "an"], q = orkTeile[nm];
+    bild(nm, sx, sy, { s: 0.5 * k * A.gross, w, ax: (M.schulter[0] * seite - p[0]) * 2 / q[2], ay: (M.schulter[1] - p[1]) * 2 / q[3] });
+    if (narbe(seite < 0 ? 2 : 3)) naht((sx + A.fx) / 2 - px * 2, (sy + A.fy) / 2, 5);
+    if (farbe) for (const i of [0, 1]) g.fillRect(sx + (A.fx - sx) * (0.36 + i * 0.12) - M.arm * 0.36 * k, sy + (A.fy - sy) * (0.36 + i * 0.12), M.arm * 0.72 * k, px * 1.4, farbe);
+  };
+  const sack = arme[1];
+  if (ganz && klaut && zeug.waffe) waffe(X(-M.schulter[0] * 0.35), Y(M.schulter[1] * 0.72), -0.55);
+
+  // ---- Beine
+  for (const seite of [-1, 1]) {
+    const b = teil(seite < 0 ? 4 : 5), heb = auftrag && b !== 1 ? Math.max(0, Math.sin(t * 8 + seite * 1.57)) * 5 : 0, x = X(M.knie[0] * seite);
+    if (b === 1) bild("stumpf", x, U(M.knie[1]) + 3 * k, { s: breit("stumpf", M.fuss[0] * 0.62 * k), w: Math.PI, ay: 0.5, sp: seite });
+    else if (b) { const nm = "ersatz-bein-" + (b - 1); bild(nm, x, U(1) - heb, { s: hoch(nm, -M.knie[1] * k + 9 * k), ay: 1, sp: seite }); }
+    else if (ganz) { koerper(seite < 0 ? "bl" : "bn", y => U(y) - heb); if (narbe(seite < 0 ? 4 : 5)) naht(x - px * 2, U(M.knie[1] * 0.7) - heb, 5); }
+    if (ganz && zeug.beine && b !== 1) { const nm = "beine-" + (zeug.beine - 16); bild(nm, X(M.fuss[1] * 0 + (M.knie[0] + (M.fuss[0] * 0.08)) * seite), U(1) - heb, { s: breit(nm, M.fuss[0] * (zeug.beine === 17 ? 1.15 : 1.22) * k), ay: 1, ax: 0.5, sp: seite }); }
+  }
+  if (M.hinten) arme.forEach(arm);
+
+  // ---- Rumpf mit Kopf
+  if (ganz) {
+    for (const [i, [x, y]] of (M.rohr || []).entries()) for (let j = 0; j < 4; j++) { const p = (t * 0.45 + j / 4 + i * 0.17) % 1, q = (3 + p * 7) * k; g.fillRect(Math.round(X(x) + Math.sign(x) * p * 12 - q / 2), Math.round(Y(y) - p * 26 - q / 2), q, q, j % 2 ? "#2b2826" : "#1c1a19"); }
+    koerper("r", Y);
+    if (narbe(8)) { if (n > 1) g.fillRect(X(M.kopf[0] * 1.04), Y(M.auge[1] - 4), px * 3, px * 4, "#4a120d"); else { g.fillRect(X(M.kopf[0] * 0.98), Y(M.auge[1]) - px * 2, px * 1.5, px * 5, "#6b1f14"); } } else koerper("o", Y);
+    if (farbe) for (const i of [-1, 0, 1]) for (let j = 0; j < 5; j++) { const q = n < 2 ? 1.1 : px * 1.5; g.fillRect(X(M.brust[0] * 0.1 + i * M.brust[0] * 0.42) + j * q * 0.5, Y(M.brust[1]) + j * q * 0.95, q, q, farbe); }   // Kriegsbemalung: drei Krallenstriche
+    if (zeug.wunde > 1) bild("binde", cx, Y((M.brust[1] + M.huefte[1]) / 2), { s: breit("binde", M.huefte[0] * 1.75 * k), w: -0.12, sy: 0.8 });
+  }
+
+  // ---- Gesicht
+  const [ex, ey, er] = M.auge, kh = M.kopf[0], [jw, jy, jh] = M.kiefer, haut = ["#9c5233", "#b4532f", "#b8593a", "#b4553a", "#a9563a", "#a4523a"][n], kk = teil(6), ks = teil(7);
+  const offen = (({ HUNGRIG: 0.55, RAUFLUSTIG: 0.8, STOLZ: 0.7, VERLETZT: 0.2, SCHLAEFT: 0.35 + 0.2 * Math.sin(t * 1.4) }[s] || 0) * jh + (akt === "MAMPFEN" ? Math.abs(Math.sin(t * 14)) * jh * 0.9 : 0)) * k;
+  if (!kk && ganz && offen > 0.4) { g.fillRect(X(-jw * 0.78), Y(jy - jh), jw * 1.56 * k, offen + 1, "#160705"); const p = M.t.j; if (p) bild(id + "j", X(p[0]), Y(p[1]) + offen, { s: 0.5 * k, ax: 0, ay: 0 }); }
+  if (kk === 1) { g.fillRect(X(-jw * 0.8), Y(jy - jh * 0.6), jw * 1.6 * k, jh * 1.7 * k, "#160705"); for (let i = -2; i <= 2; i++) g.fillRect(X(i * jw * 0.32), Y(jy - jh * 0.6), px, jh * k * (0.5 + (i & 1) * 0.4), i % 2 ? "#8f1309" : "#c4281a"); }
+  else if (kk) { const nm = "ersatz-kiefer-" + (kk - 1); bild(nm, cx, Y(jy + jh * 0.1) + offen * 0.5, { s: breit(nm, jw * 2.35 * k), ay: 0.55 }); }
+  const zu = pennt || t % 4.3 < 0.13;
+  for (const seite of [-1, 1]) {
+    const a = teil(seite < 0 ? 0 : 1), x = X(ex * seite), y = Y(ey), r = er * k;
+    if (a === 1) { g.fillRect(x - r * 1.1, y - r * 0.9, r * 2.2, r * 1.8, "#160705"); g.fillRect(x - px / 2, y + r * 0.6, px, r + px * 2, "#a5190e"); g.fillRect(x - r * 1.3, y + r * 0.8, r * 2.2, px * 0.7, "#6b1f14"); continue; }
+    if (a) { const nm = "ersatz-auge-" + (a - 1); bild(nm, x, y, { s: breit(nm, Math.max(r * 2.5, kh * 0.78 * k)) }); continue; }
+    if (!ganz) continue;
+    const schwillt = s === "VERLETZT" && seite > 0;
+    if (zu || schwillt) { g.fillRect(x - r * 1.15, y - r * 1.05, r * 2.3, r * 2.1, schwillt ? "#6b2733" : haut); g.fillRect(x - r * 1.1, y + r * 0.1, r * 2.2, px * 0.8, "#3a140c"); }
+    else if (s === "MUEDE" || s === "GELANGWEILT") { g.fillRect(x - r * 1.15, y - r * 1.1, r * 2.3, r * (s === "MUEDE" ? 1.35 : 0.9), haut); g.fillRect(x - r * 1.15, y + r * (s === "MUEDE" ? 0.2 : -0.25), r * 2.3, px * 0.7, "#3a140c"); }
+    else if (wild) { g.fillRect(x - r * 0.8, y - r * 0.55, r * 1.6, r * 1.1, Math.floor(t * 9) % 2 ? "#ff5a24" : "#e0281a"); if (n < 2) g.fillRect(x - px / 2, y - px / 2, px, px, "#160705"); }
+    if (narbe(seite < 0 ? 0 : 1)) naht(x, y - r * 1.5, 5, true);
+  }
+  if (ganz) {
+    if (farbe) for (const q of [-1, 1]) for (const i of [0, 1]) g.fillRect(X(q * (kh * 0.62)) - px, Y(ey + er * 1.15) + i * px * 2, kh * 0.34 * k, px * 1.1, farbe);
+    if (narbe(6)) naht(X(-jw * 0.7), Y(jy - jh * 0.4), 4, true);
+    if (narbe(7)) naht(X(-kh * 0.2), Y(M.kopf[1] + kh * 0.25), 5);
+    if (zeug.infektion) for (let i = 0; i < 4; i++) g.fillRect(X(-kh * (0.7 - i * 0.2)), Y(M.kopf[1] + kh * (0.42 + (i % 2) * 0.16)), px * (1.3 + 0.3 * Math.sin(t * 5 + i)), px * 1.4, i % 2 ? "#a9c93a" : "#6f8a1e");
+    if (zeug.wunde) bild("pflaster", X(-kh * 0.45), Y(M.kopf[1] + kh * 0.42), { s: breit("pflaster", kh * 0.75 * k) });
+    if (zeug.wunde > 2) bild("binde", cx, Y(M.kopf[1] + kh * 0.62), { s: breit("binde", kh * 2.1 * k), w: 0.08, sy: 0.7 });
+  }
+  if (ks === 1) for (let i = 0; i < 7; i++) { g.fillRect(X(kh * 0.05) + i * px, Y(M.kopf[1] + kh * 0.1) + (i % 3) * px, px * 1.6, px * 2.6, "#160705"); g.fillRect(X(kh * 0.05) + i * px, Y(M.kopf[1] + kh * 0.1) + (i % 3 + 2) * px, px, px, "#c4281a"); }
+  else if (ks) { const nm = "ersatz-schaedel-" + (ks - 1); bild(nm, cx, Y(M.kopf[1] + (ey - M.kopf[1]) * 0.66), { s: breit(nm, kh * 2.2 * k), ay: 1 }); }
+  if (ganz && zeug.kopf) { const p = zeug.kopf - 12, nm = "kopf-" + p; bild(nm, cx, Y(ey - er * (n < 2 ? 0.75 : 1.2)), { s: breit(nm, kh * [0, 2.3, 3.5, 3.1, 2.9][p] * k), ax: p === 2 ? 0.33 : 0.5, ay: [0, 0.86, 0.98, 0.84, 0.95][p], sy: p === 2 ? 0.62 : 1 }); }
+  if (ganz && zeug.krempel) { const nm = "krempel-" + (zeug.krempel - 8); bild(nm, X(-M.huefte[0] * 0.62), Y(M.huefte[1] + 1), { s: hoch(nm, (13 + n * 3.6) * k), ay: 0.05, w: Math.sin(t * 3) * 0.09 }); }
+
+  // ---- Arme vor dem Rumpf, Schild, Beute
+  if (!M.hinten) arme.forEach(arm);
+  if (ganz && klaut) bild("sack", sack.fx, sack.fy - 2, { s: hoch("sack", (34 + n * 9) * k), ay: 0.2, w: Math.sin(t * 8) * 0.07 });
+  if (ganz && zeug.panzer && arme[0].a !== 1) { const A = arme[0], nm = "panzer-" + (zeug.panzer - 4); bild(nm, A.sx + (A.fx - A.sx) * 0.8, A.sy + (A.fy - A.sy) * 0.8, { s: hoch(nm, [34, 44, 60, 70, 78, 80][n] * k), w: A.w * 0.4 }); }
+}
+function kulisse(g, t, weg = 0) {
+  if (g.grund && g.grund(weg)) {                  // Schrottplatz als Bild, Asche und Funken darüber
+    for (let i = 0; i < 14; i++) { const p = (t * (0.03 + i % 4 * 0.012) + i * 0.37) % 1; g.fillRect((i * 67 + Math.sin(t + i) * 9 + 368) % 368, (i % 4 ? p : 1 - p) * 230, 2, 2, i % 4 ? "#54483f" : "#e0661f"); }
+    return;
+  }
+  weg %= 368;                 // Smog, Mond, Fabrikruinen, Ketten, Asche. weg = Fahrt durchs Land
   ["#0c0706", "#120907", "#1a0c09", "#24100b", "#30150d"].forEach((f, i) => g.fillRect(0, [0, 70, 125, 170, 208][i], 368, [70, 55, 45, 38, 54][i], f));
   g.fillCircle(306, 50, 25, "#4a2417"); g.fillCircle(298, 44, 6, "#3a1b11"); g.fillCircle(314, 58, 4, "#3a1b11"); g.fillRect(262, 52, 90, 5, "#1a0c09");
   for (const o of weg ? [-weg, 368 - weg] : [0]) {
@@ -1427,6 +1568,7 @@ function kulisse(g, t, weg = 0) {                 // Smog, Mond, Fabrikruinen, K
   for (let i = 0; i < 12; i++) { const p = (t * (0.03 + i % 4 * 0.012) + i * 0.37) % 1; g.fillRect((i * 67 + Math.sin(t + i) * 9 + 368) % 368, p * 246, 2, 2, i % 4 ? "#6b5a4c" : "#e0661f"); }   // Asche und Funken
 }
 function figur(g, s, n, ms, akt, auftrag, zeug = {}) {
+  if (g.bereit && g.bereit()) return orkFigur(g, s, n, ms, akt, auftrag, zeug);      // sonst Zeichnung als Rückfall
   const abenteuer = auftrag === "ABENTEUER", narbe = i => (zeug.narben || 0) >>> i & 1;
   const ebene = (name, x, y, groesse, malen) => { if (g.nur) { if (g.nur === name) g.treffer(malen); } else if (!(g.bild && g.bild(name, x, y, groesse))) malen(); };
   const B = bau(n, zeug.fort);
@@ -1764,6 +1906,12 @@ function figur(g, s, n, ms, akt, auftrag, zeug = {}) {
 function grab(g, n, ms) {
   const t = ms / 1000, b = 62 + n * 5, o = 96 - n * 6;
   if (g.bild && g.bild("tod", 184, 150, 230)) return;
+  if (g.bereit && g.bereit()) {
+    kulisse(g, t); g.fillRoundRect(64, 240, 240, 10, 5, "rgba(0,0,0,.45)"); g.stueck("grab", 184, 250, { s: 0.44 + n * 0.02, ay: 1 });
+    for (const [x, h] of [[52, 22], [74, 14], [302, 18], [322, 26]]) { g.fillRect(x - 5, 248 - h, 10, h, "#cdbb95"); g.fillRect(x + 2, 248 - h, 3, h, "#8d7a58"); g.fillRect(x - 1, 245 - h, 2, 4, "#160705"); const w = Math.round(Math.sin(t * 7 + x)) * 2; g.fillRect(x - 3, 237 - h, 6, 8, "#e0661f"); g.fillRect(x - 1 + w, 231 - h, 4, 8, "#f0b429"); }
+    for (const [x, q] of [[106, 6], [118, 9], [262, 8], [276, 5]]) { const p = Math.round(Math.sin(t * 2 + x)); g.fillRect(x - 2, 248 - q, 4, q, "#cdbb95"); g.fillRect(x - q, 246 - q * 1.6 - p, q * 2, q * 0.8, "#7f9a26"); g.fillRect(x - q * 0.6, 246 - q * 2.1 - p, q * 1.2, q * 0.5, "#a9c93a"); }   // Sporen: hier wächst der Nächste
+    return;
+  }
   kulisse(g, t); g.fillTriangle(184 - b * 1.7, 250, 184, 218, 184 + b * 1.7, 250, F.dunkel);
   g.fillRoundRect(184 - b, o, b * 2, 240 - o, b * 0.5, F.stahl2); g.fillRoundRect(184 - b + 7, o + 7, b * 2 - 14, 226 - o, b * 0.42, F.stahl);
   g.fillCircle(184, o + 48, 25, F.schwarz); g.fillRect(170, o + 62, 28, 18, F.schwarz);          // Schädel im Stein
@@ -1778,8 +1926,10 @@ function grab(g, n, ms) {
 // Beide Kämpfer auf einem Bild. halb(x, spiegel, hoch, malen) verkleinert und spiegelt.
 function duellSzene(g, halb, ms, d) {
   const t = ms / 1000, f = d.folge, stoss = f ? Math.max(0, 1 - d.uhr / 450) : 0;
-  kulisse(g, t); g.fillRect(0, 232, 368, 30, F.boden);
-  for (let i = 0; i < 9; i++) g.fillCircle(20 + i * 41, 214 + (i % 3) * 5 - Math.abs(Math.sin(t * 5 + i * 2)) * 6, 13, F.schrott);      // die Meute grölt
+  const neu = g.bereit && g.bereit();
+  kulisse(g, t); if (!neu) g.fillRect(0, 232, 368, 30, F.boden);
+  if (neu) for (let i = 0; i < 11; i++) g.stueck("m" + (i * 3 % 5), 6 + i * 36, 226 - Math.abs(Math.sin(t * 5 + i * 2)) * 6, { s: 0.62, ay: 1, sp: i % 2 ? 1 : -1 });
+  else for (let i = 0; i < 9; i++) g.fillCircle(20 + i * 41, 214 + (i % 3) * 5 - Math.abs(Math.sin(t * 5 + i * 2)) * 6, 13, F.schrott);      // die Meute grölt
   const koerper = Array(8).fill(0); if (d.ab[0]) koerper[3] = 1; if (d.ab[1]) koerper[5] = 1; if (d.ab[2]) koerper[7] = 1;
   const haut = f && f.aus > 0, kriegt = f && f.ein > 0, duckt = f && d.antwort === 1, bruellt = f && d.antwort === 2;
   // Boss rechts, gespiegelt
@@ -1789,11 +1939,14 @@ function duellSzene(g, halb, ms, d) {
   halb(100 + (haut ? stoss * 26 : 0) - (kriegt ? stoss * 12 : 0), 1, d.platt ? 0.35 : duckt ? 0.68 : 1, () =>
     figur(g, d.platt ? "MUEDE" : bruellt ? "RAUFLUSTIG" : d.ich[1].wunde > 1 ? "VERLETZT" : "ZUFRIEDEN", d.ich[0], ms + 700, haut ? "KLOPPEN" : null, false, d.ich[1]));
   // Ansage als Zeichen, nicht nur als Text
-  if (d.a === 0) { g.fillTriangle(150, 20, 214, 20, 182, 78, F.rot); g.fillRect(177, 26, 10, 26, F.knochen); g.fillRect(177, 57, 10, 9, F.knochen); }
-  if (d.a === 1) { g.fillRoundRect(172, 92, 46, 118, 8, F.stahl); g.fillRoundRect(178, 98, 34, 106, 5, F.stahl2); for (const y of [104, 198]) for (const x of [182, 208]) g.fillCircle(x, y, 3, F.senf); }
-  if (d.a === 2) { const q = 20 + Math.sin(t * 9) * 3; g.fillCircle(262, 192, q + 6, F.senf); g.fillCircle(262, 192, q, F.schwarz); g.fillCircle(262, 192, q * 0.45, F.rot); }
+  if (neu && d.a === 0) g.stueck("warn", 182, 48, { s: 0.8 + Math.sin(t * 12) * 0.06 });
+  else if (neu && d.a === 1) g.stueck("panzer-3", 190, 160, { s: 0.85 });
+  else if (neu && d.a === 2) g.stueck("glut", 262, 196, { s: 0.8 + Math.sin(t * 9) * 0.1 });
+  else if (d.a === 0) { g.fillTriangle(150, 20, 214, 20, 182, 78, F.rot); g.fillRect(177, 26, 10, 26, F.knochen); g.fillRect(177, 57, 10, 9, F.knochen); }
+  else if (d.a === 1) { g.fillRoundRect(172, 92, 46, 118, 8, F.stahl); g.fillRoundRect(178, 98, 34, 106, 5, F.stahl2); for (const y of [104, 198]) for (const x of [182, 208]) g.fillCircle(x, y, 3, F.senf); }
+  else if (d.a === 2) { const q = 20 + Math.sin(t * 9) * 3; g.fillCircle(262, 192, q + 6, F.senf); g.fillCircle(262, 192, q, F.schwarz); g.fillCircle(262, 192, q * 0.45, F.rot); }
   if (haut || kriegt) for (const [x, an] of [[250, haut], [112, kriegt]]) if (an && stoss) for (let i = 0; i < 6; i++) {
-    const w = i * 1.05 + 0.4, l = 26 + stoss * 22; g.fillTriangle(x + Math.cos(w + 0.3) * 12, 140 + Math.sin(w + 0.3) * 12, x + Math.cos(w - 0.3) * 12, 140 + Math.sin(w - 0.3) * 12, x + Math.cos(w) * l, 140 + Math.sin(w) * l, F.senf); }
+    const w = i * 1.05 + 0.4, l = 26 + stoss * 22; if (neu) { for (let j = 1; j < 5; j++) { const q = 11 - j * 2; g.fillRect(Math.round(x + Math.cos(w) * l * j / 4 - q / 2), Math.round(140 + Math.sin(w) * l * j / 4 - q / 2), q, q, j < 3 ? "#fff3d0" : j < 4 ? F.senf : "#e0661f"); } } else g.fillTriangle(x + Math.cos(w + 0.3) * 12, 140 + Math.sin(w + 0.3) * 12, x + Math.cos(w - 0.3) * 12, 140 + Math.sin(w - 0.3) * 12, x + Math.cos(w) * l, 140 + Math.sin(w) * l, F.senf); }
   if (bruellt) for (let i = 0; i < 3; i++) { const x = 158 + i * 20, h = 14 + i * 12; g.fillRoundRect(x, 118 - h, 6, h * 2, 3, F.senf); }
 }
 // </FIGUR>
@@ -2322,6 +2475,7 @@ const symbolListe = {};
 function symbol(name, zeug) {                            // Leinwand mit einer einzelnen Ebene
   const cv = neu("canvas", "symbol"); cv.width = cv.height = 48; cv.setAttribute("aria-hidden", "true");
   if (bilder[name]) { cv.getContext("2d").drawImage(bilder[name], 0, 0, 48, 48); return cv; }
+  if (orkBlatt.orks && orkBlatt.orks.da && orkTeile[name]) { cv.width = cv.height = 96; const q = orkTeile[name]; orkStueck(cv.getContext("2d"), name, 48, 48, { s: Math.min(92 / q[2], 92 / q[3]) }); return cv; }
   if (!symbolListe[name]) { const [m, l] = mitschrift(name); figur(m, "ZUFRIEDEN", 2, 0, null, false, { ...zeug, ohneGrund: true }); symbolListe[name] = l; }
   abspielen(einpassen(cv, rahmen(symbolListe[name])), symbolListe[name]); return cv;
 }
@@ -2331,13 +2485,14 @@ const farbSymbol = f => { const cv = neu("canvas", "symbol"); cv.width = cv.heig
 
 // Röntgenbild: Körper als blauer Schatten, darauf Knochen, darüber Ersatz (hell) und Verluste (rot)
 function roentgen(cv) {
-  const [m, l] = mitschrift("", true), zeug = { koerper: st.koerper, fort: wachstum(), ohneGrund: true };
+  const neu = orkBlatt.orks && orkBlatt.orks.da, [m, l] = mitschrift("", true), zeug = { koerper: st.koerper, fort: wachstum(), ohneGrund: true };
   figur(m, "ZUFRIEDEN", st.rang, 0, null, false, zeug);
   const hellig = f => (parseInt(f.slice(1, 3), 16) * 3 + parseInt(f.slice(3, 5), 16) * 6 + parseInt(f.slice(5, 7), 16)) / 2550;
   const farbe = (p, hell) => { const h = hellig(p[p.length - 1]); return [...p.slice(0, -1), hell ? (h < 0.13 ? "#0b1519" : hell) : h < 0.2 ? "#132a33" : h < 0.42 ? "#1a3843" : "#224955"]; };
-  const g = einpassen(cv, rahmen(l), true);
-  for (const [f, p, hell] of l) if (!hell) g[f](...farbe(p, ""));
-  const B = bau(st.rang, wachstum()), k = st.koerper, cx = 184, r = B.r, K = "#9cc9cf", D = "#0b1519";
+  const B = neu ? orkBau(st.rang, zeug.fort) : bau(st.rang, zeug.fort), halb = B.fx + B.fr + 8, g = einpassen(cv, neu ? [184 - halb, B.cy - B.r * (st.rang > 3 ? 2.2 : 1.4), 184 + halb, 250] : rahmen(l), true);
+  if (neu) { figur(g, "ZUFRIEDEN", st.rang, 1000, null, false, zeug); const c = cv.getContext("2d"); c.save(); c.setTransform(1, 0, 0, 1, 0, 0); c.globalCompositeOperation = "source-atop"; c.fillStyle = "rgba(18,54,68,.86)"; c.fillRect(0, 0, cv.width, cv.height); c.restore(); }
+  else for (const [f, p, hell] of l) if (!hell) g[f](...farbe(p, ""));
+  const k = st.koerper, cx = 184, r = B.r, K = "#9cc9cf", D = "#0b1519";
   const strich = (x1, y1, x2, y2, d) => { const q = Math.hypot(x2 - x1, y2 - y1) || 1, nx = (y2 - y1) / q * d / 2, ny = (x1 - x2) / q * d / 2; g.fillTriangle(x1 + nx, y1 + ny, x1 - nx, y1 - ny, x2 + nx, y2 + ny, K); g.fillTriangle(x1 - nx, y1 - ny, x2 - nx, y2 - ny, x2 + nx, y2 + ny, K); };
   const knochen = (x1, y1, x2, y2, d) => { strich(x1, y1, x2, y2, d); g.fillCircle(x1, y1, d * 0.8, K); g.fillCircle(x2, y2, d * 0.8, K); };
   const dick = Math.max(3, B.ad * 0.22), rippe = Math.max(2, r * 0.07), oben = B.sy, lang = B.hy - B.sy;
@@ -2354,6 +2509,7 @@ function roentgen(cv) {
     if (b !== 1) knochen(cx + q * B.bx * 0.75, B.hy, x, B.kn, dick);
     if (!b) { knochen(x, B.kn, x, 243, dick * 0.9); strich(x, 244, x + q * B.bd * 0.7, 246, dick * 0.8); }
   }
+  if (neu) return orkFigur(g, "ZUFRIEDEN", st.rang, 1000, null, false, zeug, true);
   for (const [f, p, hell] of l) if (hell) g[f](...farbe(p, hell));
 }
 
@@ -2596,7 +2752,7 @@ const setze = (el, t) => { if (el.textContent !== t) el.textContent = t; };
 function laune() { const s = stimmung(st); return Date.now() < stolzBis && s !== "SCHLAEFT" ? "STOLZ" : s; }
 function anzeigen() {
   $('stadtKnopf').hidden=!!lehre||!!st.tot||(!st.stadt.ort&&st.rang!==5);
-  $('stadtKnopf').textContent=st.stadt.ort===2?'Schrottstadt · besetzt':st.stadt.rest?'Schrottstadt · '+st.stadt.rest+' s':'Schrottstadt · Waaagh!';
+  $('stadtKnopf').textContent=stadtName(st.stadt)+(st.stadt.ort===2?' · besetzt':st.stadt.rest?' · '+st.stadt.rest+' s':' · Waaagh!');
   const n = st.rang, s = laune(), xp = STUFEN_XP[st.fraktion], reif = duellReif(st);
   const wName = kreaturName(st.name) + (st.eisen ? " (Eisen)" : "");
   setze($("rang"), NAMEN.stufen[n]); setze($("wer"), wName); setze($("wer2"), wName);
@@ -2662,6 +2818,14 @@ const maler = ctx => ({
     ctx.moveTo(x + r, y); ctx.arcTo(x + w, y, x + w, y + h, r); ctx.arcTo(x + w, y + h, x, y + h, r);
     ctx.arcTo(x, y + h, x, y, r); ctx.arcTo(x, y, x + w, y, r); ctx.fill();
   },
+  bereit: () => !!(orkBlatt.orks && orkBlatt.orks.da),
+  stueck: (name, x, y, o) => orkStueck(ctx, name, x, y, o),
+  grund(weg) {                                    // auf Tour läuft das Bild endlos: Original und Spiegelbild im Wechsel
+    const b = orkBlatt.grund; if (!b || !b.da) return false;
+    const w = 510, x = weg ? -(weg % (w * 2)) : -71; ctx.drawImage(b, x, 0, w + 0.5, 262);
+    if (weg) { ctx.save(); ctx.translate(x + w * 2, 0); ctx.scale(-1, 1); ctx.drawImage(b, 0, 0, w + 0.5, 262); ctx.restore(); ctx.drawImage(b, x + w * 2, 0, w, 262); }
+    return true;
+  },
   bild(name, x, y, groesse) {
     const b = bilder[name]; if (!b) return false;
     ctx.drawImage(b, x - groesse / 2, y - groesse / 2, groesse, groesse); return true;
@@ -2671,6 +2835,13 @@ const bilder = {};                                 // eigene Grafiken, siehe GRA
 for (const [name, datei] of Object.entries(GRAFIK)) {
   const b = new Image(); b.onload = () => { bilder[name] = b; }; b.src = "grafik/" + datei;
 }
+orkLaden();
+function titelMalen() {                            // Spielname aus Schrottbuchstaben, der Text bleibt für Vorleser erhalten
+  const h = $("titel"), cv = neu("canvas", "titelbild"); cv.width = 560; cv.height = 84; cv.setAttribute("aria-hidden", "true");
+  if (!schrottSchrift(cv.getContext("2d"), NAMEN.titel, 280, 42, 556, 84)) return;
+  const t = neu("span", "vorlesen", NAMEN.titel); h.replaceChildren(t, cv);
+}
+orkBlatt.orks.fertig = titelMalen;
 const g = maler(ctx), g2 = maler(ctx2);
 const aussehen = () => { const art = p => { const d = ding(st, st[p]); return d ? d.art : 0; };
   return { waffe: art("waffe"), panzer: art("panzer"), krempel: art("krempel"), kopf: art("kopf"), beine: art("beine"), narben: st.narben, wunde: st.wunde, koerper: st.koerper, infektion: st.infektion, farbe: st.farbe, fort: wachstum() }; };
@@ -2801,7 +2972,7 @@ $("kMehr").onclick = () => {
   if (alt) tasten.push(["Vorherigen Spielstand zurückholen", () => dialog("Zurückholen?", vergleich(st, alt), [["Zurückholen", () => uebernehmen(alt, "Der vorherige Spielstand ist wieder da."), true], ["Abbrechen"]])]);
   if(lies('vor7'))tasten.push(['Sicherung vor dem Stadt-Update',()=>herunterladen(lies('vor7'),'krawall-vor7.json')]);
   if(VORSCHAU&&!lehre&&!st.tot&&!beschaeftigt(st))tasten.push(['Dev: Oberboss testen',devBoss]);
-  if(st.stadt.ort||st.rang===5)tasten.push(['Schrottstadt',stadt]);
+  if(st.stadt.ort||st.rang===5)tasten.push([stadtName(st.stadt),stadt]);
   const vor = lies("vor-6");
   if (vor) tasten.push(["Stand von vor 0.8.0 exportieren\nLäuft auch in der alten App", () => herunterladen(vor, "krawallgotchi_vor-0.8.0.json")]);
   if (VORSCHAU) tasten.push(["Dev: +100 XP\nNur in der Vorschau", () => { const n = stufe(st.xp, st.fraktion); st.xp += 100; aufstiegPruefen(n); speichern(); anzeigen(); }]);
@@ -2839,7 +3010,7 @@ function raster(box, zeilen) { const g = kasten(); g.className = 'rost'; for (co
 } box.append(g); }
 // Stadtansicht: fertige Pixelbilder aus grafik/stadt.webp (Teile: [x, y, Breite, Höhe]).
 // stadtOrt: [Teil oder Gebäudenummer, Mitte x, Unterkante y], von hinten nach vorn.
-const stadtTeile = {"palast":[0,0,369,364],"b0_3":[371,0,179,249],"b8_3":[552,0,254,233],"b9_3":[808,0,192,233],"b2_3":[1002,0,157,224],"b3_3":[1161,0,219,222],"b4_3":[0,366,209,211],"b0_2":[211,366,148,202],"b5_3":[361,366,218,199],"b10_3":[581,366,209,197],"b1_3":[792,366,165,195],"b10_2":[959,366,111,181],"b4_2":[1072,366,170,173],"b3_2":[1244,366,119,170],"b8_2":[0,579,155,170],"b12_3":[157,579,255,166],"bau2":[414,579,180,163],"b1_2":[596,579,136,161],"b9_2":[734,579,142,158],"b2_2":[878,579,172,149],"b7_2":[1052,579,235,147],"b10_1":[1289,579,70,147],"b12_2":[0,751,197,142],"b6_3":[199,751,237,141],"b3_1":[438,751,112,140],"b9_1":[552,751,126,139],"b1_1":[680,751,113,134],"b7_3":[795,751,245,134],"b0_1":[1042,751,137,133],"b5_2":[1181,751,185,131],"bau1":[0,895,169,130],"b5_1":[171,895,129,129],"b6_2":[302,895,161,128],"b7_1":[465,895,161,125],"b4_1":[628,895,117,121],"b6_1":[747,895,121,118],"bau0":[870,895,153,113],"b11_3":[1025,895,188,110],"b12_1":[1215,895,137,109],"b2_1":[0,1027,114,104],"b8_1":[116,1027,94,90],"b11_2":[212,1027,167,89],"b11_1":[381,1027,160,85],"haufen":[543,1027,109,81],"t4":[654,1027,89,76],"t3":[745,1027,53,68],"t2":[800,1027,69,62],"schild":[871,1027,175,57],"t1":[1048,1027,42,50],"t0":[1092,1027,31,34]};
+const stadtTeile = {"palast":[0,0,370,368],"b0_3":[372,0,179,249],"b8_3":[553,0,254,233],"b9_3":[809,0,192,233],"b2_3":[1003,0,157,224],"b3_3":[1162,0,219,222],"b4_3":[0,370,209,211],"b0_2":[211,370,148,202],"b5_3":[361,370,218,199],"b10_3":[581,370,209,197],"b1_3":[792,370,165,195],"b10_2":[959,370,111,181],"b4_2":[1072,370,170,173],"b3_2":[1244,370,119,170],"b8_2":[0,583,155,170],"b12_3":[157,583,255,166],"bau2":[414,583,180,163],"b1_2":[596,583,136,161],"b9_2":[734,583,142,158],"b2_2":[878,583,172,149],"b7_2":[1052,583,235,147],"b10_1":[1289,583,70,147],"b12_2":[0,755,197,142],"b6_3":[199,755,237,141],"b3_1":[438,755,112,140],"b9_1":[552,755,126,139],"b1_1":[680,755,113,134],"b7_3":[795,755,245,134],"b0_1":[1042,755,137,133],"b5_2":[1181,755,185,131],"bau1":[0,899,169,130],"b5_1":[171,899,129,129],"b6_2":[302,899,161,128],"b7_1":[465,899,161,125],"b4_1":[628,899,117,121],"b6_1":[747,899,121,118],"bau0":[870,899,153,113],"b11_3":[1025,899,188,110],"b12_1":[1215,899,137,109],"b2_1":[0,1031,114,104],"b8_1":[116,1031,94,90],"b11_2":[212,1031,167,89],"b11_1":[381,1031,160,85],"haufen":[543,1031,109,81],"t4":[654,1031,89,76],"t3":[745,1031,53,68],"t2":[800,1031,69,62],"schild":[871,1031,175,57],"t1":[1048,1031,42,50],"t0":[1092,1031,31,34]};
 const stadtOrt = [["haufen",60,330],["haufen",800,335],["10",815,335],["0",95,350],["2",205,340],["9",665,340],["palast",440,378],["3",235,415],["8",665,425],["1",80,455],["6",805,425],["4",325,455],["7",790,520],["5",175,530],["12",530,495],["haufen",40,590],["haufen",860,596],["11",100,596]];
 const stadtBilder = {};
 function stadtLaden(fertig) {
@@ -2853,6 +3024,26 @@ function stadtLaden(fertig) {
             b.src = 'grafik/' + n + '.webp';
         } else if (!b.da) b.warten.push(fertig);
     }
+}
+// Schrift aus Schrottbuchstaben, mittig auf (x, y), passt sich der Breite an. brett = Blechtafel dahinter
+function schrottSchrift(c, text, x, y, breite, hoehe, brett) {
+    const b = orkBlatt.orks, zeichen = [...text], luecke = 3, w = z => z === ' ' ? 18 : (orkTeile['z' + z] || [0, 0, 24])[2];
+    if (!b || !b.da) return false;
+    const ganz = zeichen.reduce((a, z) => a + w(z) + luecke, -luecke), rand = brett ? 16 : 0, s = Math.min(hoehe / (58 + rand), breite / (ganz + rand * 2));
+    let l = x - ganz * s / 2;
+    if (brett) {
+        const L = Math.round(l - rand * s), B = Math.round((ganz + rand * 2) * s), O = Math.round(y - 37 * s), H = Math.round(74 * s), q = Math.max(1, Math.round(3 * s));
+        c.fillStyle = '#0d0a09'; c.fillRect(L, O, B, H);
+        c.fillStyle = '#3a302a'; c.fillRect(L + q, O + q, B - 2 * q, H - 2 * q);
+        c.fillStyle = '#241d19'; c.fillRect(L + 2 * q, O + 2 * q, B - 4 * q, H - 4 * q);
+        c.fillStyle = '#8a5a3a'; for (const a of [L + 2 * q, L + B - 4 * q]) for (const o of [O + 2 * q, O + H - 4 * q]) c.fillRect(a, o, 2 * q, 2 * q);
+    }
+    zeichen.forEach((z, i) => {                     // leicht schief, wie von Orks geschraubt
+        const q = orkTeile['z' + z], bz = w(z);
+        if (q) orkStueck(c, 'z' + z, l + bz * s / 2, y + 22 * s + ((i * 7) % 3 - 1) * s * 1.5, { s, ay: z === 'Q' ? 0.92 : 1, w: ((i * 5) % 4 - 1.5) * 0.03 });
+        l += (bz + luecke) * s;
+    });
+    return true;
 }
 function stadtMalen(g, c) {
     const flaechen = [], grund = stadtBilder['stadt-grund'], a = stadtBilder.stadt;
@@ -2879,7 +3070,7 @@ function stadtMalen(g, c) {
     };
     let balken = null;
     for (const [n, x, y] of stadtOrt) {
-        if (!(n in { 0: 1, 1: 1, 2: 1, 3: 1, 4: 1, 5: 1, 6: 1, 7: 1, 8: 1, 9: 1, 10: 1, 11: 1, 12: 1 })) { teil(n, x, y); continue; }
+        if (!(n in { 0: 1, 1: 1, 2: 1, 3: 1, 4: 1, 5: 1, 6: 1, 7: 1, 8: 1, 9: 1, 10: 1, 11: 1, 12: 1 })) { const f = teil(n, x, y); if (n === 'palast') schrottSchrift(g, stadtSchild(c), x, f[1] + 46, 340, 58, true); continue; }
         const j = +n, l = c['b' + j], bau = c.rest && c.auftrag === j + 1;
         if (l) {
             const f = teil('b' + j + '_' + l, x, y);
@@ -2914,10 +3105,11 @@ function panorama(box, c) {
     el.width = 896;
     el.height = 600;
     el.setAttribute('role', 'img');
-    el.setAttribute('aria-label', 'Schrottstadt mit ' + buden.filter((_, i) => c['b' + i]).length + ' von 13 Gebäuden');
+    el.setAttribute('aria-label', stadtName(c) + ' mit ' + buden.filter((_, i) => c['b' + i]).length + ' von 13 Gebäuden');
     let flaechen = [];
     el.malen = () => { flaechen = stadtMalen(g, st.stadt); };
     stadtLaden(el.malen);
+    if (orkBlatt.orks) orkBlatt.orks.fertig = () => { titelMalen(); el.malen(); };
     el.malen();
     el.onclick = e => {
         const r = el.getBoundingClientRect(), x = (e.clientX - r.left) * 896 / r.width, y = (e.clientY - r.top) * 600 / r.height;
@@ -2958,7 +3150,7 @@ function stadt() {
     if (c.hunger)
         absatz(box, 'Hunger! Schwächere Treffer. Futter beschaffen.');
     raster(box, [['Bauen', buden.filter((_, i) => c['b' + i]).length + ' / 13', bauen], ['Armee', zahl(c) + ' Kämpfer', armee], ['Karte', 'OpenStreetMap', () => karte()], ['Waaagh!', 'Bosse & Beute', ziele]]);
-    dialog('Schrottstadt', box, [['Endgame-Lehrgang', () => stadtKurs(0)], ['Schließen']]);
+    dialog(stadtName(c), box, [['Stadt umbenennen', umbenennen], ['Endgame-Lehrgang', () => stadtKurs(0)], ['Schließen']]);
 }
 $('stadtKnopf').onclick = stadt;
 const bauText = c => c.rest ? (c.auftrag <= 13 ? buden[c.auftrag - 1] : trupp[c.auftrag - 14]) + ' · noch ' + c.rest + ' s' : 'Fertig!', zahl = c => trupp.reduce((a, _, i) => a + menge(c, i), 0);
@@ -2980,8 +3172,45 @@ function armee() { aufholen(); const c = st.stadt, box = kasten(); absatz(box, l
 const ortVon = c => [c.breite / 1e4 - 85, c.laenge / 1e4 - 180], normal = p => [grenze(p[0], -85, 85), ((p[1] + 540) % 360) - 180], ortText = p => p.map(x => x.toFixed(4)).join(' / ');
 function koordinaten() { const box = kasten(), felder = ['Breite −85 bis 85', 'Länge −180 bis 180'].map(t => { const a = document.createElement('input'); a.type = 'text'; a.placeholder = t; a.setAttribute('aria-label', t); a.style.cssText = 'width:100%;padding:12px;margin-bottom:10px;font-size:16px'; box.append(a); return a; }); dialog('Ort ohne Karte', box, [['Prüfen', () => { const p = felder.map(a => a.value.trim() ? Number(a.value.replace(',', '.')) : NaN); if (!p.every((v, i) => Math.abs(v) <= [85, 180][i]))
             return dialog('Ungültiger Ort', 'Bitte beide Koordinaten prüfen.', [['Erneut', koordinaten]]); gruenden(p, koordinaten); }], heimat]); }
-function gruenden(p, zur) { dialog('Für immer hier?', ortText(p) + '\nDer Standort bleibt auch nach dem Tod. Die erste Lieferung bringt 60 Schrott und 12 Gammel.', [['Stadt gründen', () => { const c = st.stadt; if (c.ort || st.tot || st.rang !== 5)
-            return; aufholen(); Object.assign(c, { ort: 1, breite: Math.round((85 + p[0]) * 1e4), laenge: Math.round((180 + p[1]) * 1e4), kurs: 7 }); st.schrott += 60; st.futter += 12; stadtSpeichern(); stadt(); }, true], ['Ändern', zur]]); }
+function namensfeld(text, name) {
+    const box = kasten(), l = document.createElement('label'), e = document.createElement('input'), cv = document.createElement('canvas');
+    absatz(box, text);
+    l.textContent = 'Name der Stadt (höchstens 18 Zeichen)';
+    e.type = 'text';
+    e.id = 'stadtNameFeld';
+    e.maxLength = STADT_LAENGE;
+    e.autocomplete = 'off';
+    e.placeholder = 'Schrottstadt';
+    e.value = name;
+    cv.width = 640;
+    cv.height = 110;
+    cv.className = 'schildprobe';
+    cv.setAttribute('aria-hidden', 'true');
+    const zeigen = () => { const c = cv.getContext('2d'); c.clearRect(0, 0, 640, 110); schrottSchrift(c, stadtRein(e.value) || 'SCHROTTSTADT', 320, 55, 620, 74, true); };
+    e.oninput = zeigen;
+    zeigen();
+    l.append(e);
+    box.append(l, cv);
+    return [box, e];
+}
+function umbenennen() {
+    const c = st.stadt, alt = stadtSchild(c), [box, e] = namensfeld('Neues Schild, gleiche Stadt. Erlaubt: Buchstaben, Zahlen und ! ? & - .', alt === 'SCHROTTSTADT' ? '' : stadtName(c));
+    dialog('Stadt umbenennen', box, [['Schild aufhängen', () => { stadtTaufen(st.stadt, e.value); stadtSpeichern(); stadt(); }, true], ['Zurück', stadt]]);
+}
+function gruenden(p, zur) {
+    const [box, e] = namensfeld(ortText(p) + '\nDer Standort bleibt auch nach dem Tod. Die erste Lieferung bringt 60 Schrott und 12 Gammel.', stadtSchild(st.stadt) === 'SCHROTTSTADT' ? '' : stadtName(st.stadt));
+    dialog('Für immer hier?', box, [['Stadt gründen', () => {
+        const c = st.stadt;
+        if (c.ort || st.tot || st.rang !== 5) return;
+        aufholen();
+        Object.assign(c, { ort: 1, breite: Math.round((85 + p[0]) * 1e4), laenge: Math.round((180 + p[1]) * 1e4), kurs: 7 });
+        stadtTaufen(c, e.value);
+        st.schrott += 60;
+        st.futter += 12;
+        stadtSpeichern();
+        stadt();
+    }, true], ['Ändern', zur]]);
+}
 function karte(p, z) {
     const c = st.stadt, da = !!c.ort;
     p = normal(p || (da ? ortVon(c) : [51, 10]));
@@ -3110,7 +3339,7 @@ function takt() {
   if (lehre) { lehreTakt(); anzeigen(); return; }
   const bau=st.stadt.rest;
   aufholen();
-  if(bau&&!st.stadt.rest){speichern();sagen('Bauhof: Fertig!');if($('dlg').open&&['Schrottstadt','Bauhof','Deine Horde'].includes($('dlgTitel').textContent))stadt()}
+  if(bau&&!st.stadt.rest){speichern();sagen('Bauhof: Fertig!');if($('dlg').open&&[stadtName(st.stadt),'Bauhof','Deine Horde'].includes($('dlgTitel').textContent))stadt()}
   const countdown=document.querySelector?.('#bauRest');if(countdown){countdown.textContent=bauText(st.stadt);$('stadtBild')?.malen?.()}
   auftragPruefen();
   if (Date.now() - letztesSpeichern > 300000) { erfolgeMelden(); speichern(); }

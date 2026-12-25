@@ -1651,7 +1651,7 @@ function figur(g, s, n, ms, akt, auftrag, zeug = {}) {
     });
     if (schild && !armTeil) schildMalen();
     if (armTeil) teilEbene(stufenName("arm", armTeil) || "arm-" + seitenName(seite) + "-stumpf", armTeil === 1 ? sx : fx, armTeil === 1 ? sy : fy, B.ar * 1.2, () => arm(fx, fy, fr, armTeil, seite, armTeil === 1 ? sx : ex, armTeil === 1 ? sy : ey));
-    else if (!eigen) {
+    else if (!eigen && !schild) {                 // Schildhand: die Faust ist hinter dem Schild
       if (n === 5) { g.fillRoundRect(fx - fr, fy - fr * 0.85, fr * 2, fr * 1.7, 7, F.stahl); for (let i = -1; i <= 1; i++) { g.fillRect(fx + i * fr * 0.6 - 2, fy, 4, fr * 0.8, F.stahl2); g.fillTriangle(fx + i * fr * 0.6 - 6, fy + fr * 0.8, fx + i * fr * 0.6 + 6, fy + fr * 0.8, fx + i * fr * 0.6, fy + fr * 1.25, F.knochen); } }   // Eisenklaue
       else { g.fillCircle(fx, fy, fr, haut); for (let i = -1; i <= 1; i++) g.fillRect(fx + i * fr * 0.5 - fr * 0.07, fy - fr * 0.1, Math.max(1.5, fr * 0.14), fr * 0.75, dunkel); if (n > 2) for (let i = -1; i <= 1; i++) g.fillCircle(fx + i * fr * 0.5, fy - fr * 0.25, 3, F.stahl); }
       if ((haelt || klaut && seite > 0) && n < 5) {                       // Finger greifen um den Stiel
@@ -2672,6 +2672,7 @@ $("kMehr").onclick = () => {
   if (alt) tasten.push(["Vorherigen Spielstand zurückholen", () => dialog("Zurückholen?", vergleich(st, alt), [["Zurückholen", () => uebernehmen(alt, "Der vorherige Spielstand ist wieder da."), true], ["Abbrechen"]])]);
   const vor = lies("vor-6");
   if (vor) tasten.push(["Stand von vor 0.8.0 exportieren\nLäuft auch in der alten App", () => herunterladen(vor, "krawallgotchi_vor-0.8.0.json")]);
+  if (VORSCHAU) tasten.push(["Dev: +100 XP\nNur in der Vorschau", () => { const n = stufe(st.xp, st.fraktion); st.xp += 100; aufstiegPruefen(n); speichern(); anzeigen(); }]);
   if (testmodus) tasten.push(["Test: XP für das nächste Rangduell", () => {
     const n = stufe(st.xp, st.fraktion); if (n < 5) { st.xp = STUFEN_XP[st.fraktion][n + 1]; aufstiegPruefen(n); speichern(); anzeigen(); } }],
     ["Test: schwere Wunde", () => { const f = treffbar(st); if (f.length && verluste(st) + 1 < wundenGrenze(st)) { teilWeg(st, f[zufall(f.length)]); speichern(); anzeigen(); } }],

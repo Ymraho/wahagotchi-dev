@@ -508,6 +508,10 @@ const GRAFIK = {
   .kopfName { margin: 4px 0 6px; text-align: center; font-size: 26px; line-height: 1.1; color: var(--senf); }
   .kopfName2 { text-align: center; font-size: 20px; color: var(--senf); margin-bottom: 6px; }
   .blatt .rang { font-size: 22px; text-align: center; }
+  .optionen { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+  .optionen button { min-height: 56px; display: flex; align-items: center; justify-content: flex-start; gap: 10px; text-align: left; font-size: 16px; border-left: 5px solid var(--f, #3a322b); padding: 6px 10px; }
+  .optionen button .ico { width: 22px; height: 22px; flex: none; }
+  .blatt h3 { margin: 12px 0 6px; font-size: 15px; color: var(--matt); }
   .menuegrid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
   .menuegrid button { min-height: 72px; flex-direction: column; justify-content: center; gap: 4px; font-size: 12px; }
   .menuegrid button .ico { width: 24px; height: 24px; }
@@ -569,17 +573,15 @@ const GRAFIK = {
 </main>
 <div id="ansage" role="status" style="position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)"></div>
 
-
-<div id="ansage" role="status" style="position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)"></div>
 <section class="blatt" id="hauptmenue" aria-label="Hauptmenü" hidden>
   <header><h2>Menü</h2><button class="blattZu" id="zMenue" aria-label="Schließen">×</button></header>
-  <div class="menuegrid">
+  <div class="optionen">
     <button id="mStatus"><svg class="ico" aria-hidden="true"><use href="#i-status"/></svg><span>Status</span></button>
     <button id="mAktion"><svg class="ico" aria-hidden="true"><use href="#i-aktion"/></svg><span>Aktionen</span></button>
-    <button id="mZeug"><svg class="ico" aria-hidden="true"><use href="#i-zeug"/></svg><span>Ausrüstung</span></button>
-    <button id="mWerk"><svg class="ico" aria-hidden="true"><use href="#i-werk"/></svg><span>Werkstatt</span></button>
-    <button id="mSchrein"><svg class="ico" aria-hidden="true"><use href="#i-schrein"/></svg><span>Schrein</span></button>
-    <button id="mErfolge"><svg class="ico" aria-hidden="true"><use href="#i-erfolg"/></svg><span>Erfolge</span></button>
+    <button id="mZeug" class="f-knochen"><svg class="ico" aria-hidden="true"><use href="#i-zeug"/></svg><span>Ausrüstung</span></button>
+    <button id="mWerk" class="f-eisen"><svg class="ico" aria-hidden="true"><use href="#i-werk"/></svg><span>Werkstatt</span></button>
+    <button id="mSchrein" class="f-geist"><svg class="ico" aria-hidden="true"><use href="#i-schrein"/></svg><span>Schrein</span></button>
+    <button id="mErfolge" class="f-senf"><svg class="ico" aria-hidden="true"><use href="#i-erfolg"/></svg><span>Erfolge</span></button>
     <button id="mChronik"><svg class="ico" aria-hidden="true"><use href="#i-chronik"/></svg><span>Chronik</span></button>
     <button id="mWas"><svg class="ico" aria-hidden="true"><use href="#i-hilfe"/></svg><span>Was is was?</span></button>
     <button id="mExport"><svg class="ico" aria-hidden="true"><use href="#i-export"/></svg><span>Exportieren</span></button>
@@ -588,6 +590,7 @@ const GRAFIK = {
     <button id="mVersion"><svg class="ico" aria-hidden="true"><use href="#i-mehr"/></svg><span>Version</span></button>
   </div>
 </section>
+
 <section class="blatt" id="blattStatus" aria-label="Status" hidden>
   <header><h2>Status</h2><button class="blattZu" id="zStatus" aria-label="Schließen">×</button></header>
   <div class="rang laut" id="rang"></div>
@@ -595,39 +598,43 @@ const GRAFIK = {
   <div id="werte"></div>
   <h3>Schaden</h3>
   <div class="vorrat f-rot"><svg class="ico" aria-hidden="true"><use href="#i-wunde"/></svg><span>Leichte Wunden</span><b id="wunde"></b></div>
-    <div class="vorrat f-rot tippbar" id="schwerZeile" role="button" tabindex="0"><svg class="ico" aria-hidden="true"><use href="#i-tod"/></svg><span>Schwere Wunden</span><b id="schwer"></b></div>
-    <div class="vorrat f-knochen" id="narbenZeile" hidden><svg class="ico" aria-hidden="true"><use href="#i-tod"/></svg><span>Narben</span><b id="narben"></b></div>
-    <div class="vorrat f-wahn tippbar" id="mackenZeile" role="button" tabindex="0" hidden><svg class="ico" aria-hidden="true"><use href="#i-macken"/></svg><span>Macken</span><b id="macken"></b></div>
-    <div class="vorrat f-wahn tippbar" id="wahnZeile" role="button" tabindex="0" hidden><svg class="ico" aria-hidden="true"><use href="#i-macken"/></svg><span>Wahnsinn</span><b id="wahn"></b></div>
+  <div class="vorrat f-rot tippbar" id="schwerZeile" role="button" tabindex="0"><svg class="ico" aria-hidden="true"><use href="#i-tod"/></svg><span>Schwere Wunden</span><b id="schwer"></b></div>
+  <div class="vorrat f-knochen" id="narbenZeile" hidden><svg class="ico" aria-hidden="true"><use href="#i-tod"/></svg><span>Narben</span><b id="narben"></b></div>
+  <div class="vorrat f-wahn tippbar" id="mackenZeile" role="button" tabindex="0" hidden><svg class="ico" aria-hidden="true"><use href="#i-macken"/></svg><span>Macken</span><b id="macken"></b></div>
+  <div class="vorrat f-wahn tippbar" id="wahnZeile" role="button" tabindex="0" hidden><svg class="ico" aria-hidden="true"><use href="#i-macken"/></svg><span>Wahnsinn</span><b id="wahn"></b></div>
   <h3>Vorräte</h3>
   <div class="vorrat f-gruen"><svg class="ico" aria-hidden="true"><use href="#i-satt"/></svg><span id="futterName"></span><b id="futter"></b></div>
-    <div class="vorrat f-gruen"><svg class="ico" aria-hidden="true"><use href="#i-band"/></svg><span id="verbandName"></span><b id="verband"></b></div>
-    <div class="vorrat f-eisen"><svg class="ico" aria-hidden="true"><use href="#i-schrott"/></svg><span id="schrottName"></span><b id="schrott"></b></div>
-  
+  <div class="vorrat f-gruen"><svg class="ico" aria-hidden="true"><use href="#i-band"/></svg><span id="verbandName"></span><b id="verband"></b></div>
+  <div class="vorrat f-eisen"><svg class="ico" aria-hidden="true"><use href="#i-schrott"/></svg><span id="schrottName"></span><b id="schrott"></b></div>
   <div class="vorrat f-senf"><svg class="ico" aria-hidden="true"><use href="#i-xp"/></svg><span>XP</span><b id="xpZahl"></b></div>
 </section>
+
 <section class="blatt" id="blattAktion" aria-label="Aktionen" hidden>
   <header><h2>Aktionen</h2><button class="blattZu" id="zAktion" aria-label="Schließen">×</button></header>
-  <div class="tasten"><button id="kFuettern" class="f-gruen"><svg class="ico" aria-hidden="true"><use href="#i-satt"/></svg><span><b id="kFuetternT"></b><small id="kFuetternK"></small></span></button>
-    <button id="kRaufen" class="f-glut"><svg class="ico" aria-hidden="true"><use href="#i-krawall"/></svg><span><b id="kRaufenT"></b><small id="kRaufenK"></small></span></button>
-    <button id="kSchlafen" class="f-gruen"><svg class="ico" aria-hidden="true"><use href="#i-schlaf"/></svg><span><b id="kSchlafenT"></b><small id="kSchlafenK"></small></span></button>
-    <button id="kSammeln" class="f-rot"><svg class="ico" aria-hidden="true"><use href="#i-raus"/></svg><span><b id="kSammelnT"></b><small id="kSammelnK"></small></span></button></div>
-  <div class="reihe" style="margin-top:10px"><div class="reihe" style="margin-top:10px"><button id="kFlicken" class="f-gruen"><svg class="ico" aria-hidden="true"><use href="#i-band"/></svg><span id="kFlickenT"></span></button><button id="kZeug" class="f-knochen"><svg class="ico" aria-hidden="true"><use href="#i-zeug"/></svg><span>Ausrüstung</span></button></div>
+  <div class="tasten">
+    <button id="kFuettern" class="f-gruen"><svg class="ico" aria-hidden="true"><use href="#i-satt"/></svg><span><b id="kFuetternT"></b><small id="kFuetternK"></small></span></button>
+<button id="kRaufen" class="f-glut"><svg class="ico" aria-hidden="true"><use href="#i-krawall"/></svg><span><b id="kRaufenT"></b><small id="kRaufenK"></small></span></button>
+<button id="kSchlafen" class="f-gruen"><svg class="ico" aria-hidden="true"><use href="#i-schlaf"/></svg><span><b id="kSchlafenT"></b><small id="kSchlafenK"></small></span></button>
+<button id="kSammeln" class="f-rot"><svg class="ico" aria-hidden="true"><use href="#i-raus"/></svg><span><b id="kSammelnT"></b><small id="kSammelnK"></small></span></button>
+  </div>
+  <div class="optionen" style="margin-top:8px"><button id="kFlicken" class="f-gruen"><svg class="ico" aria-hidden="true"><use href="#i-band"/></svg><span id="kFlickenT"></span></button></div>
 </section>
+
 <section class="blatt" id="blattMehr" aria-label="Mehr" hidden>
   <header><h2>Mehr</h2><button class="blattZu" id="zMehr" aria-label="Schließen">×</button></header>
-  <div class="reihe"><div class="reihe" style="margin-top:10px"><button id="kFlicken" class="f-gruen"><svg class="ico" aria-hidden="true"><use href="#i-band"/></svg><span id="kFlickenT"></span></button><button id="kZeug" class="f-knochen"><svg class="ico" aria-hidden="true"><use href="#i-zeug"/></svg><span>Ausrüstung</span></button>
-    <button id="kWerkstatt" class="f-eisen"><svg class="ico" aria-hidden="true"><use href="#i-werk"/></svg><span>Werkstatt</span></button><button id="kSchrein" class="f-geist"><svg class="ico" aria-hidden="true"><use href="#i-schrein"/></svg><span>Schrein</span></button>
-    <button id="kErfolge" class="f-senf"><svg class="ico" aria-hidden="true"><use href="#i-erfolg"/></svg><span>Erfolge</span></button><button id="kChronik"><svg class="ico" aria-hidden="true"><use href="#i-chronik"/></svg><span>Chronik</span></button></div></div>
-  <div class="reihe" style="margin-top:8px"><button id="kWerkstatt" class="f-eisen"><svg class="ico" aria-hidden="true"><use href="#i-werk"/></svg><span>Werkstatt</span></button><button id="kSchrein" class="f-geist"><svg class="ico" aria-hidden="true"><use href="#i-schrein"/></svg><span>Schrein</span></button>
-    <button id="kErfolge" class="f-senf"><svg class="ico" aria-hidden="true"><use href="#i-erfolg"/></svg><span>Erfolge</span></button><button id="kChronik"><svg class="ico" aria-hidden="true"><use href="#i-chronik"/></svg><span>Chronik</span></button></div></div>
-  <button id="kWas" style="width:100%;margin-top:8px"><svg class="ico" aria-hidden="true"><use href="#i-hilfe"/></svg><span>Was is was? Wofür?</span></button>
-  <div class="reihe" style="margin-top:8px"><button id="kExport"><svg class="ico" aria-hidden="true"><use href="#i-export"/></svg><span>Exportieren</span></button>
-    <button id="kImport"><svg class="ico" aria-hidden="true"><use href="#i-import"/></svg><span>Importieren</span></button></div>
-  <div class="reihe" style="margin-top:8px"><button id="kHilfe"><svg class="ico" aria-hidden="true"><use href="#i-hilfe"/></svg><span>Hilfe</span></button><button id="kMehr"><svg class="ico" aria-hidden="true"><use href="#i-mehr"/></svg><span>Version, Neustart</span></button></div>
+  <div class="optionen">
+    <button id="kSchrein" class="f-geist"><svg class="ico" aria-hidden="true"><use href="#i-schrein"/></svg><span>Schrein</span></button>
+    <button id="kChronik"><svg class="ico" aria-hidden="true"><use href="#i-chronik"/></svg><span>Chronik</span></button>
+    <button id="kWas"><svg class="ico" aria-hidden="true"><use href="#i-hilfe"/></svg><span>Was is was?</span></button>
+    <button id="kHilfe"><svg class="ico" aria-hidden="true"><use href="#i-hilfe"/></svg><span>Hilfe</span></button>
+    <button id="kExport"><svg class="ico" aria-hidden="true"><use href="#i-export"/></svg><span>Exportieren</span></button>
+    <button id="kImport"><svg class="ico" aria-hidden="true"><use href="#i-import"/></svg><span>Importieren</span></button>
+    <button id="kMehr"><svg class="ico" aria-hidden="true"><use href="#i-mehr"/></svg><span>Version, Neustart</span></button>
+  </div>
   <input type="file" id="datei" accept=".json,application/json" hidden>
   <p class="klein" id="status"></p>
 </section>
+
 <nav class="leiste" aria-label="Schnellzugriff">
   <button id="nStatus" aria-label="Status"><svg class="ico" aria-hidden="true"><use href="#i-status"/></svg><span>Status</span></button>
   <button id="nAktion" aria-label="Aktionen"><svg class="ico" aria-hidden="true"><use href="#i-aktion"/></svg><span>Aktionen</span></button>
@@ -636,6 +643,11 @@ const GRAFIK = {
   <button id="nErfolge" aria-label="Erfolge"><svg class="ico" aria-hidden="true"><use href="#i-erfolg"/></svg><span>Erfolge</span></button>
   <button id="nMehr" aria-label="Mehr"><svg class="ico" aria-hidden="true"><use href="#i-mehr"/></svg><span>Mehr</span></button>
 </nav>
+<div hidden>
+  <button id="kZeug" class="f-knochen"><svg class="ico" aria-hidden="true"><use href="#i-zeug"/></svg><span>Ausrüstung</span></button>
+  <button id="kWerkstatt" class="f-eisen"><svg class="ico" aria-hidden="true"><use href="#i-werk"/></svg><span>Werkstatt</span></button>
+  <button id="kErfolge" class="f-senf"><svg class="ico" aria-hidden="true"><use href="#i-erfolg"/></svg><span>Erfolge</span></button>
+</div>
 <dialog id="dlg" aria-labelledby="dlgTitel"><h2 id="dlgTitel"></h2><div id="dlgInhalt"></div><div class="stapel" id="dlgTasten"></div></dialog>
 <dialog id="tasche" aria-labelledby="tTitel">
   <header><button id="tZurueck" aria-label="Zurück" hidden>‹</button><h2 id="tTitel" tabindex="-1"></h2><button id="tZu" aria-label="Schließen">×</button></header>

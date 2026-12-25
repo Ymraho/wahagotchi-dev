@@ -186,25 +186,34 @@ const NAMEN = {
   },
   kosten: { fuettern: "1 Gammel, füllt Wampe", raufen: "macht Bock, kostet Saft", schlafen: "füllt Saft, heilt", raus: "Beute, XP, Gefahr", wecken: "Schluss mit Pennen", zurueck: "bricht die Tour ab", grab: "neu anfangen" },
 
-  // 🟪 LEHRGANG: das kurze Leben des ersten Rotzlings. Reihenfolge nicht ändern, {name} wird ersetzt.
-  lehre: [
-    "Das is {name}. Grad ausm Dreck gekrochn. Der Kleinste von alln. Aba er will DA GRÖSSTE sein.",
-    "Wampe leer! Wird ein Balken unten rot, braucht er was. Schnell. Gib ihm Gammel.",
-    "Wut bis obn hin. Lass ihn kloppen. Das macht Bock und bringt XP.",
-    "Kein Saft mehr. Ab ins Loch mit ihm.",
-    "Chrrr... Die Nacht vergeht. Pennen füllt Saft und heilt.",
-    "Vorräte alle. Schick ihn raus zum Klauen. Das is ungefährlich.",
-    "Schleicht. Laut. Dauert sonst 5 Minuten.",
-    "Beute! Gammel, Schrott und 'ne Nagelkeule. Anlegen geht sonst unten bei „Zeug“.",
-    "Hand voll, Kopf leer. Jetzt auf den Müllberg. Da gibt's mehr. Und Kloppe.",
-    "Er kloppt sich. Echte Touren dauern 30 Minuten bis 8 Stunden und laufn weita, wenn du weg bist.",
-    "Sieg! Aba: ARM AB. Das is 'ne schwere Wunde. Rot heißt Gefahr. Bei dreien is er tot. Ersatz gibt es später unter „Ausrüstung“, „Körper“.",
-    "Hakenhand. Schraub fest, passt schon. Schrott macht heile. Jetzt fühlt er sich unbesiegbar.",
-    "Da steht DA OFNKAISER. {name} will seinen Thron. Er is Stufe 1. Ganz schlechte Idee. Los!",
-    "Platt. Hat ein paar Minuten gelebt. War laut. So is die Welt hier: Jeder stirbt mal.",
-    "Aba aus dem Dreck wachsn Sporen. Der Nächste erbt seine Macke, und der Ahne haut im Geist mit: Sieg +1 %.",
-  ],
-  lehreKnopf: ["Na dann", "", "", "", "", "", "", "Nagelkeule anlegen", "", "", "Hakenhand anschrauben", "Er will da Größte sein", "AUF IHN!", "Und jetzt?", "WIEDERGEBURT"],   // 🟩
+  // 🟪 LEHRGANG: das kurze Leben des ersten Rotzlings. Je Schritt: Text und, falls nötig, Knopf 🟩. {name} wird ersetzt.
+  // Die Schlüssel links nicht ändern, die Reihenfolge steht im Code bei LEHRE.
+  lehre: {
+    start:     ["Das is {name}. Grad ausm Dreck gekrochn. Der Kleinste von alln. Aba er will DA GRÖSSTE sein.", "Na dann"],
+    leiste:    ["Unten is die Leiste. Da steckt alles drin. Tipp auf „Status“."],
+    status:    ["So geht's ihm: Wampe, Saft, Bock, Blech, Radau, Glaube. Is ein Balken rot, kümmer dich. Drunter stehn Wunden und Vorräte. Mach mit × zu."],
+    mampfen:   ["Wampe leer! Gib ihm Gammel: erst „Aktionen“, dann „Mampfen“."],
+    kloppen:   ["Radau bis obn hin! Lass ihn kloppen. Das macht Bock und bringt XP. Steht auch unter „Aktionen“."],
+    pennen:    ["Kein Saft mehr. Ab ins Loch mit ihm: „Aktionen“, „Pennen“."],
+    nacht:     ["Chrrr... Pennen füllt Saft und heilt. Echt dauert das ein paar Stunden. Du kannst ihn auch weckn."],
+    klauen:    ["Vorräte alle. Schick ihn mit „Raus da!“ zum Klauen. Das is ungefährlich und bringt Gammel und Schrott."],
+    schleicht: ["Schleicht. Laut. Dauert sonst 5 Minuten."],
+    zeug:      ["Beute! Gammel, Schrott und 'ne Nagelkeule. Tipp unten auf „Ausrüstung“, dann nimmt er sie."],
+    zeugMehr:  ["Sitzt! Waffe: mehr Siege. Schild: weniger Wunden. Kopf, Beine und Krempel helfn auch. Farbe wirkt nur, wenn er genug Glaube hat.", "Kapiert"],
+    tour:      ["Hand voll, Kopf leer. Jetzt „Raus da!“ auf den Müllberg. Da gibt's mehr. Und Kloppe."],
+    kloppt:    ["Er kloppt sich. Echte Touren dauern 30 Minuten bis 8 Stunden und laufn weita, wenn du weg bist."],
+    flicken:   ["Sieg! Aba er hat 'n Loch, und der ARM IS AB. Erst das Loch: „Aktionen“, „Flicken“. Kostet 1 Klebeband."],
+    arm:       ["Loch zu. Der Arm is 'ne schwere Wunde, die heilt nie. Bei dreien is er tot. Ersatz gibt's unter „Ausrüstung“, Seite „Körper“. Tipp drauf."],
+    werkstatt: ["Hakenhand dran, passt schon! Blech is noch verbeult. Tipp auf „Werkstatt“, das kostet 5 Schrott."],
+    erfolge:   ["Heile! Die Werkstatt macht auch Klebeband und presst aus drei gleichen Teilen ein besseres. Jetzt „Erfolge“."],
+    mehr:      ["Über 100 Erfolge gibt's. Wer Krach macht, kriegt sie. Jetzt noch „Mehr“."],
+    mehrDrin:  ["Schrein: nimmt Macken weg. Chronik: seine letzten Touren. „Was is was?“ erklärt alles. WICHTIG: 1-mal die Woche „Exportieren“, sonst is bei Handy kaputt alles weg! Mach mit × zu."],
+    xp:        ["Der Balken unterm Namen is XP. Is er voll, kommt das Rangduell: Holt der Boss aus, ducken. Versteckt er sich, brüllen. Steht er offen, draufhaun.", "Er will da Größte sein"],
+    boss:      ["Da steht DA OFNKAISER. {name} will seinen Thron. Er is Stufe 1. Ganz schlechte Idee. Los!", "AUF IHN!"],
+    platt:     ["Platt. Hat ein paar Minuten gelebt. War laut. So is die Welt hier: Jeder stirbt mal.", "Und jetzt?"],
+    sporen:    ["Aba aus dem Dreck wachsn Sporen. Der Nächste erbt seine Macke, und der Ahne haut im Geist mit: Sieg +1 %.", "WIEDERGEBURT"],
+  },
+  lehrePc: " Am PC: Enter öffnet das Menü, Pfeile laufen, Escape geht zurück.",   // 🟪 nur mit Maus und Tastatur
   lehreFalsch: "Nö! Nimm den, der leuchtet.",   // 🟪
 
   // 🟥 RANGDUELL: der alte Boss je Stufe mit Begrüßung, Reihenfolge = Stufe
@@ -386,7 +395,10 @@ const GRAFIK = {
   .leucht { animation: leucht 1.1s ease-in-out infinite alternate; outline: 3px solid var(--senf); outline-offset: 1px; }
   @keyframes leucht { to { outline-color: #fff3d0; box-shadow: 0 0 22px var(--senf); } }
 
-  .lehre { border: 2px solid var(--blut); background: #1f0d09; padding: 10px 12px; display: grid; gap: 8px; }
+  .lehre { position: fixed; top: 0; left: 0; right: 0; z-index: 6; border-bottom: 2px solid var(--blut); background: #1f0d09; padding: calc(8px + env(safe-area-inset-top)) 12px 8px; display: grid; gap: 6px; }   /* oben fest: Blätter verdecken ihn nie */
+  .lehre[hidden] { display: none; }
+  .imLehrgang .kopf { display: none; }
+  .imLehrgang .blatt { max-height: 42vh; } .imLehrgang .blatt > header { position: sticky; top: -10px; background: #1a1411; z-index: 1; }
   .lehre p { margin: 0; font-size: 17px; line-height: 1.35; } .lehre div { display: flex; justify-content: space-between; align-items: center; gap: 8px; color: var(--matt); font-size: 14px; }
   .lehre div button { min-height: 44px; font-size: 14px; }
 
@@ -560,15 +572,16 @@ const GRAFIK = {
   <div class="hinweis" id="hinweisExport" hidden>Letzte Sicherung ist über 7 Tage her oder fehlt. Bitte einmal exportieren.</div>
 </div>
 
+<div class="lehre" id="lehre" role="region" aria-label="Lehrgang" hidden>
+  <p id="lehreText" aria-live="polite"></p><button id="kLehre" class="haupt"></button>
+  <div><span id="lehreStand"></span><button id="kLehreEnde">Überspringen</button></div>
+</div>
+
 <main class="schirm" id="schirm">
   <h2 class="kopfName laut" id="wer"></h2>
   <div class="xp" id="xp" role="progressbar" aria-label="Erfahrung bis zur nächsten Stufe" aria-valuemin="0" aria-valuemax="100"><i></i></div>
   <canvas id="bild" width="736" height="524" role="img" aria-label="Deine Kreatur"></canvas>
   <div class="spruch laut" id="spruch"></div>
-  <div class="lehre" id="lehre" role="region" aria-label="Lehrgang" hidden>
-    <p id="lehreText" aria-live="polite"></p><button id="kLehre" class="haupt"></button>
-    <div><span id="lehreStand"></span><button id="kLehreEnde">Überspringen</button></div>
-  </div>
   <button id="kDuell" class="haupt duellknopf" hidden></button>
 </main>
 <div id="ansage" role="status" style="position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)"></div>
@@ -671,7 +684,7 @@ const GRAFIK = {
 
 <script>
 "use strict";
-const APP_VERSION = "0.9.0-dev";
+const APP_VERSION = "0.9.1-dev";
 
 // <REGELN> ------------------------------------------------------------
 // Grundregeln wie spiel.h in der Firmware. Abenteuer, Wunden, Tod, Werkstatt, Macken und
@@ -1839,7 +1852,7 @@ const knopf = (id, tat) => { $(id).onclick = () => { if (lehre) return lehreTipp
 knopf("kFuettern", () => machen(() => fuettern(st), "MAMPFEN"));
 knopf("kRaufen", () => machen(() => raufen(st), "KLOPPEN"));
 knopf("kSchlafen", () => machen(() => pennen(st)));
-$("kFlicken").onclick = () => machen(() => flicken(st), null, NAMEN.geflickt);
+knopf("kFlicken", () => machen(() => flicken(st), null, NAMEN.geflickt));
 const dauerText = m => m < 60 ? Math.round(m) + " Minuten" : String(Math.round(m / 6) / 10).replace(".", ",") + " Stunden";
 knopf("kSammeln", () => {
   if (st.tot) { grabZeigen(0, true); return; }
@@ -1997,7 +2010,7 @@ function kampfAntwort(i) {
 function kampfSchluss() {
   const { k, uebung } = kampf, name = NAMEN.rivalen[k.rang][0], sieg = k.ende === "SIEG";
   const gefuehrt = kampf.lehre; kampf = null; $("kampf").close();
-  if (gefuehrt) { lehreSchritt(13); return; }
+  if (gefuehrt) { lehreSchritt(LEHRE_PLATT); return; }
   if (uebung) { dialog(sieg ? "Übung gewonnen" : "Übung verloren", k.ende === "ZU_LANG" ? "Zu lange rumgestanden. Hau drauf, wenn er offen steht." : "Zählt nicht, kostet nix.", [["Zum Duell", duellFragen, true], ["Schließen"]]); return; }
   aufholen();
   const e = duellEnde(st, k);
@@ -2018,7 +2031,7 @@ function kampfAufgeben() {
 }
 $("kAufgeben").onclick = kampfAufgeben;
 $("kampf").oncancel = e => { e.preventDefault(); kampfAufgeben(); };
-$("kampf").onclose = () => { if (kampf) { const l = kampf.lehre; kampf = null; if (l) lehreSchritt(13); anzeigen(); } };              // vom Browser zugemacht: zählt nicht
+$("kampf").onclose = () => { if (kampf) { const l = kampf.lehre; kampf = null; if (l) lehreSchritt(LEHRE_PLATT); anzeigen(); } };              // vom Browser zugemacht: zählt nicht
 for (let i = 0; i < 3; i++) {
   $("antwort" + i).onclick = () => kampfAntwort(i);
   $("ziel" + i).onclick = () => { if (kampf && !bossTeilAb(kampf.k, i)) { kampf.ziel = i; kampfZeigen(); } };
@@ -2027,44 +2040,73 @@ $("kampf").onkeydown = e => { const i = ["1", "2", "3"].indexOf(e.key); if (i >=
 
 // ---- Lehrgang: ein ganzes Leben in drei Minuten -----------------------
 // Läuft mit einer Wegwerf-Kreatur. Der echte Spielstand liegt solange unberührt in lehre.echt, gespeichert wird nichts.
-const LEHRE_KNOPF = ["kLehre", "kFuettern", "kRaufen", "kSchlafen", "", "kSammeln", "", "kLehre", "kSammeln", "", "kLehre", "kLehre", "kLehre", "kLehre", "kLehre"];
-const LEHRE_DAUER = { 4: 3500, 6: 4500, 9: 5000 };
+// Je Schritt: k = Knopf, der leuchtet. da = setzt die Lage, tat = was der Knopf tut, dauer = läuft von allein weiter (ms),
+// fertig = Schritt ist geschafft, sobald das gilt (Blatt auf oder zu, egal auf welchem Weg)
+const offen = id => !$(id).hidden;
+const LEHRE = [
+  { t: "start", k: "kLehre", da: () => Object.assign(st, { satt: 8, futter: 1 }) },
+  { t: "leiste", k: "nStatus", fertig: () => offen("blattStatus") },
+  { t: "status", k: "zStatus", fertig: () => !offen("blattStatus") },
+  { t: "mampfen", k: "kFuettern", tat: () => machen(() => fuettern(st), "MAMPFEN") },
+  { t: "kloppen", k: "kRaufen", da: () => Object.assign(st, { krawall: 95, laune: 25, energie: 40 }), tat: () => machen(() => raufen(st), "KLOPPEN") },
+  { t: "pennen", k: "kSchlafen", da: () => { st.energie = 5; } },
+  { t: "nacht", k: "", dauer: 4500, da: () => { st.schlaeft = 1; } },
+  { t: "klauen", k: "kSammeln", da: () => Object.assign(st, { schlaeft: 0, energie: 100, zustand: 100, krawall: 20 }) },
+  { t: "schleicht", k: "", dauer: 4000, da: () => { st.auftragEnde = jetzt() + 5; } },
+  { t: "zeug", k: "nZeug", da: () => { Object.assign(st, { auftragEnde: 0, futter: 3, schrott: 30 }); st.dinge[kennung(2, 1) - 1] = 1; stolzBis = Date.now() + 2500; }, tat: () => anlegen(st, kennung(2, 1)) },
+  { t: "zeugMehr", k: "kLehre" },
+  { t: "tour", k: "kSammeln" },
+  { t: "kloppt", k: "", dauer: 5000, da: () => Object.assign(st, { auftragArt: 1, auftragEnde: jetzt() + 5 }) },
+  { t: "flicken", k: "kFlicken", da: () => { Object.assign(st, { auftragArt: 0, auftragEnde: 0, wunde: 1, verband: 1, zustand: 45 }); st.xp += 10; teilWeg(st, 2); }, tat: () => machen(() => flicken(st), null, NAMEN.geflickt) },
+  { t: "arm", k: "nZeug", tat: () => ersatzBauen(st, 2, 1) },
+  { t: "werkstatt", k: "nWerk", tat: () => blechFlicken(st) },
+  { t: "erfolge", k: "nErfolge" },
+  { t: "mehr", k: "nMehr", fertig: () => offen("blattMehr") },
+  { t: "mehrDrin", k: "zMehr", fertig: () => !offen("blattMehr") },
+  { t: "xp", k: "kLehre", da: () => { st.glaube = 100; stolzBis = Date.now() + 60000; } },
+  { t: "boss", k: "kLehre", tat: () => { lehreKampf(); return true; } },      // true = geht erst nach dem Duell weiter
+  { t: "platt", k: "kLehre", da: () => { stolzBis = 0; st.tot = 1; } },
+  { t: "sporen", k: "kLehre", tat: () => { lehreEnde(false); return true; } },
+];
+const LEHRE_PLATT = LEHRE.findIndex(x => x.t === "platt");
+const LEHRE_AKTION = ["kFuettern", "kRaufen", "kSchlafen", "kSammeln", "kFlicken"];
+const LEHRE_KNOEPFE = ["kLehre", ...LEHRE_AKTION, "nStatus", "nAktion", "nZeug", "nWerk", "nErfolge", "nMehr"];
+const lehreJetzt = () => LEHRE[lehre.i];
+const lehreZiel = () => LEHRE_AKTION.includes(lehreJetzt().k) && !offen("blattAktion") ? "nAktion" : lehreJetzt().k;   // Blatt zu? Dann leuchtet erst die Leiste
 function lehreStarten(frisch) {
   if (lehre) return;
   lehre = { i: 0, bis: 0, frisch, echt: st };
   st = neuesSpiel(jetzt(), zufall(144)); Object.assign(st, { satt: 60, energie: 60, laune: 50, zustand: 80, krawall: 40 });
+  blattZu(); menueZu(); document.body.classList.toggle("imLehrgang", true);
   stolzBis = meldungBis = 0; erfolgSchlange.length = 0; lehreSchritt(0);
 }
 function lehreSchritt(i) {
-  lehre.i = i; lehre.bis = LEHRE_DAUER[i] ? Date.now() + LEHRE_DAUER[i] : 0; meldungBis = 0;
-  if (i === 1) Object.assign(st, { satt: 8, futter: 1 });
-  if (i === 2) Object.assign(st, { krawall: 95, laune: 25, energie: 40 });
-  if (i === 3) st.energie = 5;
-  if (i === 4) st.schlaeft = 1;
-  if (i === 5) Object.assign(st, { schlaeft: 0, energie: 100, zustand: 100, krawall: 20 });
-  if (i === 6) st.auftragEnde = jetzt() + 5;
-  if (i === 7) { Object.assign(st, { auftragEnde: 0, futter: 3, schrott: 20 }); st.dinge[kennung(2, 1) - 1] = 1; stolzBis = Date.now() + 2500; }
-  if (i === 9) Object.assign(st, { auftragArt: 1, auftragEnde: jetzt() + 5 });
-  if (i === 10) { Object.assign(st, { auftragArt: 0, auftragEnde: 0, wunde: 1, zustand: 60 }); st.xp += 10; teilWeg(st, 2); }
-  if (i === 11) { ersatzBauen(st, 2, 1); st.wunde = 0; st.glaube = 100; stolzBis = Date.now() + 60000; }
-  if (i === 13) { stolzBis = 0; st.tot = 1; }
-  setze($("lehreText"), NAMEN.lehre[i].replaceAll("{name}", kreaturName(st.name))); setze($("kLehre"), NAMEN.lehreKnopf[i]); setze($("lehreStand"), "Lehrgang " + (i + 1) + " von " + LEHRE_KNOPF.length);
+  const x = LEHRE[i], text = NAMEN.lehre[x.t];
+  lehre.i = i; lehre.bis = x.dauer ? Date.now() + x.dauer : 0; meldungBis = 0;
+  if (x.da) x.da();
+  const pc = x.t === "leiste" && matchMedia("(hover: hover) and (pointer: fine)").matches ? NAMEN.lehrePc : "";
+  setze($("lehreText"), text[0].replaceAll("{name}", kreaturName(st.name)) + pc); setze($("kLehre"), text[1] || ""); setze($("lehreStand"), "Lehrgang " + (i + 1) + " von " + LEHRE.length);
   anzeigen();
 }
 function lehreTipp(id) {
-  if (id !== LEHRE_KNOPF[lehre.i]) { sagen(NAMEN.lehreFalsch); anzeigen(); return; }
-  const i = lehre.i;
-  if (i === 1) machen(() => fuettern(st), "MAMPFEN");
-  if (i === 2) machen(() => raufen(st), "KLOPPEN");
-  if (i === 7) { anlegen(st, kennung(2, 1)); }
-  if (i === 12) { lehreKampf(); return; }
-  if (i === 14) { lehreEnde(false); return; }
+  const x = lehreJetzt(), i = lehre.i;
+  if (id !== x.k) { sagen(NAMEN.lehreFalsch); anzeigen(); return; }
+  if (LEHRE_AKTION.includes(id) || id === "nZeug" || id === "nWerk" || id === "nErfolge") blattZu();
+  if (x.fertig) { blattAuf(id === "nMehr" ? "blattMehr" : "blattStatus"); lehrePruefen(); return; }
+  if (x.tat && x.tat() === true) return;
   lehreSchritt(i + 1);
 }
+function lehrePruefen() {                          // Blatt auf oder zu gemacht: Schritt geschafft?
+  if (!lehre) return;
+  const x = lehreJetzt();
+  if (x.fertig && x.fertig()) lehreSchritt(lehre.i + 1); else anzeigen();
+}
 function lehreTakt() {
-  if (!lehre || kampf || !lehre.bis) return;
-  const rest = lehre.bis - Date.now();
-  if (lehre.i === 4) { st.energie = grenze(100 - rest / 36, 5, 100); st.zustand = Math.max(st.zustand, st.energie); }
+  if (!lehre || kampf) return;
+  if (lehreJetzt().fertig) { lehrePruefen(); return; }
+  if (!lehre.bis) return;
+  const rest = lehre.bis - Date.now(), x = lehreJetzt();
+  if (x.t === "nacht") { st.energie = grenze(100 - rest / x.dauer * 95, 5, 100); st.zustand = Math.max(st.zustand, st.energie); }
   if (rest <= 0) lehreSchritt(lehre.i + 1);
 }
 function lehreKampf() {                            // gegen den Boss der großen Krach: Blech, Hieb, offen und dann der letzte Hieb
@@ -2076,7 +2118,8 @@ function lehreKampf() {                            // gegen den Boss der großen
 function lehreEnde(abbruch) {
   const { frisch, echt } = lehre, ahne = st; lehre = null; stolzBis = meldungBis = 0;
   try { schreib("lehre", "0"); } catch {}
-  $("lehre").hidden = true; for (const id of ["kFuettern", "kRaufen", "kSchlafen", "kSammeln", "kLehre"]) $(id).classList.toggle("leucht", false);
+  $("lehre").hidden = true; for (const id of [...LEHRE_KNOEPFE, "zStatus", "zMehr"]) { $(id).classList.toggle("leucht", false); $(id).disabled = false; }
+  blattZu(); menueZu(); document.body.classList.toggle("imLehrgang", false); document.body.style.paddingTop = "";
   if (frisch && !abbruch) {                        // Wiedergeburt: Macke, Glaube und ein Ahne bleiben
     const erbe = ERBE[zufall(ERBE.length)], z = jetzt();
     st = neuesSpiel(z, zufall(144)); st.nummer = echt.nummer; st.traits = [erbe]; st.glaube = GLAUBE_START + GLAUBE_JE_AHNE;
@@ -2373,11 +2416,10 @@ $("kZeug").onclick = () => tascheAuf();
 const BLAETTER = ["blattStatus", "blattAktion", "blattMehr"];
 const blattAuf = id => { const war = !$(id).hidden; for (const b of BLAETTER) $(b).hidden = true; if (!war) $(id).hidden = false; };
 const blattZu = () => { for (const b of BLAETTER) $(b).hidden = true; };
-$("nStatus").onclick = () => blattAuf("blattStatus");
-$("nAktion").onclick = () => blattAuf("blattAktion");
-$("nMehr").onclick = () => blattAuf("blattMehr");
-$("zStatus").onclick = blattZu; $("zAktion").onclick = blattZu; $("zMehr").onclick = blattZu;
-const leisteZu = (nid, kid) => { $(nid).onclick = () => { blattZu(); if ($(kid).disabled) return; $(kid).onclick(); }; };
+const leiste = (nid, tat) => { $(nid).onclick = () => { if (lehre && nid !== lehreZiel()) return lehreTipp(nid); if (lehre && nid === lehreJetzt().k) return lehreTipp(nid); tat(); lehrePruefen(); }; };
+leiste("nStatus", () => blattAuf("blattStatus")); leiste("nAktion", () => blattAuf("blattAktion")); leiste("nMehr", () => blattAuf("blattMehr"));
+for (const id of ["zStatus", "zAktion", "zMehr"]) $(id).onclick = () => { blattZu(); lehrePruefen(); };
+const leisteZu = (nid, kid) => leiste(nid, () => { blattZu(); if ($(kid).disabled) return; $(kid).onclick(); });
 leisteZu("nZeug", "kZeug"); leisteZu("nWerk", "kWerkstatt"); leisteZu("nErfolge", "kErfolge");
 
 // Bedienung mit Richtungstasten und Mitte (Webversion, Vorlage für die Hardware)
@@ -2394,15 +2436,15 @@ const fokusAuf = id => { const e = navItems(id)[0]; if (e && e.focus) e.focus();
 const navItems = id => [...$(id).querySelectorAll("button")].filter(b => !b.disabled && !b.hidden);
 function menueAuf() { blattZu(); $("hauptmenue").hidden = false; menueVon = false; fokusAuf("hauptmenue"); }
 function menueZu() { $("hauptmenue").hidden = true; }
-function sheetAusMenue(id) { menueZu(); blattAuf(id); menueVon = true; }
-const aus = kid => () => { menueZu(); menueVon = false; if (!$(kid).disabled) $(kid).onclick(); };
+function sheetAusMenue(id) { menueZu(); blattAuf(id); menueVon = true; lehrePruefen(); }
+const aus = (kid, nid) => () => { menueZu(); menueVon = false; if (lehre && nid) return $(nid).onclick(); if (!$(kid).disabled) $(kid).onclick(); };
 $("zMenue").onclick = () => { menueZu(); };
 $("mStatus").onclick = () => sheetAusMenue("blattStatus");
 $("mAktion").onclick = () => sheetAusMenue("blattAktion");
-$("mZeug").onclick = aus("kZeug");
-$("mWerk").onclick = aus("kWerkstatt");
+$("mZeug").onclick = aus("kZeug", "nZeug");
+$("mWerk").onclick = aus("kWerkstatt", "nWerk");
 $("mSchrein").onclick = aus("kSchrein");
-$("mErfolge").onclick = aus("kErfolge");
+$("mErfolge").onclick = aus("kErfolge", "nErfolge");
 $("mChronik").onclick = aus("kChronik");
 $("mWas").onclick = aus("kWas");
 $("mExport").onclick = aus("kExport");
@@ -2516,12 +2558,14 @@ function anzeigen() {
   $("kSchlafen").disabled = !!st.auftragEnde || !!st.tot;
   $("lehre").hidden = !lehre;
   if (lehre) {                                     // nur der richtige Knopf ist frei
-    const soll = LEHRE_KNOPF[lehre.i];
-    for (const id of ["kFuettern", "kRaufen", "kSchlafen", "kSammeln", "kLehre"]) { $(id).disabled = id !== soll; $(id).classList.toggle("leucht", id === soll); }
+    const soll = lehreZiel();
+    for (const id of LEHRE_KNOEPFE) { $(id).disabled = id !== soll; $(id).classList.toggle("leucht", id === soll); }
+    for (const id of ["zStatus", "zMehr"]) $(id).classList.toggle("leucht", id === soll);
     $("kLehre").hidden = soll !== "kLehre"; $("kDuell").hidden = true;
   }
   if (tasche) { if (tasche.sig !== tascheSig()) tascheZeigen(); else tascheRuf(); }
-  for (const id of ["kFlicken", "kZeug", "kWerkstatt", "kSchrein", "kErfolge", "kChronik", "kExport", "kImport", "kHilfe", "kMehr"]) if (lehre) $(id).disabled = true; else if (id !== "kFlicken") $(id).disabled = false;
+  if (lehre) document.body.style.paddingTop = ($("lehre").offsetHeight || 0) + 10 + "px";      // Figur rutscht unter das Lehrgang-Feld
+  for (const id of ["kZeug", "kWerkstatt", "kSchrein", "kErfolge", "kChronik", "kExport", "kImport", "kHilfe", "kMehr"]) $(id).disabled = !!lehre;
   $("bild").setAttribute("aria-label", st.tot ? "Grab von " + kreaturName(st.name) : NAMEN.stufen[n] + ", Stimmung: " + { ZUFRIEDEN: "zufrieden", HUNGRIG: "hungrig", RAUFLUSTIG: "rauflustig",
     GELANGWEILT: "gelangweilt", MUEDE: "müde", VERLETZT: "verletzt", STOLZ: "stolz", SCHLAEFT: "schläft" }[s] + st.koerper.map((k, i) => k === 1 ? ", " + NAMEN.teile[i] + " fehlt" : "").join(""));
 }

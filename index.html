@@ -534,7 +534,7 @@ const GRAFIK = {
   .leiste button .ico { width: 24px; height: 24px; fill: var(--matt); }
   .leiste button:active, .leiste button:focus-visible { border-top-color: var(--senf); outline: none; }
   body { padding-bottom: calc(74px + env(safe-area-inset-bottom)); }
-#stadtKnopf:not([hidden]){display:block;width:100%;margin-top:8px;font-size:18px}.rost{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;margin-bottom:12px}.rost button{font-size:15px;min-height:50px;padding:5px;overflow-wrap:anywhere}.rost small{display:block;color:var(--senf);font-size:13px}.revier{position:relative;overflow:hidden;height:240px;background:#39261c;margin-bottom:8px;isolation:isolate}.revier img{position:absolute;width:256px;height:256px;max-width:none}.revier a{position:absolute;bottom:0;right:0;color:black;background:white;font:12px sans-serif;padding:4px}.revier b,.revier button{position:absolute;transform:translate(-50%,-50%);padding:3px 6px;background:#470f08;color:white;border:2px solid #f6bd54;min-height:28px;font-size:14px}.revier b{left:50%;top:50%;pointer-events:none;background:black}.revier span{position:absolute;left:0;top:0;background:#130e09;color:white;font-size:13px}.rost button:focus-visible{outline:2px solid gold}#dlg canvas.stadtbild{width:100%;image-rendering:pixelated;background:#180f12;margin-bottom:8px}
+#stadtKnopf:not([hidden]){display:block;width:100%;margin-top:8px;font-size:18px}.rost{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;margin-bottom:12px}.rost button{font-size:15px;min-height:50px;padding:5px;overflow-wrap:anywhere}.rost small{display:block;color:var(--senf);font-size:13px}.revier{position:relative;overflow:hidden;height:240px;background:#39261c;margin-bottom:8px;isolation:isolate}.revier img{position:absolute;width:256px;height:256px;max-width:none}.revier a{position:absolute;bottom:0;right:0;color:black;background:white;font:12px sans-serif;padding:4px}.revier b,.revier button{position:absolute;transform:translate(-50%,-50%);padding:3px 6px;background:#470f08;color:white;border:2px solid #f6bd54;min-height:28px;font-size:14px}.revier b{left:50%;top:50%;pointer-events:none;background:black}.revier span{position:absolute;left:0;top:0;background:#130e09;color:white;font-size:13px}.rost button:focus-visible{outline:2px solid gold}.stadtrahmen{overflow-x:auto;overscroll-behavior-x:contain;margin-bottom:4px;border:2px solid var(--kante);background:#12100f}.stadtrahmen:focus-visible{outline:2px solid gold}#dlg canvas.stadtbild{display:block;width:540px;max-width:none;height:auto;aspect-ratio:896/600;margin:0 auto;cursor:pointer}
 </style>
 </head>
 <body>
@@ -686,7 +686,7 @@ const GRAFIK = {
 
 <script>
 "use strict";
-const APP_VERSION = "0.10.0-dev";
+const APP_VERSION = "0.11.0-dev";
 
 // <REGELN> ------------------------------------------------------------
 // Grundregeln wie spiel.h in der Firmware. Abenteuer, Wunden, Tod, Werkstatt, Macken und
@@ -2837,37 +2837,97 @@ function raster(box, zeilen) { const g = kasten(); g.className = 'rost'; for (co
     b.onclick = fn;
     g.append(b);
 } box.append(g); }
-function panorama(box, c) {
-    const el = document.createElement('canvas');
-    el.className = 'stadtbild';
-    el.width = 160;
-    el.height = 42;
-    el.setAttribute('aria-label', 'Schrottstadt im Abendrot');
-    const g = el.getContext('2d'), r = (x, y, w, h, f) => { g.fillStyle = f; g.fillRect(x, y, w, h); };
-    r(0, 0, 160, 42, '#6d3022');
-    r(0, 15, 160, 16, '#a24c25');
-    for (let j = -8; j <= 8; j++) {
-        let w = Math.floor(Math.sqrt(64 - j * j));
-        r(116 - w, 12 + j, w * 2, 1, '#ffbe54');
+// Stadtansicht: fertige Pixelbilder aus grafik/stadt.webp (Teile: [x, y, Breite, Höhe]).
+// stadtOrt: [Teil oder Gebäudenummer, Mitte x, Unterkante y], von hinten nach vorn.
+const stadtTeile = {"palast":[0,0,369,364],"b0_3":[371,0,179,249],"b8_3":[552,0,254,233],"b9_3":[808,0,192,233],"b2_3":[1002,0,157,224],"b3_3":[1161,0,219,222],"b4_3":[0,366,209,211],"b0_2":[211,366,148,202],"b5_3":[361,366,218,199],"b10_3":[581,366,209,197],"b1_3":[792,366,165,195],"b10_2":[959,366,111,181],"b4_2":[1072,366,170,173],"b3_2":[1244,366,119,170],"b8_2":[0,579,155,170],"b12_3":[157,579,255,166],"bau2":[414,579,180,163],"b1_2":[596,579,136,161],"b9_2":[734,579,142,158],"b2_2":[878,579,172,149],"b7_2":[1052,579,235,147],"b10_1":[1289,579,70,147],"b12_2":[0,751,197,142],"b6_3":[199,751,237,141],"b3_1":[438,751,112,140],"b9_1":[552,751,126,139],"b1_1":[680,751,113,134],"b7_3":[795,751,245,134],"b0_1":[1042,751,137,133],"b5_2":[1181,751,185,131],"bau1":[0,895,169,130],"b5_1":[171,895,129,129],"b6_2":[302,895,161,128],"b7_1":[465,895,161,125],"b4_1":[628,895,117,121],"b6_1":[747,895,121,118],"bau0":[870,895,153,113],"b11_3":[1025,895,188,110],"b12_1":[1215,895,137,109],"b2_1":[0,1027,114,104],"b8_1":[116,1027,94,90],"b11_2":[212,1027,167,89],"b11_1":[381,1027,160,85],"haufen":[543,1027,109,81],"t4":[654,1027,89,76],"t3":[745,1027,53,68],"t2":[800,1027,69,62],"schild":[871,1027,175,57],"t1":[1048,1027,42,50],"t0":[1092,1027,31,34]};
+const stadtOrt = [["haufen",60,330],["haufen",800,335],["10",815,335],["0",95,350],["2",205,340],["9",665,340],["palast",440,378],["3",235,415],["8",665,425],["1",80,455],["6",805,425],["4",325,455],["7",790,520],["5",175,530],["12",530,495],["haufen",40,590],["haufen",860,596],["11",100,596]];
+const stadtBilder = {};
+function stadtLaden(fertig) {
+    for (const n of ['stadt-grund', 'stadt']) {
+        let b = stadtBilder[n];
+        if (!b || b.kaputt) {
+            b = stadtBilder[n] = document.createElement('img');
+            b.onload = () => { b.da = true; b.warten.forEach(f => f()); b.warten = []; };
+            b.onerror = () => { b.kaputt = true; b.warten.forEach(f => f()); b.warten = []; };
+            b.warten = [fertig];
+            b.src = 'grafik/' + n + '.webp';
+        } else if (!b.da) b.warten.push(fertig);
     }
-    for (let i = 0; i < 32; i++)
-        r(i * 5, 12 + i * 7 % 16, 6, 28, '#3f2220');
-    for (let i = 0; i < 13; i++) {
-        let l = c['b' + i], x = 2 + i * 12, y = 34 - l * 6 - (i % 3);
-        r(x, y, 11, 42 - y, '#191519');
+}
+function stadtMalen(g, c) {
+    const flaechen = [], grund = stadtBilder['stadt-grund'], a = stadtBilder.stadt;
+    g.fillStyle = '#12100f';
+    g.fillRect(0, 0, 896, 600);
+    if (!a.da || !grund.da) {
+        g.fillStyle = '#e6d9bf';
+        g.font = '28px sans-serif';
+        g.textAlign = 'center';
+        g.fillText(a.kaputt || grund.kaputt ? 'Bild fehlt. Einmal mit Netz öffnen.' : 'Schrott wird aufgetürmt ...', 448, 300);
+        return flaechen;
+    }
+    g.drawImage(grund, 0, 0);
+    const teil = (n, x, y, spiegeln) => {
+        const [u, v, w, h] = stadtTeile[n], l = Math.max(0, Math.round(x - w / 2)), o = Math.max(0, y - h);
+        if (spiegeln) {
+            g.save();
+            g.translate(l + w, o);
+            g.scale(-1, 1);
+            g.drawImage(a, u, v, w, h, 0, 0, w, h);
+            g.restore();
+        } else g.drawImage(a, u, v, w, h, l, o, w, h);
+        return [l, o, w, h];
+    };
+    let balken = null;
+    for (const [n, x, y] of stadtOrt) {
+        if (!(n in { 0: 1, 1: 1, 2: 1, 3: 1, 4: 1, 5: 1, 6: 1, 7: 1, 8: 1, 9: 1, 10: 1, 11: 1, 12: 1 })) { teil(n, x, y); continue; }
+        const j = +n, l = c['b' + j], bau = c.rest && c.auftrag === j + 1;
         if (l) {
-            r(x + 2, y - 5, 2, 6, '#221718');
-            r(x - 1, y, 13, 2, '#b17a43');
-            for (let j = 0; j < l; j++)
-                r(x + 3, y + 4 + j * 4, 5, 2, '#ffb43b');
-            if (i === 9 || i === 10) {
-                r(x + 6, y - 10, 1, 10, '#111');
-                r(x + 7, y - 10, 6, 4, '#e94426');
-            }
+            const f = teil('b' + j + '_' + l, x, y);
+            flaechen.push([j, ...f]);
+            if (j === 11) flaechen.push([j, ...teil('b11_' + l, 896 - x, y, true)]);
+            if (j === 9) teil('schild', x, f[1] + 14);
+        }
+        if (bau) {
+            const f = teil('bau' + (l ? 0 : 1), x, y);
+            flaechen.push([j, ...f]);
+            balken = [x, f[1], 1 - c.rest / dauerSek([600, 7200, 28800][l])];
         }
     }
-    r(0, 38, 160, 4, '#110e0d');
-    box.append(el);
+    for (let i = 0; i < 5; i++)
+        for (let k = 0, n = Math.min(6, Math.ceil(menge(c, i) / 5)); k < n; k++)
+            teil('t' + i, 250 + i * 92 + k % 3 * 26 + (k > 2 ? 9 : 0), 556 + (k > 2 ? 28 : 0));
+    if (balken) {
+        const [x, y, q] = balken;
+        g.fillStyle = '#0a0807';
+        g.fillRect(x - 52, y - 20, 104, 16);
+        g.fillStyle = '#e0a52c';
+        g.fillRect(x - 49, y - 17, Math.round(98 * grenze(q, 0, 1)), 10);
+    }
+    return flaechen;
+}
+function panorama(box, c) {
+    const rahmen = kasten(), el = document.createElement('canvas'), g = el.getContext('2d');
+    rahmen.className = 'stadtrahmen';
+    rahmen.tabIndex = 0;
+    el.id = 'stadtBild';
+    el.className = 'stadtbild';
+    el.width = 896;
+    el.height = 600;
+    el.setAttribute('role', 'img');
+    el.setAttribute('aria-label', 'Schrottstadt mit ' + buden.filter((_, i) => c['b' + i]).length + ' von 13 Gebäuden');
+    let flaechen = [];
+    el.malen = () => { flaechen = stadtMalen(g, st.stadt); };
+    stadtLaden(el.malen);
+    el.malen();
+    el.onclick = e => {
+        const r = el.getBoundingClientRect(), x = (e.clientX - r.left) * 896 / r.width, y = (e.clientY - r.top) * 600 / r.height;
+        const f = [...flaechen].reverse().find(([, l, o, w, h]) => x >= l && x <= l + w && y >= o && y <= o + h);
+        if (f) auftrag(f[0]);
+    };
+    rahmen.append(el);
+    box.append(rahmen);
+    absatz(box, 'Wischen zum Umsehen. Gebäude antippen zum Ausbauen.', 'small');
+    setTimeout(() => { rahmen.scrollLeft = (rahmen.scrollWidth - rahmen.clientWidth) / 2; }, 0);
 }
 const lagerText = c => `${st.schrott} Schrott · ${st.futter} Gammel · Lager ${limit(c)} je Sorte\nPro Tag: +${[0, 10, 20, 40][c.b0]} Schrott · +${[0, 12, 24, 48][c.b1]} Futter · −${bedarf(c)} Unterhalt`;
 function stadt() {
@@ -2921,7 +2981,7 @@ const ortVon = c => [c.breite / 1e4 - 85, c.laenge / 1e4 - 180], normal = p => [
 function koordinaten() { const box = kasten(), felder = ['Breite −85 bis 85', 'Länge −180 bis 180'].map(t => { const a = document.createElement('input'); a.type = 'text'; a.placeholder = t; a.setAttribute('aria-label', t); a.style.cssText = 'width:100%;padding:12px;margin-bottom:10px;font-size:16px'; box.append(a); return a; }); dialog('Ort ohne Karte', box, [['Prüfen', () => { const p = felder.map(a => a.value.trim() ? Number(a.value.replace(',', '.')) : NaN); if (!p.every((v, i) => Math.abs(v) <= [85, 180][i]))
             return dialog('Ungültiger Ort', 'Bitte beide Koordinaten prüfen.', [['Erneut', koordinaten]]); gruenden(p, koordinaten); }], heimat]); }
 function gruenden(p, zur) { dialog('Für immer hier?', ortText(p) + '\nDer Standort bleibt auch nach dem Tod. Die erste Lieferung bringt 60 Schrott und 12 Gammel.', [['Stadt gründen', () => { const c = st.stadt; if (c.ort || st.tot || st.rang !== 5)
-            return; aufholen(); Object.assign(c, { ort: 1, breite: Math.round((85 + p[0]) * 1e4), laenge: Math.round((180 + p[1]) * 1e4), b10: 1, kurs: 7 }); st.schrott += 60; st.futter += 12; stadtSpeichern(); stadt(); }, true], ['Ändern', zur]]); }
+            return; aufholen(); Object.assign(c, { ort: 1, breite: Math.round((85 + p[0]) * 1e4), laenge: Math.round((180 + p[1]) * 1e4), kurs: 7 }); st.schrott += 60; st.futter += 12; stadtSpeichern(); stadt(); }, true], ['Ändern', zur]]); }
 function karte(p, z) {
     const c = st.stadt, da = !!c.ort;
     p = normal(p || (da ? ortVon(c) : [51, 10]));
@@ -3051,7 +3111,7 @@ function takt() {
   const bau=st.stadt.rest;
   aufholen();
   if(bau&&!st.stadt.rest){speichern();sagen('Bauhof: Fertig!');if($('dlg').open&&['Schrottstadt','Bauhof','Deine Horde'].includes($('dlgTitel').textContent))stadt()}
-  const countdown=document.querySelector?.('#bauRest');if(countdown)countdown.textContent=bauText(st.stadt);
+  const countdown=document.querySelector?.('#bauRest');if(countdown){countdown.textContent=bauText(st.stadt);$('stadtBild')?.malen?.()}
   auftragPruefen();
   if (Date.now() - letztesSpeichern > 300000) { erfolgeMelden(); speichern(); }
   anzeigen();

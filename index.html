@@ -2015,7 +2015,7 @@ function grab(g, n, ms) {
 }
 // Beide Kämpfer auf einem Bild. halb(x, spiegel, hoch, malen) verkleinert und spiegelt.
 function duellSzene(g, halb, ms, d) {
-  const t = ms / 1000, f = d.folge, stoss = f ? Math.max(0, 1 - d.uhr / 450) : 0;
+  const t = ms / 1000, f = d.folge, stoss = f ? smoothstep(Math.max(0, 1 - d.uhr / 450)) : 0;   // weicher Ruck: schnell rein, sanft aus
   const neu = g.bereit && g.bereit();
   kulisse(g, t); if (!neu) g.fillRect(0, 232, 368, 30, F.boden);
   if (neu) for (let i = 0; i < 11; i++) g.stueck("m" + (i * 3 % 5), 6 + i * 36, 226 - Math.abs(Math.sin(t * 5 + i * 2)) * 6, { s: 0.62, ay: 1, sp: i % 2 ? 1 : -1 });
@@ -2988,6 +2988,8 @@ function kampfMalen(ms) {
     ab: [0, 1, 2].map(i => bossTeilAb(k, i)), a, folge: phase === "FOLGE" ? folge : null, antwort, uhr, schiss: k.schiss > 1, tot: k.ende === "SIEG", platt: k.ende === "PLEITE" });
 }
 let letztesBild = 0;
+// Weiche Kurve 0..1: Schlag kommt scharf, klingt aber nicht abrupt ab
+const smoothstep = k => k * k * (3 - 2 * k);
 function bild(ms) {
   requestAnimationFrame(bild);
   if (ms - letztesBild < 40) return;

@@ -508,6 +508,10 @@ const GRAFIK = {
   .kopfName { margin: 4px 0 6px; text-align: center; font-size: 26px; line-height: 1.1; color: var(--senf); }
   .kopfName2 { text-align: center; font-size: 20px; color: var(--senf); margin-bottom: 6px; }
   .blatt .rang { font-size: 22px; text-align: center; }
+  .menuegrid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+  .menuegrid button { min-height: 72px; flex-direction: column; justify-content: center; gap: 4px; font-size: 12px; }
+  .menuegrid button .ico { width: 24px; height: 24px; }
+  button:focus-visible, .navFokus { outline: 3px solid var(--senf); outline-offset: 2px; }
   /* Untere Leiste: Schnellzugriff direkt sichtbar */
   .leiste { position: fixed; left: 0; right: 0; bottom: 0; z-index: 5; display: flex; background: #120e0b; border-top: 2px solid #3a2a20; padding-bottom: env(safe-area-inset-bottom); }
   .leiste button { flex: 1 1 0; min-height: 58px; padding: 5px 2px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; background: none; border: 0; border-top: 3px solid transparent; color: var(--matt); font-size: 11px; line-height: 1.1; }
@@ -567,6 +571,23 @@ const GRAFIK = {
 
 
 <div id="ansage" role="status" style="position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)"></div>
+<section class="blatt" id="hauptmenue" aria-label="Hauptmenü" hidden>
+  <header><h2>Menü</h2><button class="blattZu" id="zMenue" aria-label="Schließen">×</button></header>
+  <div class="menuegrid">
+    <button id="mStatus"><svg class="ico" aria-hidden="true"><use href="#i-status"/></svg><span>Status</span></button>
+    <button id="mAktion"><svg class="ico" aria-hidden="true"><use href="#i-aktion"/></svg><span>Aktionen</span></button>
+    <button id="mZeug"><svg class="ico" aria-hidden="true"><use href="#i-zeug"/></svg><span>Ausrüstung</span></button>
+    <button id="mWerk"><svg class="ico" aria-hidden="true"><use href="#i-werk"/></svg><span>Werkstatt</span></button>
+    <button id="mSchrein"><svg class="ico" aria-hidden="true"><use href="#i-schrein"/></svg><span>Schrein</span></button>
+    <button id="mErfolge"><svg class="ico" aria-hidden="true"><use href="#i-erfolg"/></svg><span>Erfolge</span></button>
+    <button id="mChronik"><svg class="ico" aria-hidden="true"><use href="#i-chronik"/></svg><span>Chronik</span></button>
+    <button id="mWas"><svg class="ico" aria-hidden="true"><use href="#i-hilfe"/></svg><span>Was is was?</span></button>
+    <button id="mExport"><svg class="ico" aria-hidden="true"><use href="#i-export"/></svg><span>Exportieren</span></button>
+    <button id="mImport"><svg class="ico" aria-hidden="true"><use href="#i-import"/></svg><span>Importieren</span></button>
+    <button id="mHilfe"><svg class="ico" aria-hidden="true"><use href="#i-hilfe"/></svg><span>Hilfe</span></button>
+    <button id="mVersion"><svg class="ico" aria-hidden="true"><use href="#i-mehr"/></svg><span>Version</span></button>
+  </div>
+</section>
 <section class="blatt" id="blattStatus" aria-label="Status" hidden>
   <header><h2>Status</h2><button class="blattZu" id="zStatus" aria-label="Schließen">×</button></header>
   <div class="rang laut" id="rang"></div>
@@ -2339,6 +2360,62 @@ $("nMehr").onclick = () => blattAuf("blattMehr");
 $("zStatus").onclick = blattZu; $("zAktion").onclick = blattZu; $("zMehr").onclick = blattZu;
 const leisteZu = (nid, kid) => { $(nid).onclick = () => { blattZu(); if ($(kid).disabled) return; $(kid).onclick(); }; };
 leisteZu("nZeug", "kZeug"); leisteZu("nWerk", "kWerkstatt"); leisteZu("nErfolge", "kErfolge");
+
+// Bedienung mit Richtungstasten und Mitte (Webversion, Vorlage für die Hardware)
+// HARDWARE-VORAUSSETZUNGEN (ESP32-S3, noch nicht vorhanden):
+//  - 4 Richtungstasten: oben, unten, links, rechts
+//  - 1 Mitte-Taste (bestätigt, öffnet im Spiel das Hauptmenü)
+//  - Zurück: Escape oder lange Mitte-Taste (eine Ebene zurück)
+//  - Auf dem Display muss der Fokus sichtbar sein (Rahmen um den markierten Eintrag)
+// Web-Entsprechung: Pfeiltasten, Enter, Escape
+const MENUE_TEILE = ["hauptmenue", "blattStatus", "blattAktion", "blattMehr"];
+let menueVon = false;                              // Blatt wurde aus dem Hauptmenü geöffnet
+const offenesTeil = () => MENUE_TEILE.find(id => !$(id).hidden) || null;
+const fokusAuf = id => { const e = navItems(id)[0]; if (e && e.focus) e.focus(); };
+const navItems = id => [...$(id).querySelectorAll("button")].filter(b => !b.disabled && !b.hidden);
+function menueAuf() { blattZu(); $("hauptmenue").hidden = false; menueVon = false; fokusAuf("hauptmenue"); }
+function menueZu() { $("hauptmenue").hidden = true; }
+function sheetAusMenue(id) { menueZu(); blattAuf(id); menueVon = true; }
+const aus = kid => () => { menueZu(); menueVon = false; if (!$(kid).disabled) $(kid).onclick(); };
+$("zMenue").onclick = () => { menueZu(); };
+$("mStatus").onclick = () => sheetAusMenue("blattStatus");
+$("mAktion").onclick = () => sheetAusMenue("blattAktion");
+$("mZeug").onclick = aus("kZeug");
+$("mWerk").onclick = aus("kWerkstatt");
+$("mSchrein").onclick = aus("kSchrein");
+$("mErfolge").onclick = aus("kErfolge");
+$("mChronik").onclick = aus("kChronik");
+$("mWas").onclick = aus("kWas");
+$("mExport").onclick = aus("kExport");
+$("mImport").onclick = aus("kImport");
+$("mHilfe").onclick = aus("kHilfe");
+$("mVersion").onclick = aus("kMehr");
+const SPALTEN = { hauptmenue: 3, blattStatus: 2, blattAktion: 2, blattMehr: 2 };
+const RICHTUNG = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, -1], ArrowDown: [0, 1] };
+document.addEventListener("keydown", e => {
+  const teil = offenesTeil();
+  const dialogOffen = ["tasche", "kampf", "dlg"].some(id => $(id).open);
+  if (dialogOffen) return;                         // Dialoge bedient der Browser selbst
+  if (!teil) {
+    if (e.key === "Enter" && (!document.activeElement || document.activeElement === document.body)) { e.preventDefault(); menueAuf(); }
+    return;
+  }
+  if (e.key === "Escape") {
+    e.preventDefault();
+    if (teil !== "hauptmenue" && menueVon) { blattZu(); menueAuf(); } else { blattZu(); menueZu(); }
+    return;
+  }
+  if (RICHTUNG[e.key]) {
+    e.preventDefault();
+    const items = navItems(teil), cur = items.indexOf(document.activeElement);
+    if (!items.length) return;
+    const cols = SPALTEN[teil], [dx, dy] = RICHTUNG[e.key];
+    let i = cur < 0 ? 0 : cur + dx + dy * cols;
+    if (cur >= 0 && dx && i >= 0 && i < items.length && Math.floor(i / cols) !== Math.floor(cur / cols)) i = cur;
+    if (i < 0) i = 0; if (i >= items.length) i = items.length - 1;
+    items[i].focus && items[i].focus();
+  }
+});
 tippbar($("mackenZeile"), () => tascheAuf("psyche")); tippbar($("wahnZeile"), () => tascheAuf("psyche")); tippbar($("schwerZeile"), () => tascheAuf("koerper"));
 $("kErfolge").onclick = erfolgeZeigen; $("kChronik").onclick = zeigeChronik;
 

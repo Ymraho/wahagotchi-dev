@@ -1835,7 +1835,7 @@ function machen(tat, art, spruch, extra) {
   anzeigen();
   return e;
 }
-const knopf = (id, tat) => { $(id).onclick = () => lehre ? lehreTipp(id) : tat(); };       // im Lehrgang gilt nur der leuchtende Knopf
+const knopf = (id, tat) => { $(id).onclick = () => { if (lehre) return lehreTipp(id); if (["kFuettern", "kRaufen", "kSchlafen", "kSammeln", "kFlicken"].includes(id)) blattZu(); tat(); }; };   // Aktionen-Blatt schließt sich, damit die Figur frei ist       // im Lehrgang gilt nur der leuchtende Knopf
 knopf("kFuettern", () => machen(() => fuettern(st), "MAMPFEN"));
 knopf("kRaufen", () => machen(() => raufen(st), "KLOPPEN"));
 knopf("kSchlafen", () => machen(() => pennen(st)));

@@ -181,7 +181,7 @@ const NAMEN = {
     schwer:  "Ein Körperteil ist ab. Heilt nie, nur Ersatz hilft: „Ausrüstung“, dann „Körper“. Zu viele davon: tot.",
     leicht:  "Kratzer und Löcher. Klebeband oder Pennen heilt sie. Bei 3 bleibt er daheim.",
     xp:      "Erfahrung. Voll? Dann wartet das Rangduell um die nächste Stufe.",
-    macken:  "Bleibende Eigenheiten, gut oder schlecht. Antippen zeigt sie. Der Schrein nimmt sie weg.",
+    macken:  "Bleibende Eigenheiten, gut oder schlecht. Dieselbe Macke stapelt sich bis Stufe 3. Loswerden geht nicht. Antippen zeigt sie.",
     wahn:    "Wächst durch Narben, verlorene Körperteile, Macken und verdorbenes Zeug. Ab 50 redet er wirr, ab 80 öfter. Antippen zeigt, woher es kommt.",
   },
   kosten: { fuettern: "1 Gammel, füllt Wampe", raufen: "macht Bock, kostet Saft", schlafen: "füllt Saft, heilt", raus: "Beute, XP, Gefahr", wecken: "Schluss mit Pennen", zurueck: "bricht die Tour ab", grab: "neu anfangen" },
@@ -207,7 +207,7 @@ const NAMEN = {
     werkstatt: ["Hakenhand dran, passt schon! Blech is noch verbeult. Tipp auf „Werkstatt“, das kostet 5 Schrott."],
     erfolge:   ["Heile! Die Werkstatt macht auch Klebeband und presst aus drei gleichen Teilen ein besseres. Jetzt „Erfolge“."],
     mehr:      ["Über 100 Erfolge gibt's. Wer Krach macht, kriegt sie. Jetzt noch „Mehr“."],
-    mehrDrin:  ["Schrein: nimmt Macken weg. Chronik: seine letzten Touren. „Was is was?“ erklärt alles. WICHTIG: 1-mal die Woche „Exportieren“, sonst is bei Handy kaputt alles weg! Mach mit × zu."],
+    mehrDrin:  ["Schrein: Ahnen und Heiltrank. Chronik: seine letzten Touren. „Was is was?“ erklärt alles. WICHTIG: 1-mal die Woche „Exportieren“, sonst is bei Handy kaputt alles weg! Mach mit × zu."],
     xp:        ["Der Balken unterm Namen is XP. Is er voll, kommt das Rangduell: Holt der Boss aus, ducken. Versteckt er sich, brüllen. Steht er offen, draufhaun.", "Er will da Größte sein"],
     boss:      ["Da steht DA OFNKAISER. {name} will seinen Thron. Er is Stufe 1. Ganz schlechte Idee. Los!", "AUF IHN!"],
     platt:     ["Platt. Hat ein paar Minuten gelebt. War laut. So is die Welt hier: Jeder stirbt mal.", "Und jetzt?"],
@@ -436,7 +436,7 @@ const GRAFIK = {
   .tasten button, .reihe button, .stapel button { background: var(--niete) calc(100% - 3px) 3px / 9px 9px no-repeat, var(--niete) calc(100% - 3px) calc(100% - 3px) / 9px 9px no-repeat, linear-gradient(rgba(255, 255, 255, .05), rgba(0, 0, 0, .3)), url(grafik/rahmen.webp) center / 340px, #211b17; }
   button.haupt { background: var(--niete) 3px 3px / 9px 9px no-repeat, var(--niete) calc(100% - 3px) 3px / 9px 9px no-repeat, var(--niete) 3px calc(100% - 3px) / 9px 9px no-repeat, var(--niete) calc(100% - 3px) calc(100% - 3px) / 9px 9px no-repeat, repeating-linear-gradient(135deg, transparent 0 14px, rgba(90, 40, 5, .16) 14px 17px), linear-gradient(#dca544, #a06a17); }
   .tasten button { grid-template-columns: 34px 1fr; } .tasten .ico { width: 34px; height: 34px; } .wert .ico, .vorrat .ico { width: 24px; height: 24px; }
-  .kopf { grid-template-columns: minmax(0, 1fr) auto; } .kopf > svg { display: none; } .kopf h1 { min-width: 0; } .titelbild { width: 100%; max-width: 300px; aspect-ratio: 560 / 84; border: 0; outline: 0; background: none; }
+  .kopf { grid-template-columns: minmax(0, 1fr) auto; } .kopf > svg { display: none; } .kopf h1 { min-width: 0; } .titelbild { width: 100%; max-width: 300px; aspect-ratio: 640 / 96; border: 0; outline: 0; background: none; }
   .vorlesen { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
   dialog#tasche { border-image: none; border-width: .125em; border-color: #5a2015 #2a100a #1a0a07 #4a1b11; padding: 0; } .wert { box-shadow: none; }
   .tasten button:disabled, .reihe button:disabled, .stapel button:disabled { background: #120f0d; }
@@ -499,6 +499,7 @@ const GRAFIK = {
   .psyche { flex: 1 1 0; display: flex; flex-direction: column; justify-content: space-between; font-size: .9375em; } .psyche h3 { font: 700 1.25em/1.2 var(--laut); color: var(--wahn); }
   .quelle { display: flex; padding: .22em 0; border-bottom: 1px solid #2b2420; } .quelle span:first-child { flex: 1 1 0; } .quelle b, .quelle .matt { width: 4em; text-align: right; }
   #tasche .macke { display: block; width: 100%; height: 3.3em; text-align: left; border-left: .35em solid var(--wahn); padding: .2em .6em; } .macke b, .macke small { display: block; }
+  #tasche .mackenBlatt { height: 2.2em; font: 700 1.1em/1 var(--laut); color: var(--wahn); }
   .keineMacke { height: 3.3em; line-height: 3em; text-align: center; border: .125em dashed #51473e; color: var(--matt); }
 
   .duellknopf { font-family: var(--laut); font-size: 26px; line-height: 1; min-height: 54px; }
@@ -700,7 +701,7 @@ const GRAFIK = {
 
 <script>
 "use strict";
-const APP_VERSION = "0.12.0-dev";
+const APP_VERSION = "0.13.0-dev";
 
 // <REGELN> ------------------------------------------------------------
 // Grundregeln wie spiel.h in der Firmware. Abenteuer, Wunden, Tod, Werkstatt, Macken und
@@ -738,7 +739,7 @@ const TEILE = 8, OHR = 8;                 // Narbe 0 bis 7 je Körperteil, 8 = O
 const ERSATZ_KOSTEN = [0, 20, 50, 120, 250, 0];     // Stufe 5 kostet einen Reliktkern
 const ERSATZ_BONUS  = [0, 0, 1, 2, 4, 6];          // je Teil: + Sieg und - Gefahr
 const ERSATZ_SCHUTZ = [0, 0, 10, 20, 35, 100];     // Prozent: hält einen schweren Treffer aus
-const PREIS = { band: 10, blech: 5, flickwerk: 40, opfer: 25, trank: 150 };
+const PREIS = { band: 10, blech: 5, flickwerk: 40, trank: 150 };
 // Glaube: wächst durch Siege, sinkt mit der Zeit. Wer fest dran glaubt, braucht kaum Schrott.
 const GLAUBE_START = 20, GLAUBE_PRO_H = 1, GLAUBE_SIEG = [0, 6, 10, 18], GLAUBE_PLEITE = 8, GLAUBE_JE_AHNE = 5, GLAUBE_FARBE = 30;
 const GLAUBE_BAU = [0, 40, 55, 70, 90];             // Preis in Glaube je Ersatzstufe, dazu ein Viertel des Schrotts
@@ -833,10 +834,11 @@ function neuesSpiel(jetzt, name = 0) {
            z: Object.fromEntries(ZAEHLER.map(k => [k, 0])), stunden: Object.fromEntries(STUNDEN.map(k => [k, 0])),
            gegner: Array(15).fill(0), erfolge: [0, 0, 0, 0], chronik: [], ahnen: [] };
 }
-const hat = (s, t) => s.traits.includes(t);
+const MACKE_MAX = 3;                       // dieselbe Macke stapelt sich bis Stufe 3, verschiedene ohne Grenze. Verlieren kann man keine.
+const hat = (s, t) => s.traits.includes(t), mal = (s, t) => s.traits.reduce((n, x) => n + (x === t), 0);
 const verluste = s => s.koerper.filter(k => k === 1).length;
 const wundenGrenze = s => s.eisen ? 3 : 3 + s.rang;   // so viele schwere Wunden = Tod
-const saftMax = s => hat(s, TRAIT.FETT) ? 80 : 100;
+const saftMax = s => [100, 80, 75, 70][mal(s, TRAIT.FETT)];
 const bemalt = (s, f) => s.farbe === f && s.glaube >= GLAUBE_FARBE;     // Farbe wirkt nur, wenn er dran glaubt
 const glaubeBonus = s => s.glaube >= 80 ? 8 : s.glaube >= 50 ? 4 : 0;
 const beschaeftigt = s => s.schlaeft || s.auftragEnde || s.tot;
@@ -884,19 +886,19 @@ function wundeWeg(s) {
   if (!s.wunde) { s.infektion = 0; s.heilung = 0; if (s.z.warDrei) { s.z.warDrei = 0; s.z.vonDrei++; } }
 }
 function vergehen(s, h, boden) {          // boden > 0 heißt: Spieler war weg
-  s.satt = sinken(s.satt, HUNGER_PRO_H * (hat(s, TRAIT.STAHLMAGEN) ? 0.5 : 1) * h, boden);
-  s.laune = sinken(s.laune, LAUNE_PRO_H * (hat(s, TRAIT.RUHM) ? 1.5 : 1) * h, boden);
-  s.krawall = grenze(s.krawall + KRAWALL_PRO_H * (hat(s, TRAIT.ZAHN) ? 1.5 : 1) * h, 0, 100);
+  s.satt = sinken(s.satt, HUNGER_PRO_H * 0.5 ** mal(s, TRAIT.STAHLMAGEN) * h, boden);
+  s.laune = sinken(s.laune, LAUNE_PRO_H * 1.5 ** mal(s, TRAIT.RUHM) * h, boden);
+  s.krawall = grenze(s.krawall + KRAWALL_PRO_H * 1.5 ** mal(s, TRAIT.ZAHN) * h, 0, 100);
   s.glaube = sinken(s.glaube, GLAUBE_PRO_H * h, boden);
   s.stunden.blech = s.zustand > 90 ? s.stunden.blech + h : 0;
   if (s.schlaeft) {
     s.stunden.schlaf += h;
     if (s.wunde) {
-      const f = krempel(s, FLICKZEUG), je = hat(s, TRAIT.LUNGE) ? HEILEN_H - 1 : HEILEN_H;
-      s.heilung += h * (f ? 1.75 + f * 0.25 : 1) * (hat(s, TRAIT.EISENARM) ? 0.5 : 1);
+      const f = krempel(s, FLICKZEUG), je = HEILEN_H - mal(s, TRAIT.LUNGE);
+      s.heilung += h * (f ? 1.75 + f * 0.25 : 1) * 0.5 ** mal(s, TRAIT.EISENARM);
       while (s.wunde && s.heilung >= je) { s.heilung -= je; s.z.schlafgeheilt++; wundeWeg(s); }
     }
-    s.energie = grenze(s.energie + SCHLAF_PRO_H * (hat(s, TRAIT.WANDLER) ? 0.75 : 1) * h, 0, saftMax(s));
+    s.energie = grenze(s.energie + SCHLAF_PRO_H * 0.75 ** mal(s, TRAIT.WANDLER) * h, 0, saftMax(s));
     s.zustand = grenze(s.zustand + 5 * h, 0, 100);
     if (s.energie >= saftMax(s)) { s.schlaeft = 0; s.stunden.wach = 0; }
   } else { s.stunden.wach += h; s.energie = sinken(Math.min(s.energie, saftMax(s)), ENERGIE_PRO_H * h, boden); }
@@ -941,10 +943,10 @@ function stimmung(s) {
 function fuettern(s) {
   if (beschaeftigt(s)) return "GEHT_NICHT";
   if (s.satt > 90) return "SATT";
-  const viel = hat(s, TRAIT.FRESS), kosten = viel ? 2 : 1;
+  const viel = mal(s, TRAIT.FRESS), kosten = 1 + viel;
   if (s.futter < kosten) return "KEIN_FUTTER";
   s.futter -= kosten; s.xp += 2; tagPruefen(s); s.z.heuteMampf++;
-  s.satt = grenze(s.satt + (viel ? 30 : 20) * (s.koerper[6] === 1 ? 0.5 : 1), 0, 100);
+  s.satt = grenze(s.satt + (20 + viel * 10) * (s.koerper[6] === 1 ? 0.5 : 1), 0, 100);
   s.zustand = grenze(s.zustand + 5, 0, 100);
   return "OK";
 }
@@ -959,7 +961,7 @@ function raufen(s) {
 }
 function pennen(s) {                      // hinlegen oder wecken
   if (s.auftragEnde || s.tot) return "GEHT_NICHT";
-  if (s.schlaeft && hat(s, TRAIT.WANDLER) && !s.gerufen) { s.gerufen = 1; return "SCHLAEFT_WEITER"; }
+  if (s.schlaeft && (s.gerufen || 0) < mal(s, TRAIT.WANDLER)) { s.gerufen = (s.gerufen || 0) + 1; return "SCHLAEFT_WEITER"; }
   s.gerufen = 0;
   if (s.schlaeft) { s.schlaeft = 0; s.schlafBis = 0; s.z.geweckt++; s.stunden.wach = 0; }
   else { s.schlaeft = 1; s.z.seitSchlaf = 0; s.stunden.schlaf = 0; if (VORSCHAU) s.schlafBis = s.zeit + dauerSek(SCHLAF_SEKUNDEN); }
@@ -983,10 +985,10 @@ function sammelnFertig(s, jetzt, zufall) {   // zufall: 1 bis 2 (Futter und Schr
 const kopfSchutz = s => s.koerper[7] === 1 ? 0 : Math.round(dingBonus(ding(s, s.kopf)) / 2);
 const beinTempo = s => s.koerper[4] === 1 || s.koerper[5] === 1 ? 0 : Math.round(dingBonus(ding(s, s.beine)) / 2);
 // Jedes fehlende Bein und ein schiefer Fuß machen Touren 20 % länger
-const langsam = s => 1.2 ** ((s.koerper[4] === 1) + (s.koerper[5] === 1) + hat(s, TRAIT.FUSS)) * (bemalt(s, ROT) ? 0.85 : 1) * (1 - beinTempo(s) / 100);
+const langsam = s => 1.2 ** ((s.koerper[4] === 1) + (s.koerper[5] === 1) + mal(s, TRAIT.FUSS)) * (bemalt(s, ROT) ? 0.85 : 1) * (1 - beinTempo(s) / 100);
 const auftragDauer = (s, art) => Math.trunc(dauerSek(art ? ABENTEUER[art].min * 60 * langsam(s) : SAMMELN_SEKUNDEN) / ZEITRAFFER) || 1;
-const saftNoetig = (s, art) => Math.max(ABENTEUER[art].saft, hat(s, TRAIT.PFLEGE) ? 50 : 0);
-const saftKosten = (s, art) => Math.trunc(ABENTEUER[art].kosten * (hat(s, TRAIT.KNOCHEN) ? 1.2 : 1));
+const saftNoetig = (s, art) => Math.max(ABENTEUER[art].saft, saftKosten(s, art), [0, 50, 60, 70][mal(s, TRAIT.PFLEGE)]);
+const saftKosten = (s, art) => Math.trunc(ABENTEUER[art].kosten * (1 + mal(s, TRAIT.KNOCHEN) * 0.2));
 function losschicken(s, art, jetzt) {
   if (beschaeftigt(s)) return "GEHT_NICHT";
   if (s.wunde >= 3 || s.zustand < 25) return "ZU_KAPUTT";
@@ -1006,15 +1008,15 @@ function chancen(s, art) {
   const augen = (k[0] === 1) + (k[1] === 1), bonus = k.reduce((x, v) => x + (v > 1 ? ERSATZ_BONUS[v - 1] : 0), 0);
   const waffe = k[3] === 1 ? null : ding(s, s.waffe), panzer = k[2] === 1 ? null : ding(s, s.panzer);   // Arm ab = Platz nutzlos
   const sieg = a.sieg + n * 4 + dingBonus(waffe) + bonus + Math.min(10, s.ahnen.length) + glaubeBonus(s) - augen * 10
-    + (hat(s, TRAIT.BRUMM) ? 5 : 0) + (hat(s, TRAIT.EISENARM) && waffe ? 10 : 0) - (hat(s, TRAIT.ZAHN) ? 5 : 0)
-    + (hat(s, TRAIT.MUTIG) ? 10 : 0) - (hat(s, TRAIT.ANGST) ? 10 : 0) - (hat(s, TRAIT.PARANOID) && !s.verband ? 10 : 0);
+    + mal(s, TRAIT.BRUMM) * 5 + (waffe ? mal(s, TRAIT.EISENARM) * 10 : 0) - mal(s, TRAIT.ZAHN) * 5
+    + mal(s, TRAIT.MUTIG) * 10 - mal(s, TRAIT.ANGST) * 10 - (s.verband ? 0 : mal(s, TRAIT.PARANOID) * 10);
   const gefahr = a.gefahr - n * 3 - dingBonus(panzer) - bonus + s.wunde * 10 + augen * 5 - (bemalt(s, SCHWARZ) ? 5 : 0)
-    + (hat(s, TRAIT.BRUMM) ? 10 : 0) + (hat(s, TRAIT.MUTIG) ? 10 : 0) - (hat(s, TRAIT.KNOCHEN) ? 10 : 0);
+    + mal(s, TRAIT.BRUMM) * 10 + mal(s, TRAIT.MUTIG) * 10 - mal(s, TRAIT.KNOCHEN) * 10;
   const c = { sieg: grenze(sieg, 20, 95), gefahr: grenze(gefahr, 5, 90), schwer: Math.max(3, a.schwer + s.wunde * 5 - (bemalt(s, LILA) ? 10 : 0) - kopfSchutz(s)) };
   c.verlust = Math.round((c.sieg * c.gefahr + (100 - c.sieg) * Math.min(100, c.gefahr + 20)) * c.schwer / 10000);   // Gesamtchance
   return c;
 }
-function traitDazu(s, t) { if (!t || s.traits.length >= 2 || hat(s, t)) return 0; s.traits.push(t); return t; }
+function traitDazu(s, t) { if (!t || mal(s, t) >= MACKE_MAX) return 0; s.traits.push(t); return t; }
 function wuerfel(saat) { return n => { saat ^= saat << 13; saat ^= saat >>> 17; saat ^= saat << 5; return (saat >>> 0) % n; }; }
 // saat: Zufallszahl ungleich 0. Gleiche Saat ergibt gleiches Ergebnis (wichtig für Tests und Firmware).
 function abenteuerFertig(s, jetzt, saat) {
@@ -1026,15 +1028,15 @@ function abenteuerFertig(s, jetzt, saat) {
               vorWunde: s.wunde, chance: c.sieg, waffe: s.koerper[3] === 1 ? null : ding(s, s.waffe), panzer: !!s.panzer && s.koerper[2] !== 1,
               alle: !!(s.waffe && s.panzer && s.krempel), narbeVor: s.narben, folgeVor: z.folge, wiederDa: z.folge === 0 && z.pleiten > 0 };
   if (s.rache && Math.trunc((s.rache - 1) / 5) + 1 === art && wurf(100) < 50) { b.rache = true; b.gegner = (s.rache - 1) % 5; b.chance -= 5; }
-  if (hat(s, TRAIT.KOMISCH)) b.chance += wurf(21) - 10;
+  if (hat(s, TRAIT.KOMISCH)) { const q = mal(s, TRAIT.KOMISCH) * 10; b.chance += wurf(q * 2 + 1) - q; }
   b.sieg = wurf(100) < b.chance;
   const wer = (art - 1) * 5 + b.gegner;
 
   // Beute
   let xp = b.sieg ? a.xp : a.xp / 3;
-  const t = krempel(s, TROETE), f = krempel(s, TASCHE), k = krempel(s, KNOCHEN), beute = (hat(s, TRAIT.FUSS) ? 1.1 : 1) * (bemalt(s, GELB) ? 1.2 : 1), gluck = bemalt(s, BLAU) ? 10 : 0;
+  const t = krempel(s, TROETE), f = krempel(s, TASCHE), k = krempel(s, KNOCHEN), beute = (1 + mal(s, TRAIT.FUSS) * 0.1) * (bemalt(s, GELB) ? 1.2 : 1), gluck = bemalt(s, BLAU) ? 10 : 0;
   if (t) xp *= 1.15 + t * 0.05;
-  if (hat(s, TRAIT.RUHM)) xp *= 1.15;
+  xp *= 1 + mal(s, TRAIT.RUHM) * 0.15;
   if (s.eisen) xp *= 1.25;
   if (b.rache && b.sieg) xp *= 1.5;
   if (s.koerper[7] === 1) xp *= 0.8;
@@ -1071,11 +1073,11 @@ function abenteuerFertig(s, jetzt, saat) {
       if (art === 2 && b.wunde && !s.infektion && wurf(100) < 50) { s.infektion = INFEKTION_H; b.infiziert = true; }
       if (!(s.narben >>> OHR & 1) && wurf(100) < a.ohr) { s.narben |= 1 << OHR; b.ohr = true; }
     }
-    s.zustand = grenze(s.zustand - (hat(s, TRAIT.FETT) ? 5 : 15) * (b.schwer ? 2 : b.wunde), 0, 100);
+    s.zustand = grenze(s.zustand - [15, 5, 3, 1][mal(s, TRAIT.FETT)] * (b.schwer ? 2 : b.wunde), 0, 100);
   }
   s.wunde += b.wunde; s.xp += b.xp; s.futter += b.gammel; s.verband += b.verband; s.schrott += b.schrott;
   s.auftragEnde = 0; s.auftragArt = 0;
-  if (hat(s, TRAIT.MAUL)) { if (b.sieg) s.krawall = grenze(s.krawall + 20, 0, 100); else s.laune = grenze(s.laune - 20, 0, 100); }
+  if (hat(s, TRAIT.MAUL)) { if (b.sieg) s.krawall = grenze(s.krawall + 20 * mal(s, TRAIT.MAUL), 0, 100); else s.laune = grenze(s.laune - 20 * mal(s, TRAIT.MAUL), 0, 100); }
 
   b.glaube = b.sieg ? GLAUBE_SIEG[art] * (b.rache ? 1.5 : 1) : -GLAUBE_PLEITE;
   s.glaube = grenze(s.glaube + b.glaube, 0, 100);
@@ -1122,7 +1124,7 @@ function flicken(s) {
   if (s.auftragEnde || s.tot || !s.wunde) return "GEHT_NICHT";
   if (!s.verband) return "KEIN_BAND";
   s.verband--; s.z.geflickt++; s.z.seitFlicken = 0; s.infektion = 0; s.heilung = 0;
-  wundeWeg(s); if (s.wunde && hat(s, TRAIT.PFLEGE)) wundeWeg(s);
+  wundeWeg(s); for (let i = mal(s, TRAIT.PFLEGE); i && s.wunde; i--) wundeWeg(s);
   s.zustand = grenze(s.zustand + 15, 0, 100);
   return "OK";
 }
@@ -1175,10 +1177,6 @@ function bandBauen(s) { const e = zahlen(s, PREIS.band); if (e === "OK") s.verba
 function blechFlicken(s) {
   if (s.zustand >= 100) return "GEHT_NICHT";
   const e = zahlen(s, PREIS.blech); if (e === "OK") s.zustand = grenze(s.zustand + 25, 0, 100); return e;
-}
-function opfern(s, t) {                   // Schrott in den Schrein, Eigenheit weg
-  if (!hat(s, t)) return "GEHT_NICHT";
-  const e = zahlen(s, PREIS.opfer); if (e === "OK") s.traits = s.traits.filter(x => x !== t); return e;
 }
 function trankKaufen(s) {                 // nur Eisenmodus, einmal je Kreatur
   if (!s.eisen || s.trank) return "GEHT_NICHT";
@@ -1299,7 +1297,7 @@ function erfolgePruefen(s, b, u) {
 
 // <FORMAT> ------------------------------------------------------------
 // Spielstand-Datei, Version 7 (liest auch Version 1 bis 6). Beschreibung: SPIELSTAND.md
-const FORMAT = "krawallgotchi", FORMAT_VERSION = 8;
+const FORMAT = "krawallgotchi", FORMAT_VERSION = 9;
 const FELDER_V1 = ["version", "fraktion", "nummer", "zeit", "auftragRest", "xp", "futter",
                 "satt", "energie", "laune", "zustand", "krawall", "schlaeft"];
 const FELDER_V2 = [...FELDER_V1, "auftragArt", "wunde", "heilung", "narben", "verband", "besitz", "waffe", "panzer", "krempel"];
@@ -1315,7 +1313,7 @@ const OBERGRENZE = { version: 1e6, fraktion: 2, nummer: VIEL, zeit: VIEL, auftra
                      auftragArt: 3, wunde: 3, heilung: HEILEN_H * 100, narben: 7, verband: VIEL, besitz: 4095, waffe: 4, panzer: 8, krempel: 12 };
 const OBERGRENZE_V3 = { ...OBERGRENZE, auftragRest: REST_MAX, narben: 511, waffe: 72, panzer: 72, krempel: FLICKWERK, kopf: 113, beine: 113,
                      name: 1e6, geburt: VIEL, eisen: 1, trank: 2, tot: 1, schrott: VIEL, kerne: VIEL, rache: 15, infektion: INFEKTION_H * 100, glaube: 10000, farbe: 5, rang: 5, wut: 5 };
-const LISTE = { stadt:[stadtKeys.length,VIEL], koerper: [TEILE, 6], dinge: [60, VIEL], ruest: [40, VIEL], verdorben: [12, 5], flickwerk: [3, 12], traits: [-2, 18], z: [ZAEHLER.length, VIEL],   // Länge (minus = höchstens), Höchstwert
+const LISTE = { stadt:[stadtKeys.length,VIEL], koerper: [TEILE, 6], dinge: [60, VIEL], ruest: [40, VIEL], verdorben: [12, 5], flickwerk: [3, 12], traits: [-54, 18], z: [ZAEHLER.length, VIEL],   // Länge (minus = höchstens), Höchstwert
                 stunden: [STUNDEN.length, VIEL], gegner: [15, VIEL], erfolge: [4, 67108863], chronik: [-30 * EINTRAG, VIEL], ahnen: [-30 * GRAB, VIEL] };
 const felder = d => d.version === 1 ? FELDER_V1 : d.version === 2 ? FELDER_V2 : d.version === 3 ? FELDER_V3 : d.version === 4 ? FELDER_V4 : d.version === 5 ? FELDER_V5 : d.version===6 ? FELDER_V6 : FELDER;
 function pruefsumme(d) {   // FNV-1a, 32 Bit, über "feld=zahl;" in fester Reihenfolge, Listen mit Komma
@@ -1397,7 +1395,7 @@ function auspacken(text) {
   if(VORSCHAU&&s.schlaeft)s.schlafBis=s.zeit+3;
   const [fa, fb, fr] = s.flickwerk;
   if (fr ? !(fa >= 9 && fa < fb && fr <= 5) : fa || fb) kaputt("flickwerk");
-  if (s.traits.includes(0) || (s.traits.length === 2 && s.traits[0] === s.traits[1])) kaputt("traits");
+  if (s.traits.includes(0) || s.traits.some(t => mal(s, t) > MACKE_MAX)) kaputt("traits");
   if (s.chronik.some(e => e[1] < 1 || e[1] > 3 || e[2] > 4 || e[6] > 8 || e[7] > 113)) kaputt("chronik");
   if (s.ahnen.some(a => a[1] > 5 || a[3] < 1 || a[3] > 3 || a[4] > 4 || a[7] < 1 || a[7] > 18)) kaputt("ahnen");
   if (s.tot && !s.ahnen.length) kaputt("tot");
@@ -1421,15 +1419,15 @@ const BAU = [
   { r: 43, cy:  86, sb: 90, sy: 116, hb: 48, hy: 188, fx: 118, fy: 180, fr: 27, ad: 35, ar: 74, wr: 64, bx: 36, bd: 36, kn: 216, sw: 0.84, kb: 1.18, ohr: 1.18, aug: 0.8,  hau: 1.45 },
   { r: 43, cy:  82, sb: 106, sy: 104, hb: 76, hy: 190, fx: 136, fy: 178, fr: 32, ad: 40, ar: 84, wr: 64, bx: 46, bd: 48, kn: 214, sw: 0.84, kb: 1.24, ohr: 1.12, aug: 0.74, hau: 1.7 },
 ];
-const HAUT = [["#bf6f3a", "#8a4420", "#e09a5c"], ["#b5602c", "#7d3817", "#d98548"], ["#a5461e", "#6f2b12", "#cf6a30"],
-              ["#96401d", "#612610", "#bf5d2a"], ["#84371a", "#54200e", "#ab5026"], ["#74301a", "#48190c", "#9c4722"]];   // Haut, Schatten, Licht: wird mit dem Alter dunkler
+const HAUT = [["#a3b13c", "#6d7a24", "#c6d262"], ["#58a53a", "#356f22", "#83cc5c"], ["#6b963a", "#445f22", "#93bb58"],
+              ["#6a8a36", "#43591f", "#8fae52"], ["#567537", "#354b20", "#789a50"], ["#476a30", "#2a431b", "#688b48"]];   // Haut, Schatten, Licht: wird mit dem Alter dunkler
 const FARBEN = [null, "#dc2814", "#3f7fd0", "#f0b429", "#0a0605", "#8d4fc4"];
 const bau = (n, fort) => { const B = {}, w = n < 5 ? (fort || 0) * 0.3 : 0; for (const k in BAU[n]) B[k] = BAU[n][k] + ((BAU[n + 1] || BAU[n])[k] - BAU[n][k]) * w; return B; };
 // zeug: {waffe 1-4, panzer 5-8, krempel 9-12, kopf 13-16, beine 17-20, narben, wunde, koerper, infektion, farbe 0-5, fort 0-1}. Jede Ebene kann durch ein Bild ersetzt werden.
 // Pixelbilder der Orks aus grafik/orks.webp. orkTeile: [x, y, Breite, Höhe] im Bogen, 2 Bildpunkte = 1 Einheit.
 // orkMass: Maße je Rang, gemessen von der Fußmitte (0, 0), nach oben negativ. Erzeugt mit bau.py.
-const orkTeile = {"k6r":[0,0,361,396],"k5r":[363,0,297,360],"grab":[662,0,440,307],"k4r":[1104,0,253,306],"waffe-2":[0,398,88,280],"waffe-3":[90,398,99,280],"waffe-4":[191,398,132,280],"k3r":[325,398,208,275],"k5al":[535,398,100,275],"k5an":[637,398,98,273],"k4al":[737,398,87,242],"k4an":[826,398,86,242],"k2r":[914,398,111,233],"ersatz-arm-1":[1027,398,59,230],"ersatz-arm-2":[1088,398,82,230],"ersatz-arm-3":[1172,398,125,230],"ersatz-arm-4":[0,680,136,230],"ersatz-arm-5":[138,680,71,230],"waffe-1":[211,680,100,220],"k3al":[313,680,71,183],"k3an":[386,680,71,183],"k1r":[459,680,115,179],"k6al":[576,680,95,165],"k6an":[673,680,96,165],"k6bl":[771,680,94,131],"k6bn":[867,680,94,131],"panzer-1":[963,680,130,130],"panzer-2":[1095,680,133,130],"panzer-3":[1230,680,103,130],"panzer-4":[0,912,111,130],"ersatz-bein-1":[113,912,37,130],"ersatz-bein-2":[152,912,25,130],"ersatz-bein-3":[179,912,62,130],"ersatz-bein-4":[243,912,40,130],"ersatz-bein-5":[285,912,39,130],"sack":[326,912,107,130],"k2al":[435,912,38,129],"k2an":[475,912,32,127],"beine-3":[509,912,96,120],"k5bl":[607,912,88,116],"k5bn":[697,912,86,116],"kopf-4":[785,912,96,114],"beine-2":[883,912,96,109],"beine-4":[981,912,96,107],"ersatz-kiefer-4":[1079,912,84,106],"kopf-3":[1165,912,110,103],"ersatz-kiefer-3":[1277,912,84,99],"kopf-1":[0,1044,80,94],"k1al":[82,1044,24,90],"k1an":[108,1044,22,88],"kopf-2":[132,1044,130,87],"warn":[264,1044,91,84],"glut":[357,1044,59,84],"ersatz-kiefer-5":[418,1044,84,83],"ersatz-kiefer-1":[504,1044,84,81],"ersatz-kiefer-2":[590,1044,84,80],"k4bl":[676,1044,74,76],"k4bn":[752,1044,74,76],"m4":[828,1044,89,76],"beine-1":[919,1044,96,75],"ersatz-schaedel-3":[1017,1044,90,75],"stumpf":[1109,1044,64,73],"krempel-1":[1175,1044,19,70],"krempel-2":[1196,1044,81,70],"krempel-3":[1279,1044,81,70],"krempel-4":[0,1140,73,70],"m3":[75,1140,53,68],"k3bl":[130,1140,77,66],"k3bn":[209,1140,77,66],"m2":[288,1140,69,62],"ersatz-schaedel-4":[359,1140,90,61],"ersatz-schaedel-2":[451,1140,90,60],"flicken":[543,1140,60,59],"ersatz-schaedel-5":[605,1140,90,58],"zÄ":[697,1140,41,55],"zÖ":[740,1140,39,55],"zÜ":[781,1140,37,55],"pflaster":[820,1140,52,53],"k2bl":[874,1140,37,52],"k2bn":[913,1140,36,52],"ersatz-auge-1":[951,1140,52,52],"ersatz-auge-2":[1005,1140,53,52],"ersatz-auge-3":[1060,1140,54,52],"ersatz-auge-4":[1116,1140,52,52],"ersatz-auge-5":[1170,1140,52,52],"m1":[1224,1140,42,50],"ersatz-schaedel-1":[1268,1140,90,49],"zQ":[0,1212,39,48],"k1o":[41,1212,53,45],"z&":[96,1212,39,45],"zA":[137,1212,41,44],"zB":[180,1212,34,44],"zC":[216,1212,35,44],"zD":[253,1212,36,44],"zE":[291,1212,34,44],"zF":[327,1212,32,44],"zG":[361,1212,33,44],"zH":[396,1212,38,44],"zI":[436,1212,15,44],"zJ":[453,1212,34,44],"zK":[489,1212,38,44],"zM":[529,1212,50,44],"zN":[581,1212,39,44],"zO":[622,1212,39,44],"zP":[663,1212,33,44],"zR":[698,1212,36,44],"zT":[736,1212,39,44],"zU":[777,1212,37,44],"zV":[816,1212,37,44],"zW":[855,1212,48,44],"zX":[905,1212,35,44],"zY":[942,1212,38,44],"zZ":[982,1212,36,44],"z!":[1020,1212,13,44],"z0":[1035,1212,33,44],"z1":[1070,1212,21,44],"z2":[1093,1212,32,44],"z3":[1127,1212,32,44],"z4":[1161,1212,35,44],"z5":[1198,1212,32,44],"z6":[1232,1212,29,44],"z7":[1263,1212,31,44],"z8":[1296,1212,30,44],"z9":[1328,1212,30,44],"z?":[1360,1212,29,44],"zL":[0,1262,32,44],"zS":[34,1262,33,44],"z-":[69,1262,20,44],"z.":[91,1262,12,44],"k2o":[105,1262,25,43],"binde":[132,1262,110,42],"k1bl":[244,1262,30,40],"k1bn":[276,1262,29,40],"m0":[307,1262,31,34],"k6j":[340,1262,51,33],"k5j":[393,1262,54,31],"k4j":[449,1262,52,30],"k3j":[503,1262,41,23],"k2j":[546,1262,46,16],"k1j":[594,1262,40,11]};
-const orkMass = [{"t":{"r":[-40.5,-100.0],"al":[-24.2,-68.4],"bl":[-20.5,-19.8],"an":[12.6,-67.6],"bn":[5.4,-19.8],"o":[13.8,-100.0],"j":[-9.9,-76.7]},"auge":[8.7,-84.5,3.7],"kiefer":[10.1,-73.9,2.9],"kopf":[13.8,-98.8],"schulter":[15.4,-63.6],"faust":[19.9,-28.6,4.2],"knie":[9.5,-17.5],"huefte":[11.9,-37.1],"fuss":[13.8,7.2],"brust":[8.0,-57.0],"arm":4.2,"hinten":0},{"t":{"r":[-28.9,-138.4],"al":[-39.3,-101.5],"bl":[-25.4,-25.3],"an":[20.8,-100.4],"bn":[4.9,-25.3],"o":[13.0,-134.6],"j":[-11.3,-110.3]},"auge":[9.0,-120.6,4.9],"kiefer":[11.3,-106.3,4.1],"kopf":[12.4,-138.0],"schulter":[24.9,-92.4],"faust":[33.2,-42.6,5.7],"knie":[13.2,-21.9],"huefte":[20.7,-57.7],"fuss":[16.2,8.7],"brust":[7.5,-78.4],"arm":6.4,"hinten":0},{"t":{"r":[-51.9,-166.2],"al":[-62.2,-140.5],"bl":[-51.5,-32.2],"an":[26.8,-140.3],"bn":[12.9,-32.2],"j":[-10.1,-140.5]},"auge":[6.2,-151.2,2.2],"kiefer":[10.2,-134.9,5.7],"kopf":[11.3,-165.8],"schulter":[42.5,-122.6],"faust":[49.8,-57.5,8.8],"knie":[32.9,-28.9],"huefte":[24.9,-75.8],"fuss":[35.9,14.6],"brust":[16.5,-113.5],"arm":12.4,"hinten":0},{"t":{"r":[-63.3,-186.3],"al":[-81.6,-162.3],"bl":[-50.5,-37.5],"an":[38.5,-162.3],"bn":[13.7,-37.5],"j":[-12.8,-154.6]},"auge":[7.0,-168.7,2.3],"kiefer":[13.0,-147.3,7.5],"kopf":[14.0,-185.9],"schulter":[50.3,-137.5],"faust":[65.2,-51.3,11.2],"knie":[30.8,-33.6],"huefte":[44.3,-66.2],"fuss":[33.6,17.2],"brust":[25.6,-114.2],"arm":15.8,"hinten":0},{"t":{"r":[-74.1,-204.3],"al":[-91.8,-178.0],"bl":[-59.5,-57.1],"an":[42.0,-176.9],"bn":[15.7,-57.1],"j":[-13.4,-170.6]},"auge":[7.8,-185.4,2.9],"kiefer":[13.7,-163.0,7.8],"kopf":[15.6,-205.0],"schulter":[59.5,-155.2],"faust":[69.8,-53.7,13.2],"knie":[36.6,-52.7],"huefte":[41.5,-86.9],"fuss":[40.0,19.5],"brust":[24.4,-136.6],"arm":17.6,"hinten":0,"rohr":[[-31.7,-200.1],[30.7,-200.1]]},{"t":{"r":[-90.1,-218.5],"al":[-93.4,-130.9],"bl":[-63.9,-65.1],"an":[45.9,-130.9],"bn":[16.9,-65.1],"j":[-12.6,-174.5]},"auge":[7.5,-186.4,2.8],"kiefer":[12.6,-166.4,8.4],"kopf":[13.0,-205.0],"schulter":[59.6,-141.2],"faust":[69.9,-58.2,11.2],"knie":[42.9,-61.0],"huefte":[37.3,-89.9],"fuss":[41.9,21.0],"brust":[18.6,-144.5],"arm":12.1,"hinten":1,"rohr":[[-34.0,-218.1],[-17.7,-218.1],[18.6,-218.1],[33.6,-218.1]]}];
+const orkTeile = {"k6r":[0,0,330,395],"k4r":[332,0,253,345],"k5r":[587,0,297,333],"grab":[886,0,440,307],"k6al":[0,397,112,294],"k6an":[114,397,110,294],"waffe-2":[226,397,88,280],"waffe-3":[316,397,99,280],"waffe-4":[417,397,132,280],"k3r":[551,397,208,275],"k5al":[761,397,100,270],"k5an":[863,397,98,269],"k4al":[963,397,87,242],"k4an":[1052,397,86,242],"k2r":[1140,397,111,233],"ersatz-arm-1":[1253,397,59,230],"ersatz-arm-2":[1314,397,82,230],"ersatz-arm-3":[0,693,125,230],"ersatz-arm-4":[127,693,136,230],"ersatz-arm-5":[265,693,71,230],"waffe-1":[338,693,100,220],"k3an":[440,693,71,184],"k3al":[513,693,71,183],"k1r":[586,693,116,179],"panzer-1":[704,693,130,130],"panzer-2":[836,693,133,130],"panzer-3":[971,693,103,130],"panzer-4":[1076,693,111,130],"ersatz-bein-1":[1189,693,37,130],"ersatz-bein-2":[1228,693,25,130],"ersatz-bein-3":[1255,693,62,130],"ersatz-bein-4":[1319,693,40,130],"ersatz-bein-5":[0,925,39,130],"sack":[41,925,107,130],"k2al":[150,925,38,125],"k6bl":[190,925,92,122],"k6bn":[284,925,90,122],"k2an":[376,925,32,120],"beine-3":[410,925,96,120],"k5bl":[508,925,90,117],"k5bn":[600,925,89,117],"kopf-4":[691,925,96,114],"beine-2":[789,925,96,109],"beine-4":[887,925,96,107],"ersatz-kiefer-4":[985,925,84,106],"kopf-3":[1071,925,110,103],"ersatz-kiefer-3":[1183,925,84,99],"kopf-1":[1269,925,80,94],"k1al":[1351,925,24,90],"k1an":[0,1057,22,89],"kopf-2":[24,1057,130,87],"warn":[156,1057,91,84],"glut":[249,1057,59,84],"ersatz-kiefer-5":[310,1057,84,83],"ersatz-kiefer-1":[396,1057,84,81],"ersatz-kiefer-2":[482,1057,84,80],"zÄ":[568,1057,36,79],"zÖ":[606,1057,55,79],"zÜ":[663,1057,45,79],"m4":[710,1057,89,76],"beine-1":[801,1057,96,75],"ersatz-schaedel-3":[899,1057,90,75],"stumpf":[991,1057,64,73],"krempel-1":[1057,1057,19,70],"krempel-2":[1078,1057,81,70],"krempel-3":[1161,1057,81,70],"krempel-4":[1244,1057,73,70],"m3":[1319,1057,53,68],"k3bl":[0,1148,76,67],"k3bn":[78,1148,75,67],"zA":[155,1148,36,64],"zB":[193,1148,34,64],"zC":[229,1148,32,64],"zD":[263,1148,36,64],"zE":[301,1148,31,64],"zF":[334,1148,31,64],"zG":[367,1148,34,64],"zH":[403,1148,33,64],"zI":[438,1148,19,64],"zJ":[459,1148,31,64],"zK":[492,1148,32,64],"zM":[526,1148,41,64],"zY":[569,1148,36,64],"zN":[607,1148,31,64],"zO":[640,1148,55,64],"zP":[697,1148,35,64],"zQ":[734,1148,44,64],"zR":[780,1148,29,64],"zS":[811,1148,31,64],"zT":[844,1148,35,64],"zU":[881,1148,45,64],"zV":[928,1148,51,64],"zW":[981,1148,63,64],"zX":[1046,1148,43,64],"zZ":[1091,1148,48,64],"z!":[1141,1148,19,64],"z?":[1162,1148,35,64],"zA2":[1199,1148,49,64],"zE2":[1250,1148,38,64],"zI2":[1290,1148,15,64],"zN2":[1307,1148,38,64],"zR2":[1347,1148,37,64],"zS2":[0,1217,35,64],"zO2":[37,1217,59,64],"zU2":[98,1217,45,64],"zD2":[145,1217,42,64],"zL":[189,1217,35,64],"zG2":[226,1217,45,64],"zG3":[273,1217,40,64],"z0":[315,1217,43,64],"z1":[360,1217,31,64],"z3":[393,1217,38,64],"z4":[433,1217,46,64],"z5":[481,1217,42,64],"z6":[525,1217,42,64],"z7":[569,1217,55,64],"z8":[626,1217,43,64],"z9":[671,1217,43,64],"z&":[716,1217,51,64],"z2":[769,1217,44,64],"zT2":[815,1217,46,64],"zT3":[863,1217,48,64],"zH2":[913,1217,44,64],"zC2":[959,1217,45,64],"zM2":[1006,1217,51,64],"zK2":[1059,1217,48,64],"zB2":[1109,1217,41,64],"zL2":[1152,1217,47,64],"z-":[1201,1217,30,64],"z.":[1233,1217,18,64],"m2":[1253,1217,69,62],"ersatz-schaedel-4":[0,1283,90,61],"k4bl":[92,1283,70,60],"k4bn":[164,1283,69,60],"ersatz-schaedel-2":[235,1283,90,60],"flicken":[327,1283,60,59],"ersatz-schaedel-5":[389,1283,90,58],"pflaster":[481,1283,52,53],"k2bl":[535,1283,37,52],"k2bn":[574,1283,36,52],"ersatz-auge-1":[612,1283,52,52],"ersatz-auge-2":[666,1283,53,52],"ersatz-auge-3":[721,1283,54,52],"ersatz-auge-4":[777,1283,52,52],"ersatz-auge-5":[831,1283,52,52],"m1":[885,1283,42,50],"ersatz-schaedel-1":[929,1283,90,49],"k1o":[1021,1283,53,45],"k2o":[1076,1283,25,43],"binde":[1103,1283,110,42],"k1bl":[1215,1283,30,40],"k1bn":[1247,1283,29,40],"m0":[1278,1283,31,34],"k6j":[1311,1283,57,33],"k5j":[0,1346,54,31],"k4j":[56,1346,52,30],"k3j":[110,1346,41,23],"k2j":[153,1346,46,16],"k1j":[201,1346,40,11]};
+const orkMass = [{"t":{"r":[-40.7,-100.0],"al":[-24.2,-68.4],"bl":[-20.5,-19.8],"an":[12.6,-67.7],"bn":[5.4,-19.8],"o":[13.8,-100.0],"j":[-9.9,-76.7]},"auge":[8.7,-84.5,3.7],"kiefer":[10.1,-73.9,2.9],"kopf":[13.8,-98.8],"schulter":[15.4,-63.6],"faust":[19.9,-28.6,4.2],"knie":[9.5,-17.5],"huefte":[11.9,-37.1],"fuss":[13.8,7.2],"brust":[8.0,-57.0],"arm":4.2,"hinten":0},{"t":{"r":[-28.9,-138.4],"al":[-39.3,-99.3],"bl":[-25.4,-25.3],"an":[20.8,-97.0],"bn":[4.9,-25.3],"o":[13.0,-134.6],"j":[-11.3,-110.3]},"auge":[9.0,-120.6,4.9],"kiefer":[11.3,-106.3,4.1],"kopf":[12.4,-138.0],"schulter":[24.9,-92.4],"faust":[33.2,-42.6,5.7],"knie":[13.2,-21.9],"huefte":[20.7,-57.7],"fuss":[16.2,8.7],"brust":[7.5,-78.4],"arm":6.4,"hinten":0},{"t":{"r":[-51.9,-166.2],"al":[-62.2,-140.5],"bl":[-50.6,-32.2],"an":[26.8,-140.7],"bn":[12.9,-32.2],"j":[-10.1,-140.5]},"auge":[6.2,-151.2,2.2],"kiefer":[10.2,-134.9,5.7],"kopf":[11.3,-165.8],"schulter":[42.5,-122.6],"faust":[49.8,-57.5,8.8],"knie":[32.9,-28.9],"huefte":[24.9,-75.8],"fuss":[35.9,14.6],"brust":[16.5,-113.5],"arm":12.4,"hinten":0},{"t":{"r":[-63.3,-186.3],"al":[-81.6,-162.3],"bl":[-50.8,-29.3],"an":[38.5,-162.3],"bn":[16.1,-29.3],"j":[-12.8,-154.6]},"auge":[7.0,-168.7,2.3],"kiefer":[13.0,-147.3,7.5],"kopf":[14.0,-185.9],"schulter":[50.3,-137.5],"faust":[65.2,-51.3,11.2],"knie":[30.8,-25.2],"huefte":[44.3,-66.2],"fuss":[33.6,17.2],"brust":[25.6,-114.2],"arm":15.8,"hinten":0},{"t":{"r":[-74.1,-204.3],"al":[-91.5,-175.5],"bl":[-59.8,-57.1],"an":[42.0,-175.2],"bn":[14.9,-57.1],"j":[-13.4,-170.6]},"auge":[7.8,-185.4,2.9],"kiefer":[13.7,-163.0,7.8],"kopf":[15.6,-205.0],"schulter":[59.5,-155.2],"faust":[69.8,-53.7,13.2],"knie":[36.6,-52.7],"huefte":[41.5,-86.9],"fuss":[40.0,19.5],"brust":[24.4,-136.6],"arm":17.6,"hinten":0},{"t":{"r":[-82.4,-214.9],"al":[-103.2,-188.7],"bl":[-64.3,-59.2],"an":[47.7,-188.7],"bn":[18.7,-59.2],"j":[-14.2,-179.0]},"auge":[8.2,-194.2,3.1],"kiefer":[14.4,-171.0,8.2],"kopf":[16.5,-215.3],"schulter":[67.0,-162.7],"faust":[82.4,-55.6,13.9],"knie":[38.6,-54.6],"huefte":[43.8,-86.5],"fuss":[42.2,20.6],"brust":[25.8,-143.2],"arm":19.6,"hinten":0}];
 const orkBlatt = {};
 function orkLaden() {
   for (const n of ["orks", "grund"]) { const b = orkBlatt[n] = document.createElement("img"); b.onload = () => { b.da = true; if (b.fertig) b.fertig(); }; b.src = "grafik/" + n + ".webp"; }
@@ -1453,7 +1451,7 @@ function orkFigur(g, s, n, ms, akt, auftrag, zeug, nurErsatz) {
   const X = x => cx + x * k, U = y => 248 + y * k + hub, Y = y => U(y) + atem, id = "k" + (n + 1), px = Math.max(1.5, 2.2 * k);
   const bild = (name, x, y, o) => g.stueck(name, x, y, o), breit = (name, b) => b / orkTeile[name][2], hoch = (name, h) => h / orkTeile[name][3];
   const koerper = (name, y) => { const p = M.t[name]; if (p) bild(id + name, X(p[0]), y(p[1]), { s: 0.5 * k, ax: 0, ay: 0 }); };
-  const naht = (x, y, l, steil) => { for (let i = 0; i < l; i++) { const a = x + (steil ? (i % 2) * px * 0.6 : i * px), b = y + (steil ? i * px : (i % 2) * px * 0.6); g.fillRect(a, b, px, px, "#4a120d"); if (i % 2) g.fillRect(a - (steil ? px : 0), b - (steil ? 0 : px), steil ? px * 3 : px, steil ? px * 0.7 : px * 3, "#c9a489"); } };
+  const naht = (x, y, l, steil) => { for (let i = 0; i < l; i++) { const a = x + (steil ? (i % 2) * px * 0.6 : i * px), b = y + (steil ? i * px : (i % 2) * px * 0.6); g.fillRect(a, b, px, px, "#4a120d"); if (i % 2) g.fillRect(a - (steil ? px : 0), b - (steil ? 0 : px), steil ? px * 3 : px, steil ? px * 0.7 : px * 3, "#d8c79a"); } };
   if (ganz && !zeug.ohneGrund) kulisse(g, t, tour ? t * 30 + 0.01 : 0);
   if (ganz) g.fillRoundRect(cx - M.faust[0] * 0.85 * k, 244, M.faust[0] * 1.7 * k, 7, 3.5, "rgba(0,0,0,.42)");
 
@@ -1505,7 +1503,7 @@ function orkFigur(g, s, n, ms, akt, auftrag, zeug, nurErsatz) {
   }
 
   // ---- Gesicht
-  const [ex, ey, er] = M.auge, kh = M.kopf[0], [jw, jy, jh] = M.kiefer, haut = ["#9c5233", "#b4532f", "#b8593a", "#b4553a", "#a9563a", "#a4523a"][n], kk = teil(6), ks = teil(7);
+  const [ex, ey, er] = M.auge, kh = M.kopf[0], [jw, jy, jh] = M.kiefer, haut = ["#93a238", "#4c9333", "#69923a", "#6b8a37", "#587437", "#476a30"][n], kk = teil(6), ks = teil(7);
   const offen = (({ HUNGRIG: 0.55, RAUFLUSTIG: 0.8, STOLZ: 0.7, VERLETZT: 0.2, SCHLAEFT: 0.35 + 0.2 * Math.sin(t * 1.4) }[s] || 0) * jh + (akt === "MAMPFEN" ? Math.abs(Math.sin(t * 14)) * jh * 0.9 : 0)) * k;
   if (!kk && ganz && offen > 0.4) { g.fillRect(X(-jw * 0.78), Y(jy - jh), jw * 1.56 * k, offen + 1, "#160705"); const p = M.t.j; if (p) bild(id + "j", X(p[0]), Y(p[1]) + offen, { s: 0.5 * k, ax: 0, ay: 0 }); }
   if (kk === 1) { g.fillRect(X(-jw * 0.8), Y(jy - jh * 0.6), jw * 1.6 * k, jh * 1.7 * k, "#160705"); for (let i = -2; i <= 2; i++) g.fillRect(X(i * jw * 0.32), Y(jy - jh * 0.6), px, jh * k * (0.5 + (i & 1) * 0.4), i % 2 ? "#8f1309" : "#c4281a"); }
@@ -2049,7 +2047,7 @@ function auftragPruefen(offline) {
     if(b.tod&&$('dlg').open)$('dlg').close();
     b.wundeDanach = st.wunde;
     if (!b.tod) {
-      if (b.sieg) stolzBis = Date.now() + 4000 * (hat(st, TRAIT.STOLZ) ? 3 : 1);
+      if (b.sieg) stolzBis = Date.now() + 4000 * (1 + mal(st, TRAIT.STOLZ) * 2);
       sagen(b.gerettet ? NAMEN.gerettet : b.schwer && verluste(st) === wundenGrenze(st) - 1 ? NAMEN.ernst : b.sieg ? NAMEN.sieg : NAMEN.pleite, 4000);
       aufstiegPruefen(vor);
     } else sagen(NAMEN.tot, 6000);
@@ -2143,7 +2141,7 @@ function berichten(b) {
   if (b.infiziert) z.push(NAMEN.infiziert + " Unbehandelt wird die Wunde nach 4 Stunden schwer.");
   if (duellReif(st)) z.push("Genug XP: " + NAMEN.duell.knopf + " Gegen " + NAMEN.rivalen[st.rang][0]);
   if (b.ohr) z.push("Narbe für immer: " + NAMEN.narben[OHR]);
-  if (b.trait) z.push("Neue Macke: " + NAMEN.traits[b.trait - 1].join(", "));
+  if (b.trait) { const n = mal(st, b.trait); z.push((n > 1 ? "Macke wird schlimmer: " + mackenName(b.trait, n) + ", wirkt " + n + "-fach. " : "Neue Macke: " + mackenName(b.trait, 1) + ", ") + NAMEN.traits[b.trait - 1][1]); };
   if (b.tod) z.push("ER IST TOT.");
   else if (verluste(st)) z.push("Schwere Wunden: " + verluste(st) + ", tot bei " + wundenGrenze(st));
   const tasten = [[b.tod ? "Zum Grab" : "Gut so", b.tod ? () => grabZeigen(0, true) : null, true]];
@@ -2406,9 +2404,8 @@ $("kWerkstatt").onclick = werkstatt;
 function schrein() {
   const box = kasten(), n = Math.min(10, st.ahnen.length);
   absatz(box, st.ahnen.length ? `${n} ${n === 1 ? "Ahne wacht" : "Ahnen wachen"}: Sieg +${n} %.` : "Noch keine Ahnen. Jeder Gefallene bringt Sieg +1 %, höchstens 10 %."); pause(box);
-  absatz(box, "Opfergabe: Macke loswerden", "h3");
-  for (const t of st.traits) wahl(box, NAMEN.traits[t - 1][0] + " opfern", NAMEN.traits[t - 1][1] + ". Kostet " + PREIS.opfer + " " + NAMEN.schrott, () => { machen(() => opfern(st, t), null, NAMEN.geopfert); schrein(); }, st.auftragEnde || st.tot || st.schrott < PREIS.opfer);
-  if (!st.traits.length) absatz(box, "Er hat keine Macken. Noch.");
+  absatz(box, "Macken bleiben. Für immer.", "h3");
+  absatz(box, st.traits.length ? mackenListe(st).map(([t, n]) => mackenName(t, n)).join(" · ") : "Er hat keine Macken. Noch.");
   if (st.eisen) { absatz(box, "Heiltrank", "h3"); wahl(box, st.trank === 1 ? "Heiltrank steht bereit" : st.trank ? "Heiltrank verbraucht" : "Heiltrank brauen", "Rettet einmal vor dem Tod, nur einmal je Kreatur. " + PREIS.trank + " " + NAMEN.schrott, () => { machen(() => trankKaufen(st), null, NAMEN.geopfert); schrein(); }, st.auftragEnde || st.tot || st.trank || st.schrott < PREIS.trank); }
   absatz(box, "Gedenkwand", "h3");
   st.ahnen.forEach((a, i) => wahl(box, kreaturName(a[0]), NAMEN.stufen[a[1]] + ", " + a[6] + (a[6] === 1 ? " Tag" : " Tage") + ", gefallen gegen " + gegnerName(a[3], a[4]), () => grabZeigen(i)));
@@ -2440,6 +2437,7 @@ function erfolgeZeigen() {
 }
 const tippbar = (el, f) => { el.onclick = f; el.onkeydown = e => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); f(); } }; };
 const narbenZahl = s => { let n = 0; for (let i = 0; i < 9; i++) n += s.narben >>> i & 1; return n; };
+const mackenListe = s => [...new Set(s.traits)].map(t => [t, mal(s, t)]), stufenZahl = n => n > 1 ? " " + "I".repeat(n) : "", mackenName = (t, n) => NAMEN.traits[t - 1][0] + stufenZahl(n);
 // ---- Tasche: Ausrüstung, Körper, Psyche ------------------------------
 // Festes Format 23em x 28em = 368 x 448 Punkte wie das Display des Geräts. Nichts scrollt, lange Listen werden geblättert.
 // tasche = { seite, sub: null oder Nummer von Platz/Teil, blatt, wahl }. Steht nie im Spielstand.
@@ -2636,12 +2634,13 @@ function psycheSeite(box) {
   seite.append(neu("h3", "", `Wahnsinn: ${w} von 100`), balken, neu("p", "", w >= 80 ? T.irre : w >= 50 ? T.wirr : T.ruhig));
   for (const [name, n, je] of [["Narben", narbenZahl(st), 8], ["Verlorene Teile", verluste(st), 8], ["Macken", st.traits.length, 12], ["Verdorbenes Zeug", z, 10]]) {
     const d = neu("div", "quelle"); d.append(neu("span", "", name), neu("span", "matt", n + " × " + je), neu("b", "", "+" + n * je)); seite.append(d); }
-  seite.append(neu("h3", "", `Macken: ${st.traits.length} von 2`));
-  for (let j = 0; j < 2; j++) { const t = st.traits[j];
-    if (!t) { seite.append(neu("div", "keineMacke", T.keineMacke)); continue; }
-    const [name, was] = NAMEN.traits[t - 1];
-    seite.append(tascheKnopf("m" + j, "macke", [neu("b", "", name), neu("small", "", was)], () => dialog(name + " opfern?", `${was}.\nDer Schrein nimmt die Macke für ${PREIS.opfer} ${NAMEN.schrott}. ${zuTun() ? T.weg : st.schrott < PREIS.opfer ? NAMEN.keinSchrott : rest(PREIS.opfer)}`,
-      [["Opfern", () => machen(() => opfern(st, t), null, NAMEN.geopfert), true, zuTun() || st.schrott < PREIS.opfer], ["Behalten"]]))); }
+  const liste = mackenListe(st), blaetter = Math.max(1, Math.ceil(liste.length / 2)), blatt = Math.min(tasche.blatt, blaetter - 1);     // zwei je Seite, nichts scrollt
+  if (blaetter > 1) seite.append(tascheKnopf("mehr", "mackenBlatt", [`Macken: ${liste.length}, Seite ${blatt + 1} von ${blaetter} ›`], () => { tasche.blatt = (blatt + 1) % blaetter; tascheZeigen(); }));
+  else seite.append(neu("h3", "", `Macken: ${liste.length}`));
+  for (let j = 0; j < 2; j++) { const e = liste[blatt * 2 + j];
+    if (!e) { seite.append(neu("div", "keineMacke", T.keineMacke)); continue; }
+    const [t, n] = e, was = NAMEN.traits[t - 1][1];
+    seite.append(tascheKnopf("m" + j, "macke", [neu("b", "", mackenName(t, n)), neu("small", "", was)], () => dialog(mackenName(t, n), `${was}.\nStufe ${n} von ${MACKE_MAX}${n > 1 ? ": wirkt " + n + "-fach" : ""}. Bekommt er sie nochmal, wird sie stärker. Loswerden geht nicht.`, [["Is halt so", null, true]]))); }
   box.append(seite);
 }
 $("tZu").onclick = () => $("tasche").close();
@@ -2788,7 +2787,7 @@ function anzeigen() {
   const v = verluste(st), max = wundenGrenze(st);
   setze($("schwer"), st.tot ? "tot" : v + ", tot bei " + max); $("schwer").classList.toggle("gefahr", v >= max - 1);
   setze($("wunde"), NAMEN.wunden[st.wunde] + (st.infektion ? ", gammelt: " + Math.max(1, Math.ceil(st.infektion * 60)) + " min" : "")); $("wunde").classList.toggle("gefahr", !!st.infektion);
-  $("mackenZeile").hidden = !st.traits.length; setze($("macken"), st.traits.map(t => NAMEN.traits[t - 1][0]).join(", "));
+  $("mackenZeile").hidden = !st.traits.length; setze($("macken"), mackenListe(st).map(([t, n]) => mackenName(t, n)).join(", "));
   $("wahnZeile").hidden = !wahnsinnig; setze($("wahn"), wahnsinnig + " %" + (wahnsinnig >= 80 ? " (irre)" : wahnsinnig >= 50 ? " (wirr)" : "")); $("wahn").classList.toggle("gefahr", wahnsinnig >= 50); setze($("verband"), String(st.verband));
   $("kFlicken").disabled = !st.wunde || !!st.auftragEnde || !!st.tot;
   $("narbenZeile").hidden = !st.narben;
@@ -2837,8 +2836,8 @@ for (const [name, datei] of Object.entries(GRAFIK)) {
 }
 orkLaden();
 function titelMalen() {                            // Spielname aus Schrottbuchstaben, der Text bleibt für Vorleser erhalten
-  const h = $("titel"), cv = neu("canvas", "titelbild"); cv.width = 560; cv.height = 84; cv.setAttribute("aria-hidden", "true");
-  if (!schrottSchrift(cv.getContext("2d"), NAMEN.titel, 280, 42, 556, 84)) return;
+  const h = $("titel"), cv = neu("canvas", "titelbild"); cv.width = 640; cv.height = 96; cv.setAttribute("aria-hidden", "true");
+  if (!schrottSchrift(cv.getContext("2d"), NAMEN.titel, 320, 48, 636, 96)) return;
   const t = neu("span", "vorlesen", NAMEN.titel); h.replaceChildren(t, cv);
 }
 orkBlatt.orks.fertig = titelMalen;
@@ -2958,7 +2957,7 @@ $("kHilfe").onclick = () => {
     `Aufstieg: Sind genug XP da, wartet der alte Boss. Erst ein gewonnenes Rangduell bringt die Stufe. Er holt aus: ${NAMEN.duell.antwort[1]}. Er steckt hinterm Blech: ${NAMEN.duell.antwort[2]}. Er steht offen da: ${NAMEN.duell.antwort[0]}.`,
     "Im Duell stirbt er nicht und bekommt keine Wunden. Eine Pleite kostet Blech, Bock und Glaube, dafür ist der Boss beim nächsten Mal schwächer. Geht die App mittendrin zu, zählt das Duell nicht.",
     "Mit jeder Stufe bekommt er einen neuen Körper, dazwischen wächst er mit den XP.",
-    "Macken wirst du im Schrein los. Verdorbenes Zeug ist stark, bringt aber schlechte Macken.",
+    "Macken bleiben für immer und stapeln sich bis Stufe 3. Verdorbenes Zeug ist stark, bringt aber schlechte Macken.",
     "Abenteuer laufen weiter, wenn die App zu ist. Er kann dabei auch sterben. Eine Benachrichtigung gibt es nicht.",
     "Bist du weg, zählen höchstens 12 Stunden, und nichts fällt dabei unter 10. Vom Warten allein stirbt er nicht.",
     "iPhone: In Safari „Teilen“ und „Zum Home-Bildschirm“ wählen. Diese App hat einen eigenen Spielstand. Den aus Safari vorher exportieren und dort importieren.",
@@ -3025,24 +3024,33 @@ function stadtLaden(fertig) {
         } else if (!b.da) b.warten.push(fertig);
     }
 }
-// Schrift aus Schrottbuchstaben, mittig auf (x, y), passt sich der Breite an. brett = Blechtafel dahinter
+// Ork-Schrift aus Müll: jede Wiederholung nimmt eine andere Fassung (zT, zT2, zT3), nichts ist gerade oder gleich groß.
+// brett = angenagelte Blechfetzen dahinter. Mittig auf (x, y), passt sich der Breite an.
 function schrottSchrift(c, text, x, y, breite, hoehe, brett) {
-    const b = orkBlatt.orks, zeichen = [...text], luecke = 3, w = z => z === ' ' ? 18 : (orkTeile['z' + z] || [0, 0, 24])[2];
+    const b = orkBlatt.orks, luecke = 2, zahl = {};
     if (!b || !b.da) return false;
-    const ganz = zeichen.reduce((a, z) => a + w(z) + luecke, -luecke), rand = brett ? 16 : 0, s = Math.min(hoehe / (58 + rand), breite / (ganz + rand * 2));
+    const teile = [...text].map((z, i) => {
+        if (z === ' ') return { b: 20 };
+        const nr = zahl[z] = (zahl[z] || 0) + 1, n = orkTeile['z' + z + 3] ? 3 : orkTeile['z' + z + 2] ? 2 : 1, f = (nr - 1) % n + 1, name = 'z' + z + (f > 1 ? f : ''), q = orkTeile[name];
+        if (!q) return { b: 24 };
+        const wild = (i * 7 + z.charCodeAt(0)) % 11, s = 0.69 * [1, 1.2, 0.9, 1.1, 0.96, 1.24, 0.86, 1.14, 1, 1.18, 0.92][wild];
+        return { name, s, b: q[2] * s * 0.94, w: [-0.13, 0.08, 0.17, -0.06, 0.11, -0.18, 0.05, -0.1, 0.14, -0.04, -0.15][wild], y: [2, -4, 5, -2, 3, -5, 4, 0, -3, 6, -1][wild] };
+    });
+    const ganz = teile.reduce((a, t) => a + t.b + luecke, -luecke), rand = brett ? 14 : 4, s = Math.min(hoehe / 74, breite / (ganz + rand * 2));
     let l = x - ganz * s / 2;
     if (brett) {
-        const L = Math.round(l - rand * s), B = Math.round((ganz + rand * 2) * s), O = Math.round(y - 37 * s), H = Math.round(74 * s), q = Math.max(1, Math.round(3 * s));
-        c.fillStyle = '#0d0a09'; c.fillRect(L, O, B, H);
-        c.fillStyle = '#3a302a'; c.fillRect(L + q, O + q, B - 2 * q, H - 2 * q);
-        c.fillStyle = '#241d19'; c.fillRect(L + 2 * q, O + 2 * q, B - 4 * q, H - 4 * q);
-        c.fillStyle = '#8a5a3a'; for (const a of [L + 2 * q, L + B - 4 * q]) for (const o of [O + 2 * q, O + H - 4 * q]) c.fillRect(a, o, 2 * q, 2 * q);
+        const L = l - rand * s, B = (ganz + rand * 2) * s, n = Math.max(2, Math.round(B / (58 * s))), eck = (p, f) => { c.fillStyle = f; c.beginPath(); p.forEach(([a, o], i) => i ? c.lineTo(a, o) : c.moveTo(a, o)); c.fill(); };
+        for (let i = 0; i < n; i++) {               // Fetzen überlappen, jeder hat eigene Kanten
+            const k = j => ((i * 13 + j * 7) % 9 - 4) * 1.7 * s, a = L + B * i / n - 5 * s, e = L + B * (i + 1) / n + 5 * s, o = y - 25 * s, u = y + 25 * s;
+            const pkt = d => [[a + k(1) * 0.5 + d, o + k(2) + d], [(a + e) / 2, o + k(3) + d], [e + k(4) * 0.5 - d, o + k(5) + d], [e - k(6) * 0.4 - d, u + k(7) - d], [(a + e) / 2 + k(8), u + k(9) - d], [a - k(3) * 0.4 + d, u + k(1) - d]];
+            eck(pkt(0), '#0b0908'); eck(pkt(2 * s), ['#3d3835', '#3f2a21', '#343231', '#443126', '#38322e'][i % 5]); eck(pkt(5 * s), ['#1b1816', '#21130e', '#171615', '#221813', '#1a1614'][i % 5]);
+            c.fillStyle = '#9a7a56'; for (const [a1, o1] of [[a + 9 * s, o + 9 * s], [e - 11 * s, u - 10 * s]]) c.fillRect(Math.round(a1), Math.round(o1), Math.ceil(3 * s), Math.ceil(3 * s));
+        }
     }
-    zeichen.forEach((z, i) => {                     // leicht schief, wie von Orks geschraubt
-        const q = orkTeile['z' + z], bz = w(z);
-        if (q) orkStueck(c, 'z' + z, l + bz * s / 2, y + 22 * s + ((i * 7) % 3 - 1) * s * 1.5, { s, ay: z === 'Q' ? 0.92 : 1, w: ((i * 5) % 4 - 1.5) * 0.03 });
-        l += (bz + luecke) * s;
-    });
+    for (const t of teile) {
+        if (t.name) orkStueck(c, t.name, l + t.b * s / 2, y + t.y * s * (brett ? 1 : 0.6), { s: t.s * s, w: t.w });
+        l += (t.b + luecke) * s;
+    }
     return true;
 }
 function stadtMalen(g, c) {
@@ -3070,7 +3078,7 @@ function stadtMalen(g, c) {
     };
     let balken = null;
     for (const [n, x, y] of stadtOrt) {
-        if (!(n in { 0: 1, 1: 1, 2: 1, 3: 1, 4: 1, 5: 1, 6: 1, 7: 1, 8: 1, 9: 1, 10: 1, 11: 1, 12: 1 })) { const f = teil(n, x, y); if (n === 'palast') schrottSchrift(g, stadtSchild(c), x, f[1] + 46, 340, 58, true); continue; }
+        if (!(n in { 0: 1, 1: 1, 2: 1, 3: 1, 4: 1, 5: 1, 6: 1, 7: 1, 8: 1, 9: 1, 10: 1, 11: 1, 12: 1 })) { const f = teil(n, x, y); if (n === 'palast') schrottSchrift(g, stadtSchild(c), x, f[1] + 42, 440, 86, true); continue; }
         const j = +n, l = c['b' + j], bau = c.rest && c.auftrag === j + 1;
         if (l) {
             const f = teil('b' + j + '_' + l, x, y);
@@ -3186,7 +3194,7 @@ function namensfeld(text, name) {
     cv.height = 110;
     cv.className = 'schildprobe';
     cv.setAttribute('aria-hidden', 'true');
-    const zeigen = () => { const c = cv.getContext('2d'); c.clearRect(0, 0, 640, 110); schrottSchrift(c, stadtRein(e.value) || 'SCHROTTSTADT', 320, 55, 620, 74, true); };
+    const zeigen = () => { const c = cv.getContext('2d'); c.clearRect(0, 0, 640, 110); schrottSchrift(c, stadtRein(e.value) || 'SCHROTTSTADT', 320, 55, 620, 96, true); };
     e.oninput = zeigen;
     zeigen();
     l.append(e);

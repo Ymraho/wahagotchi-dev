@@ -566,7 +566,7 @@ const GRAFIK = {
   .leiste button .ico { width: 24px; height: 24px; fill: var(--matt); }
   .leiste button:active, .leiste button:focus-visible { border-top-color: var(--senf); outline: none; }
   body { padding-bottom: calc(74px + env(safe-area-inset-bottom)); }
-.schlacht{display:block;width:100%;height:auto;image-rendering:pixelated;margin:6px 0 10px;border:3px solid #1a120d}#stadtKnopf:not([hidden]){display:block;width:100%;margin-top:8px;font-size:18px}.rost{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;margin-bottom:12px}.rost button{font-size:15px;min-height:50px;padding:5px;overflow-wrap:anywhere}.rost small{display:block;color:var(--senf);font-size:13px}.revier{position:relative;overflow:hidden;height:240px;background:#39261c;margin-bottom:8px;isolation:isolate}.revier img{position:absolute;width:256px;height:256px;max-width:none}.revier a{position:absolute;bottom:0;right:0;color:black;background:white;font:12px sans-serif;padding:4px}.revier b,.revier button{position:absolute;transform:translate(-50%,-50%);padding:3px 6px;background:#470f08;color:white;border:2px solid #f6bd54;min-height:28px;font-size:14px}.revier b{left:50%;top:50%;pointer-events:none;background:black}.revier span{position:absolute;left:0;top:0;background:#130e09;color:white;font-size:13px}.rost button:focus-visible{outline:2px solid gold}.stadtrahmen{overflow-x:auto;overscroll-behavior-x:contain;margin-bottom:4px;border:2px solid var(--kante);background:#12100f}.stadtrahmen:focus-visible{outline:2px solid gold}#dlg canvas.stadtbild{display:block;width:540px;max-width:none;height:auto;aspect-ratio:896/600;margin:0 auto;cursor:pointer}
+.schlacht{display:block;width:100%;height:auto;image-rendering:pixelated;margin:6px 0 10px;border:3px solid #1a120d}#stadtKnopf:not([hidden]){display:block;width:100%;margin-top:8px;font-size:18px}.rost{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;margin-bottom:12px}.rost button{font-size:15px;min-height:50px;padding:5px;overflow-wrap:anywhere}.rost small{display:block;color:var(--senf);font-size:13px}.revier{position:relative;overflow:hidden;height:240px;background:#39261c;margin-bottom:8px;isolation:isolate}.revier img{position:absolute;width:256px;height:256px;max-width:none}.revier a{position:absolute;bottom:0;right:0;color:black;background:white;font:12px sans-serif;padding:4px}.revier b,.revier button{position:absolute;transform:translate(-50%,-50%);padding:3px 6px;background:#470f08;color:white;border:2px solid #f6bd54;min-height:28px;font-size:14px}.revier b{left:50%;top:50%;pointer-events:none;background:black}.revier img{filter:sepia(.55) saturate(.7) brightness(.72) contrast(1.1)}.revier .ort{width:48px;height:48px;padding:0;border:0;min-height:0;background:url(grafik/karte.webp) 0 0/432px 48px no-repeat;filter:drop-shadow(0 0 2px #000) drop-shadow(0 2px 1px #000);box-shadow:none;overflow:visible}.revier .heim{width:64px;height:64px;background-size:576px 64px;z-index:2}.revier .ort small{position:absolute;left:50%;top:100%;transform:translate(-50%,-4px);white-space:nowrap;font:bold 11px sans-serif;color:#fff;background:#130e09d9;padding:1px 4px;border-bottom:2px solid #c0392b}.revier .heim small,.revier .meins small{border-color:#7fae3c}.revier .zu{opacity:.75}.revier .weg{filter:grayscale(1) drop-shadow(0 0 3px #c0392b)}.revier .brennt{filter:drop-shadow(0 0 5px #ff5a1f) drop-shadow(0 0 2px #000)}.revier .ort:focus-visible{outline:3px solid #f6bd54}.revier span{position:absolute;left:0;top:0;background:#130e09;color:white;font-size:13px}.rost button:focus-visible{outline:2px solid gold}.stadtrahmen{overflow-x:auto;overscroll-behavior-x:contain;margin-bottom:4px;border:2px solid var(--kante);background:#12100f}.stadtrahmen:focus-visible{outline:2px solid gold}#dlg canvas.stadtbild{display:block;width:540px;max-width:none;height:auto;aspect-ratio:896/600;margin:0 auto;cursor:pointer}
 </style>
 </head>
 <body>
@@ -718,7 +718,7 @@ const GRAFIK = {
 
 <script>
 "use strict";
-const APP_VERSION = "0.16.0-dev";
+const APP_VERSION = "0.17.0-dev";
 
 // <REGELN> ------------------------------------------------------------
 // Grundregeln wie spiel.h in der Firmware. Abenteuer, Wunden, Tod, Werkstatt, Macken und
@@ -826,47 +826,52 @@ function stadtZeit(s, sek) {
                 c['b' + j]++;
             else {
                 const i = j - 13;
+                if (!c.fb && [0, 1, 2, 3, 4].every(j => !c['f' + j])) c.fb = 2;
+                if (!c['t' + i] && !c['f' + i]) c['f' + i] = 1 + i % 3;      // neue Truppe steht sofort an einer Front
                 c['t' + i] += 5 * leben[i];
                 if (!c['p' + i])
-                    c['p' + i] = 1;
+                    c['p' + i] = 1 + i % 3;
             }
             c.auftrag = 0;
         }
     }
 }
 // ---- Belagerung: drei Fronten gleichzeitig, zwei gewonnene reichen. Ein Zweikampf nach dem anderen, Chance = eigene Stärke / (eigene + fremde).
+// Eigene Angriffe laufen nach derselben Regel: ziel = 0 bis 5. Aufstellung dafür in p0-p4, fb gilt für beides
+const ZIEL_STAERKE = [2, 3, 4, 6, 7, 8.5], ZIEL_WP = [4, 14, 32, 95, 150, 250];
+const besatzung = i => [0, 1, 2].map(f => ({ st: ZIEL_STAERKE[i], wp: Math.max(1, Math.round(ZIEL_WP[i] * [0.3, 0.45, 0.25][(f + i) % 3])) }));
 function ansturm(s) {                                          // steht fest, sobald die Späher ihn melden: Neuladen ändert nichts
   const c = s.stadt, w = wuerfel((Math.imul(c.sturm + 1, 2654435761) ^ s.geburt) | 1), teil = [5, 3, 2]; w(9); w(9);
   for (let i = 2; i > 0; i--) { const j = w(i + 1); [teil[i], teil[j]] = [teil[j], teil[i]]; }
   return teil.map(a => ({ st: 3 + Math.floor(c.welle / 4), wp: Math.max(1, Math.round((8 + 5 * c.welle) * a / 10)) }));
 }
 const bossKannWehren = s => !beschaeftigt(s) && s.energie >= 10 && s.zustand >= 25 && s.wunde < 3;
-function frontHaufen(s, f) {                                   // Schwache zuerst: sie fangen die Schläge für die Starken ab
-  const c = s.stadt, h = [];
-  for (let i = 0; i < 5; i++) if (c['f' + i] === f + 1 && c['t' + i]) h.push({ i, wp: c['t' + i], st: (2 + i + c.b3 + c.b11 / 2) * (c.hunger ? 0.75 : 1) + (s.glaube >= 80 ? 0.5 : 0) });
-  if (c.fb === f + 1 && bossKannWehren(s)) h.push({ i: 5, wp: 6, st: 6 + (s.waffe && s.koerper[3] !== 1 ? 2 : 0) + c.b11 / 2 });
+function frontHaufen(s, f, ziel = -1) {                                   // Schwache zuerst: sie fangen die Schläge für die Starken ab
+  const c = s.stadt, h = [], wo = ziel < 0 ? 'f' : 'p', bau = (ziel < 0 ? c.b11 : c.b12) / 2;      // Schrottwall hilft beim Verteidigen, Kampfgrube beim Angreifen
+  for (let i = 0; i < 5; i++) if (c[wo + i] === f + 1 && c['t' + i]) h.push({ i, wp: c['t' + i], st: (2 + i + c.b3 + bau) * (c.hunger ? 0.75 : 1) + (s.glaube >= 80 ? 0.5 : 0) });
+  if (c.fb === f + 1 && bossKannWehren(s)) h.push({ i: 5, wp: 6, st: 6 + (s.waffe && s.koerper[3] !== 1 ? 2 : 0) + bau });
   return h;
 }
-function sturmKampf(s, wurf) {
-  const verlust = [0, 0, 0, 0, 0, 0], fronten = ansturm(s).map((an, f) => {
-    const h = frontHaufen(s, f), spur = []; let wp = an.wp, rest = h.reduce((a, x) => a + x.wp, 0); spur.push([rest, wp]);
+function sturmKampf(s, wurf, ziel = -1) {
+  const verlust = [0, 0, 0, 0, 0, 0], fronten = (ziel < 0 ? ansturm(s) : besatzung(ziel)).map((an, f) => {
+    const h = frontHaufen(s, f, ziel), spur = []; let wp = an.wp, rest = h.reduce((a, x) => a + x.wp, 0); spur.push([rest, wp]);
     while (wp && rest) { const a = h.find(x => x.wp); if (wurf(1000) < 1000 * a.st / (a.st + an.st)) wp--; else { a.wp--; rest--; verlust[a.i]++; } spur.push([rest, wp]); }
     return { sieg: !wp, spur };
   });
   return { fronten, verlust, sieg: fronten.filter(f => f.sieg).length > 1 };
 }
-function sturmChance(s) { const w = wuerfel(s.stadt.sturm * 2 + 4711); let n = 0; for (let i = 0; i < 200; i++) if (sturmKampf(s, w).sieg) n++; return Math.round(n / 2); }
+function sturmChance(s, ziel = -1) { const w = wuerfel(s.stadt.sturm * 2 + 4711); let n = 0; for (let i = 0; i < 200; i++) if (sturmKampf(s, w, ziel).sieg) n++; return Math.round(n / 2); }
 function sturmEnde(s, sieg) {                                  // danach ist Ruhe bis zum nächsten Ansturm
   const c = s.stadt; c.tor = 0; c.ang = STURM_ALLE; c.sturm = Math.min(1000000, c.sturm + 1);
   c.welle = grenze(c.welle + (sieg ? 1 : -1), 0, WELLE_MAX); if (sieg) c.wehr = Math.min(1000000, c.wehr + 1);
 }
+function verlusteBuchen(s, b) {                                  // Gefallene abziehen, umgehauener Boss verliert Blech
+  const c = s.stadt, vorher = trupp.map((_, i) => menge(c, i)); for (let i = 0; i < 5; i++) c['t' + i] -= b.verlust[i];
+  b.tot = trupp.map((_, i) => vorher[i] - menge(c, i)); b.bossRaus = b.verlust[5] === 6; if (b.bossRaus) s.zustand = Math.max(10, s.zustand - 10);
+}
 function sturmAbwehren(s, wurf) {
   const c = s.stadt; if (c.ort !== 1 || !c.tor || s.tot) return null;
-  const mit = c.fb && bossKannWehren(s), b = sturmKampf(s, wurf), vorher = trupp.map((_, i) => menge(c, i));
-  for (let i = 0; i < 5; i++) c['t' + i] -= b.verlust[i];
-  b.tot = trupp.map((_, i) => vorher[i] - menge(c, i));
-  if (mit) { s.energie -= 10; if (b.verlust[5] === 6) s.zustand = Math.max(10, s.zustand - 10); }
-  b.bossRaus = mit && b.verlust[5] === 6;
+  const mit = c.fb && bossKannWehren(s), b = sturmKampf(s, wurf); verlusteBuchen(s, b); if (mit) s.energie -= 10;
   if (b.sieg) { b.schrott = 20 + 8 * c.welle; b.futter = 5 + 2 * c.welle; s.schrott += b.schrott; s.futter += b.futter; s.glaube = Math.min(100, s.glaube + 5); }
   else { b.schrott = -Math.floor(s.schrott / 4); b.futter = -Math.floor(s.futter / 4); s.schrott += b.schrott; s.futter += b.futter; }
   sturmEnde(s, b.sieg); return b;
@@ -1565,6 +1570,7 @@ const orkPanzer = {"rb1-1":[174,970,54,67,-13.0,-67.0],"rb1-2":[230,970,54,67,-1
 const orkGlied = [{"al":[[22.0,2.0],[18.5,9.0],[19.5,9.0],[19.0,10.0],[16.5,11.0],[12.5,13.0],[10.5,11.0],[9.5,9.0],[9.0,14.0],[8.0,16.0],[9.0,10.0]],"an":[[2.5,3.0],[4.5,9.0],[3.5,7.0],[5.0,10.0],[7.0,12.0],[10.0,12.0],[12.5,9.0],[13.0,8.0],[14.0,12.0],[15.0,14.0],[13.0,10.0]],"bl":[[17.0,14.0],[17.0,14.0],[19.0,14.0],[20.5,13.0],[20.5,13.0],[21.5,11.0],[22.5,13.0],[20.0,20.0],[15.5,27.0],[10.5,21.0],[11.0,16.0]],"bn":[[11.5,13.0],[11.5,13.0],[9.5,13.0],[8.5,13.0],[7.5,11.0],[7.0,10.0],[6.5,13.0],[9.5,19.0],[13.5,27.0],[18.5,21.0],[18.5,17.0]]},{"al":[[32.5,3.0],[27.5,13.0],[28.5,15.0],[22.5,21.0],[17.5,17.0],[13.0,20.0],[11.5,19.0],[7.0,14.0],[10.5,21.0],[11.5,23.0],[15.0,12.0]],"an":[[5.5,3.0],[7.5,9.0],[7.5,13.0],[10.5,21.0],[18.0,18.0],[19.0,20.0],[23.0,18.0],[25.0,14.0],[21.5,21.0],[20.5,23.0],[17.0,12.0]],"bl":[[22.5,29.0],[22.5,29.0],[20.5,25.0],[24.5,17.0],[24.0,12.0],[24.0,12.0],[24.5,17.0],[22.0,22.0],[20.0,30.0],[16.0,32.0],[16.0,28.0]],"bn":[[14.5,29.0],[14.5,29.0],[16.0,26.0],[12.5,17.0],[12.5,13.0],[12.5,13.0],[11.5,15.0],[15.5,23.0],[17.0,30.0],[20.5,31.0],[22.0,28.0]]},{"al":[[54.5,1.0],[41.5,33.0],[40.0,40.0],[39.5,53.0],[41.0,60.0],[22.5,45.0],[23.5,47.0],[18.0,36.0],[23.0,40.0],[24.0,42.0],[30.0,10.0]],"an":[[16.5,1.0],[29.5,33.0],[30.5,39.0],[31.5,53.0],[30.0,60.0],[48.5,45.0],[47.5,47.0],[53.0,36.0],[47.5,41.0],[47.0,42.0],[41.0,10.0]],"bl":[[48.0,56.0],[47.5,47.0],[45.0,42.0],[44.0,32.0],[43.0,30.0],[44.0,32.0],[39.5,37.0],[37.0,46.0],[32.5,55.0],[25.0,50.0],[31.5,27.0]],"bn":[[27.5,55.0],[27.5,47.0],[30.0,42.0],[31.5,31.0],[32.5,29.0],[31.5,31.0],[35.5,35.0],[38.5,45.0],[43.5,55.0],[50.0,50.0],[43.0,26.0]]},{"al":[[85.0,4.0],[68.0,38.0],[61.0,48.0],[53.0,56.0],[49.0,56.0],[35.0,62.0],[32.5,65.0],[28.5,49.0],[32.5,57.0],[32.0,56.0],[39.0,12.0]],"an":[[2.0,4.0],[18.5,37.0],[26.0,48.0],[34.0,56.0],[37.5,55.0],[51.0,62.0],[54.0,64.0],[57.5,49.0],[53.5,57.0],[54.0,56.0],[47.0,12.0]],"bl":[[39.5,61.0],[39.5,61.0],[39.5,61.0],[39.5,53.0],[41.5,41.0],[41.5,41.0],[40.0,54.0],[38.0,58.0],[28.5,57.0],[27.0,54.0],[24.5,41.0]],"bn":[[30.5,61.0],[30.5,61.0],[30.5,61.0],[30.0,54.0],[28.0,42.0],[28.0,42.0],[30.0,54.0],[32.0,58.0],[40.5,57.0],[42.0,54.0],[44.5,41.0]]},{"al":[[82.5,11.0],[66.5,53.0],[62.5,65.0],[62.0,72.0],[58.0,80.0],[40.0,70.0],[37.5,75.0],[31.0,56.0],[36.0,66.0],[37.0,68.0],[32.0,12.0]],"an":[[16.5,9.0],[33.0,52.0],[36.5,63.0],[38.0,72.0],[40.5,77.0],[58.0,70.0],[60.5,75.0],[67.0,56.0],[62.5,65.0],[61.5,67.0],[66.0,12.0]],"bl":[[58.5,63.0],[57.5,65.0],[53.0,62.0],[50.0,58.0],[51.0,56.0],[52.0,48.0],[50.0,48.0],[50.0,48.0],[44.0,64.0],[31.5,63.0],[37.5,29.0]],"bn":[[31.0,62.0],[32.0,64.0],[35.5,63.0],[38.5,57.0],[37.5,55.0],[37.0,48.0],[39.0,50.0],[39.5,49.0],[44.5,65.0],[58.0,62.0],[51.5,31.0]]},{"al":[[96.0,16.0],[76.0,64.0],[71.5,77.0],[70.0,82.0],[66.0,90.0],[44.0,76.0],[40.5,81.0],[34.0,60.0],[39.5,71.0],[40.0,72.0],[35.0,12.0]],"an":[[15.5,15.0],[35.0,62.0],[39.0,74.0],[41.5,81.0],[45.5,89.0],[64.5,77.0],[69.5,81.0],[76.0,60.0],[70.5,71.0],[70.0,72.0],[74.0,12.0]],"bl":[[58.5,67.0],[58.5,67.0],[57.0,70.0],[51.5,65.0],[54.0,70.0],[53.5,63.0],[54.0,52.0],[54.0,54.0],[49.5,71.0],[35.0,70.0],[38.0,44.0]],"bn":[[32.5,65.0],[32.5,65.0],[34.0,68.0],[36.5,67.0],[35.0,70.0],[35.5,63.0],[36.0,52.0],[36.5,53.0],[40.5,71.0],[55.0,70.0],[52.0,44.0]]}];
 const R_ARM = [0, [38, 72], [46, 60], [52, 65], [45, 66], [49, 67], [45, 74], [35, 65], [44, 65]];     // Armschiene je Set: Mitte und Breite der Röhre ohne Stacheln
 const FAUST = [["#282a18", "#4a4f28", "#89964f", "#a9b65f"], ["#111d0a", "#293a1f", "#5f8746", "#71a152"], ["#233415", "#425a2d", "#62813e", "#7b9c4d"], ["#1e2216", "#3f4b26", "#5e6e3a", "#788a4a"], ["#202415", "#394129", "#54643b", "#627546"], ["#161c0f", "#333f26", "#4b5d36", "#5e7346"]];      // Hautfarben je Stufe: Rand, dunkel, mittel, hell
+const BLUT = ["#b01a12", "#7d100b", "#d8362a"];
 const armSchnitt = 0.36, beinSchnitt = 0.42;                // hier hört das eigene Fleisch auf
 function orkLaden() {
   for (const n of ["orks", "grund", "panzer"]) { const b = orkBlatt[n] = document.createElement("img"); b.onload = () => { b.da = true; if (b.fertig) b.fertig(); }; b.src = "grafik/" + n + ".webp"; }
@@ -2184,6 +2190,8 @@ function duellSzene(g, halb, ms, d) {
       { ...(d.bossTracht || {}), koerper, waffe: d.ab[0] ? 0 : d.waffe, farbe: d.farbe, narben: 0, ohneGrund: true, roh: true, flach: d.tot, wer: "boss", dreh: erDreh, hieb: erUhr, treffer: erWund, droht: d.a === 0 })));
   halb(100 + hiebHaltung(ichUhr)[3] * schritt - weg(ichWund) + (d.platt ? fall(ichWund) * (24 + d.ich[0] * 11) : 0), ichDreh, d.platt ? platt(ichWund) : sanft("ich", "hoch", duckt ? 0.68 : 1, ms + 700, 55) - Math.abs(taumel(ichWund)) * 0.07, () =>
     kippen(d.platt ? ichWund : -1, d.ich[0], ichDreh, () => figur(g, d.platt ? "MUEDE" : bruellt ? "RAUFLUSTIG" : d.ich[1].wunde > 1 ? "VERLETZT" : "ZUFRIEDEN", d.ich[0], ms + 700, null, false, { ...d.ich[1], roh: true, flach: d.platt, wer: "ich", dreh: ichDreh, hieb: ichUhr, treffer: ichWund })));
+  // Blutlache unter dem Besiegten, wächst nach dem Sturz
+  for (const [ja, u, x] of [[d.tot, erWund, 268], [d.platt, ichWund, 94]]) if (ja && u > 450) { const b = Math.min(1, (u - 450) / 1500) * 62; for (let i = 0; i < 4; i++) g.fillRect(Math.round(x - b * (1 - i * 0.2)), 233 + i * 3, Math.round(b * 2 * (1 - i * 0.2)), 3, i ? "#6d0f0b" : "#8f1711"); }
   // Ansage als Zeichen, nicht nur als Text
   if (neu && d.a === 0) g.stueck("warn", 182, 48, { s: 0.8 + Math.sin(t * 12) * 0.06 });
   else if (neu && d.a === 1) g.stueck("panzer-3", 190, 160, { s: 0.85 });
@@ -2196,7 +2204,7 @@ function duellSzene(g, halb, ms, d) {
     const q = u / 340, l = (1 - (1 - q) ** 3) * 62, stahl = art === "BLECH";
     if (u < 50) for (const [b, h] of [[26, 8], [8, 26], [16, 16]]) g.fillRect(x - b / 2, 132 - h / 2, b, h, "#fff3d0");
     for (let i = 0; i < 12; i++) { const w = i * 0.52 + (i % 3) * 0.2, p = Math.round((1 - q) * (i % 3 ? 7 : 10)), v = l * (0.6 + (i * 7 % 5) * 0.13);
-      if (p > 0) g.fillRect(Math.round(x + Math.cos(w) * v + hin * l * 0.35 - p / 2), Math.round(132 + Math.sin(w) * v + q * q * 34 - p / 2), p, p, stahl ? i % 2 ? "#dfe6e8" : F.stahl2 : q < 0.25 ? "#fff3d0" : i % 2 ? F.senf : "#e0661f"); }
+      if (p > 0) g.fillRect(Math.round(x + Math.cos(w) * v + hin * l * 0.35 - p / 2), Math.round(132 + Math.sin(w) * v + q * q * 34 - p / 2), p, p, stahl ? i % 2 ? "#dfe6e8" : F.stahl2 : BLUT[i % 3]); }
   }
   if (bruellt) for (let i = 0; i < 3; i++) { const x = 158 + i * 20, h = 14 + i * 12; g.fillRoundRect(x, 118 - h, 6, h * 2, 3, F.senf); }
 }
@@ -3292,7 +3300,7 @@ addEventListener("hashchange", () => location.reload());
 // Schrottstadt: Solo, kein Server-Spielstand
 const buden = ['Schrottsammler', 'Futtergrube', 'Lager', 'Schrottschmiede', 'Flickbude', 'Rotzlingsloch', 'Klaufinga-Bude', 'Kloppa-Grube', 'Fetta-Halle', 'Krawallturm', 'Schrein', 'Schrottwall', 'Kampfgrube'];
 const zielNamen = ['Zaunklauer', 'Ratzenkönig', 'Rostbaron', 'Krachmeister Brotz', 'Blechkönig', 'Da Ofnkaiser'];
-const heimat = ['Zur Stadt', stadt], endText = ['Du bist Da Ganz Große. Such auf der Karte einen Ort. Deine Stadt bleibt dort, auch wenn dein Boss fällt.', 'Der Sammler liefert Schrott, die Grube Gammel. Das Lager hebt beide Grenzen. Beute darf drüber. Nur ein Bau oder Training läuft gleichzeitig.', 'Im Rotzlingsloch bildest du fünf Rotzlinge aus. Jede Bude öffnet die nächste. Ausbau schafft Platz für zwei weitere Gruppen.', 'Unter Armee siehst du den Tagesbedarf. Hunger schwächt die Truppe. Halte auch deinen Boss satt und fit.', 'Vorn fängst du Treffer ab, hinten schießt du besser. Jeder Angriff würfelt auf Treffer, Wunde und Schutz. Die Flickbude heilt Überlebende. Bei einer Niederlage bleiben gefallene Kämpfer verloren.', 'Stirbst du, übernimmt ein Ersatzboss. Deine Stadt ruht, bis du wieder Stufe 6 erreichst und ihn im Duell besiegst.', 'Besiege drei Vorposten. Mit allen Gebäuden und 30 Kämpfern kannst du das Waaagh! starten. Erst die beiden Hauptleute, dann den Ofnkaiser!'];
+const heimat = ['Zur Stadt', stadt], endText = ['Du bist Da Ganz Große. Such auf der Karte einen Ort. Deine Stadt bleibt dort, auch wenn dein Boss fällt.', 'Der Sammler liefert Schrott, die Grube Gammel. Das Lager hebt beide Grenzen. Beute darf drüber. Nur ein Bau oder Training läuft gleichzeitig.', 'Im Rotzlingsloch bildest du fünf Rotzlinge aus. Jede Bude öffnet die nächste. Ausbau schafft Platz für zwei weitere Gruppen.', 'Unter Armee siehst du den Tagesbedarf. Hunger schwächt die Truppe. Halte auch deinen Boss satt und fit.', 'Gekämpft wird an drei Fronten gleichzeitig, Mann gegen Mann, bis eine Seite tot ist. Zwei Fronten musst du gewinnen. Schwache gehen zuerst drauf. Die Flickbude heilt Überlebende, Tote bleiben tot.', 'Stirbst du, übernimmt ein Ersatzboss. Deine Stadt ruht, bis du wieder Stufe 6 erreichst und ihn im Duell besiegst.', 'Besiege drei Vorposten. Mit allen Gebäuden und 30 Kämpfern kannst du das Waaagh! starten. Erst die beiden Hauptleute, dann den Ofnkaiser!'];
 function stadtSpeichern() { anzeigen(); if (!speichern())
     sagen('Speichern fehlgeschlagen! Bitte exportieren.'); }
 function stadtKurs(i) { const c = st.stadt; if (st.rang !== 5 || st.tot)
@@ -3476,8 +3484,8 @@ function auftrag(j) {
     dialog(train ? trupp[i] : buden[j] + ' · ' + l + '/3', text + '\n' + (grund() || `${preis} Schrott · ${zeit} s · vorhanden ${st.schrott}`), [[train ? 'Ausbilden' : 'Bauen', () => { aufholen(); if (st.stadt !== c || c.ort !== 1 || grund() || st.schrott < preis)
                 return stadt(); st.schrott -= preis; c.rest = zeit; c.auftrag = j + 1; stadtSpeichern(); stadt(); }, true, !!grund() || st.schrott < preis], ['Zurück', train ? armee : bauen], heimat]);
 }
-const formation = ['Reserve', 'Vorn', 'Mitte', 'Hinten'];
-function armee() { aufholen(); const c = st.stadt, box = kasten(); absatz(box, lagerText(c) + '\nLinks antippen: Position wechseln. Reserve bleibt daheim. WP = verbleibende Wundpunkte.'); raster(box, trupp.flatMap((n, i) => [[n + ' · ' + menge(c, i) + '/' + 10 * c['b' + (5 + i)], formation[c['p' + i]] + ' · ' + c['t' + i] + ' WP', () => { c['p' + i] = (c['p' + i] + 1) % 4; stadtSpeichern(); armee(); }, !menge(c, i)], ['+5 ausbilden', preisTrupp[i] + ' Schrott', () => auftrag(13 + i)]])); dialog('Deine Horde', box, [['Auf in den Kampf', ziele], heimat]); }
+const formation = ['Reserve', 'Links', 'Mitte', 'Rechts'];
+function armee() { aufholen(); const c = st.stadt, box = kasten(); absatz(box, lagerText(c) + '\nLinks antippen: Front beim Angriff wechseln. Reserve bleibt daheim. WP = verbleibende Wundpunkte.'); raster(box, trupp.flatMap((n, i) => [[n + ' · ' + menge(c, i) + '/' + 10 * c['b' + (5 + i)], formation[c['p' + i]] + ' · ' + c['t' + i] + ' WP', () => { c['p' + i] = (c['p' + i] + 1) % 4; stadtSpeichern(); armee(); }, !menge(c, i)], ['+5 ausbilden', preisTrupp[i] + ' Schrott', () => auftrag(13 + i)]])); dialog('Deine Horde', box, [['Auf in den Kampf', ziele], heimat]); }
 // Karte: ausschließlich sichtbare Kacheln; keine Offline-Downloads.
 const ortVon = c => [c.breite / 1e4 - 85, c.laenge / 1e4 - 180], normal = p => [grenze(p[0], -85, 85), ((p[1] + 540) % 360) - 180], ortText = p => p.map(x => x.toFixed(4)).join(' / ');
 function koordinaten() { const box = kasten(), felder = ['Breite −85 bis 85', 'Länge −180 bis 180'].map(t => { const a = document.createElement('input'); a.type = 'text'; a.placeholder = t; a.setAttribute('aria-label', t); a.style.cssText = 'width:100%;padding:12px;margin-bottom:10px;font-size:16px'; box.append(a); return a; }); dialog('Ort ohne Karte', box, [['Prüfen', () => { const p = felder.map(a => a.value.trim() ? Number(a.value.replace(',', '.')) : NaN); if (!p.every((v, i) => Math.abs(v) <= [85, 180][i]))
@@ -3548,11 +3556,15 @@ function karte(p, z) {
         map.onclick = e => { if (e.target.tagName === 'A')
             return; const rect = map.getBoundingClientRect(); verschiebe(e.clientX - rect.left - w / 2, e.clientY - rect.top - 120); };
     const pin = document.createElement('b');
-    pin.textContent = da ? 'Stadt' : '+';
+    if (da) {                                                  // Stadt wächst mit: Bude, Lager, Schrottpalast
+        const gebaut = buden.filter((_, i) => c['b' + i]).length;
+        pin.className = 'ort heim' + (c.ort === 2 ? ' weg' : c.tor ? ' brennt' : ''); pin.style.backgroundPositionX = -64 * (gebaut >= 13 ? 2 : gebaut >= 5 ? 1 : 0) + 'px';
+        const n = document.createElement('small'); n.textContent = stadtName(c) + (c.ort === 2 ? ' · besetzt' : c.tor ? ' · belagert!' : ''); pin.append(n);
+    } else pin.textContent = '+';
     map.append(pin);
-    if (da) {
+    if (da && z >= 12) {                                       // weiter weg nur die Stadt, sonst liegt alles übereinander
         const [a, b] = ortVon(c);
-        zielNamen.forEach((n, i) => { const theta = i * Math.PI / 3, [xx, yy] = xy([a + Math.sin(theta) * .012 * Math.cos(a * Math.PI / 180), b + Math.cos(theta) * .018]); const m = document.createElement('button'); m.style.left = w / 2 + xx - x + 'px'; m.style.top = 120 + yy - y + 'px'; m.textContent = (c.besiegt >> i & 1 ? '✓' : '') + (i + 1); m.setAttribute('aria-label', n); m.onclick = ziele; m.disabled = c.ort !== 1; map.append(m); });
+        zielNamen.forEach((n, i) => { const theta = i * Math.PI / 3, [xx, yy] = xy([a + Math.sin(theta) * .012 * Math.cos(a * Math.PI / 180), b + Math.cos(theta) * .018]); const m = document.createElement('button'); m.style.left = w / 2 + xx - x + 'px'; m.style.top = 120 + yy - y + 'px'; const tot = c.besiegt >> i & 1, zu = !tot && !!sperre(c, i), t = document.createElement('small'); m.className = 'ort' + (tot ? ' meins' : zu ? ' zu' : ''); m.style.backgroundPositionX = -48 * (i + 3) + 'px'; t.textContent = (tot ? '✓ ' : '') + n.split(' ').pop(); m.append(t); m.setAttribute('aria-label', n + (tot ? ', erobert' : zu ? ', gesperrt: ' + sperre(c, i) : ', angreifbar')); m.onclick = () => tot || zu ? ziele() : angriff(i); m.disabled = c.ort !== 1; map.append(m); });
     }
     const link = document.createElement('a');
     link.href = 'https://www.openstreetmap.org/copyright';
@@ -3560,7 +3572,7 @@ function karte(p, z) {
     link.rel = 'noopener';
     link.textContent = '© OpenStreetMap contributors';
     map.append(info, link);
-    absatz(box, ortText(p) + (da ? ' · Nummern siehe Bossliste' : ' · Tipp verschiebt die Mitte.'));
+    absatz(box, ortText(p) + (da ? (z >= 12 ? ' · Festung antippen zum Angreifen' : ' · Näher ran für die Festungen') : ' · Tipp verschiebt die Mitte.'));
     raster(box, [['−', 'Verkleinern', () => karte(p, z - 1), z <= 3], ['+', 'Vergrößern', () => karte(p, z + 1), z >= 17], ...da ? [] : [['←', 'West', () => verschiebe(-100, 0)], ['→', 'Ost', () => verschiebe(100, 0)], ['↑', 'Nord', () => verschiebe(0, -90)], ['↓', 'Süd', () => verschiebe(0, 90)]]]);
     dialog('Schrottland', box, [...da ? (c.ort === 1 ? [['Bossliste', ziele]] : []) : [['Hier gründen', () => gruenden(p, () => karte(p, z)), true], ['GPS einmal nutzen', () => { karte(p, z); const el = $('dlgInhalt').firstElementChild; navigator.geolocation.getCurrentPosition(pos => { if ($('dlg').open && el === $('dlgInhalt').firstElementChild)
                     karte([pos.coords.latitude, pos.coords.longitude], 15); }, () => { if ($('dlg').open && el === $('dlgInhalt').firstElementChild)
@@ -3582,6 +3594,16 @@ const sturmStufe = c => c.ort !== 1 ? 0 : c.tor ? 2 : c.ang && c.ang <= STURM_WA
 let sturmGemeldet = 0;
 function sturmMelden() { const n = sturmStufe(st.stadt); if (n > sturmGemeldet) sagen(n === 2 ? 'Feind am Tor! Ab in die Stadt!' : 'Späher: Angriff in ' + stunden(st.stadt.ang) + '!', 6000); sturmGemeldet = n; }
 const lage = (h, an) => { const a = h.reduce((n, x) => n + x.wp * x.st, 0), b = an.wp * an.st; return !a ? 'UNBESETZT' : a >= b * 1.5 ? 'Überlegen' : a >= b * 1.1 ? 'Leicht vorn' : a > b * 0.9 ? 'Ausgeglichen' : a > b * 0.6 ? 'Schwächer' : 'Hoffnungslos'; };
+function frontenZeigen(box, an, haufen) {
+    schlachtfeld(box, an.map((x, f) => { const h = haufen(f); return { h, spur: [[h.reduce((a, y) => a + y.wp, 0), x.wp]] }; }));
+    box.append(liste(an.map((x, f) => { const h = haufen(f); return `${frontNamen[f]}: ${h.reduce((a, y) => a + y.wp, 0)} WP gegen ${x.wp} WP (Stärke ${x.st}) · ${lage(h, x)}`; })));
+}
+const schlachtBericht = (b, gut, schlecht) => [...b.fronten.map((f, i) => `${frontNamen[i]}: ${f.sieg ? gut : schlecht}`), 'Gefallen: ' + (b.tot.map((n, i) => n ? n + ' ' + trupp[i] : '').filter(Boolean).join(', ') || 'keiner'), ...(b.bossRaus ? ['Du hast ordentlich kassiert: 10 Blech weniger'] : [])];
+function schlachtZeigen(titel, haufen, b, danach) {
+    const box = kasten(); let fertig = false; const ende = () => { if (!fertig) { fertig = true; danach(); } };
+    schlachtfeld(box, b.fronten.map((f, i) => ({ h: haufen[i], spur: f.spur, sieg: f.sieg })), ende);
+    dialog(titel, box, [['Ergebnis zeigen', ende, true]]);
+}
 function abwehr() {
     aufholen(); const c = st.stadt; if (c.ort !== 1) return stadt();
     const zurueck = [heimat], box = kasten();
@@ -3590,8 +3612,7 @@ function abwehr() {
     if (!trupp.some((_, i) => c['f' + i]) && !c.fb) { trupp.forEach((_, i) => { c['f' + i] = 1 + i % 3; }); c.fb = 2; }      // erste Aufstellung, umstellen kann man immer
     const an = ansturm(st), kann = bossKannWehren(st), chance = sturmChance(st), wer = kreaturName((c.sturm * 37 + st.geburt) % 144);
     absatz(box, wer + (c.tor ? ' steht am Tor!' : ' kommt in ' + stunden(c.ang) + '.') + ' Gewinne zwei von drei Fronten.');
-    schlachtfeld(box, an.map((x, f) => { const h = frontHaufen(st, f); return { h, spur: [[h.reduce((a, y) => a + y.wp, 0), x.wp]] }; }));
-    box.append(liste(an.map((x, f) => { const h = frontHaufen(st, f); return `${frontNamen[f]}: ${h.reduce((a, y) => a + y.wp, 0)} WP gegen ${x.wp} WP (Stärke ${x.st}) · ${lage(h, x)}`; })));
+    frontenZeigen(box, an, f => frontHaufen(st, f));
     absatz(box, 'Siegchance: etwa ' + chance + ' %. Truppe antippen, um die Front zu wechseln:');
     const weiter = k => () => { c[k] = (c[k] + 1) % 4; stadtSpeichern(); abwehr(); };
     raster(box, [...trupp.map((n, i) => [`${n} · ${menge(c, i)}`, menge(c, i) ? `${frontOrt(c['f' + i])} · ${c['t' + i]} WP` : 'Keine ausgebildet', weiter('f' + i), !menge(c, i)]), ['Du selbst', kann ? frontOrt(c.fb) + ' · 10 Saft' : 'Beschäftigt oder nicht fit', weiter('fb'), !kann]]);
@@ -3601,102 +3622,130 @@ function abwehr() {
 function sturmLos(wer) {
     aufholen(); if (!st.stadt.tor || st.stadt.ort !== 1) return stadt();
     const haufen = [0, 1, 2].map(f => frontHaufen(st, f)), b = sturmAbwehren(st, wuerfel(saatNeu())); stadtSpeichern(); sturmGemeldet = 0;      // erst speichern, dann zeigen: Zumachen ändert nichts mehr
-    const box = kasten(); let fertig = false;
-    const ergebnis = () => { if (fertig) return; fertig = true;
-        const tot = b.tot.map((n, i) => n ? n + ' ' + trupp[i] : '').filter(Boolean).join(', ');
-        dialog(b.sieg ? 'Stadt gehalten!' : 'Geplündert!', liste([...b.fronten.map((f, i) => `${frontNamen[i]}: ${f.sieg ? 'gehalten' : 'überrannt'}`), 'Gefallen: ' + (tot || 'keiner'), ...(b.bossRaus ? ['Du hast ordentlich kassiert: 10 Blech weniger'] : []), b.sieg ? `Beute: +${b.schrott} Schrott · +${b.futter} Gammel` : `${wer} nimmt mit: ${-b.schrott} Schrott · ${-b.futter} Gammel. Gebäude stehen noch.`]), [['Zur Stadt', stadt, true]]); };
-    schlachtfeld(box, b.fronten.map((f, i) => ({ h: haufen[i], spur: f.spur, sieg: f.sieg })), ergebnis);
-    dialog('Schlacht um ' + stadtName(st.stadt), box, [['Ergebnis zeigen', ergebnis, true]]);
+    schlachtZeigen('Schlacht um ' + stadtName(st.stadt), haufen, b, () => dialog(b.sieg ? 'Stadt gehalten!' : 'Geplündert!', liste([...schlachtBericht(b, 'gehalten', 'überrannt'), b.sieg ? `Beute: +${b.schrott} Schrott · +${b.futter} Gammel` : `${wer} nimmt mit: ${-b.schrott} Schrott · ${-b.futter} Gammel. Gebäude stehen noch.`]), [['Zur Stadt', stadt, true]]));
 }
-// Drei Fronten als Streifen: links die eigenen, rechts der Feind. spur = [eigene, fremde] Wundpunkte nach jedem Zweikampf
+// Drei Fronten als Streifen: links die eigenen, rechts der Feind. Vorn steht immer einer gegen einen, der Verlierer stirbt und bleibt liegen.
+// spur = [eigene, fremde] Wundpunkte nach jedem Zweikampf. Gezeigt werden höchstens sechs je Seite, einer steht dann für mehrere.
 const FELD_FIGUR = [[0, 0.38, 1], [1, 0.33, 2], [2, 0.28, 3], [3, 0.27, 4], [4, 0.26, 3], [5, 0.27, 4]];      // Truppe: Stufe, Größe, Waffe
-function schlachtfeldMalen(g, stelle, fronten, q, t, ich) {
-    fronten.forEach(({ h, spur, sieg }, f) => {
-        const y = f * 84, i = Math.min(spur.length - 1, Math.floor(q * (spur.length - 1) + 1e-6)), [a, b] = spur[i], [a0, b0] = spur[0], laeuft = i < spur.length - 1 && q > 0, aus = spur.length > 1 && i === spur.length - 1 || q >= 1;
-        g.fillRect(0, y, 368, 84, ['#26363a', '#223135', '#1f2c30'][f]); g.fillRect(0, y + 64, 368, 20, '#4a3526'); g.fillRect(0, y + 64, 368, 2, '#5e4631'); for (let k = 0; k < 23; k++) g.fillRect((k * 53 + f * 31) % 366, y + 68 + k * 7 % 13, 3, 2, k % 3 ? '#66503a' : '#2c2018');
-        const n = (v, v0, m) => v ? Math.max(1, Math.round(v / Math.max(1, v0) * m)) : 0, arten = h.flatMap(x => Array(Math.max(1, Math.round(x.wp / Math.max(1, a0) * 5))).fill(x.i)).slice(0, 6);
-        const eigen = n(a, a0, arten.length), m0 = Math.min(6, 2 + Math.ceil(b0 / 12)), fremd = n(b, b0, m0);
-        const kerl = (art, x, k, sp, zeug) => { const [stufe, gross] = FELD_FIGUR[art]; stelle(x, y + 79 - k % 2 * 4, gross, sp, () => figur(g, laeuft ? 'RAUFLUSTIG' : aus ? 'STOLZ' : 'ZUFRIEDEN', stufe, t * 1000 + k * 370, null, null, { ohneGrund: true, roh: true, hieb: laeuft ? (t * 1000 + k * 260) % 1100 : -1, einzeln: true, ...zeug })); };
-        for (let k = eigen - 1; k >= 0; k--) { const art = arten[arten.length - 1 - k]; kerl(art, 150 - k * 24, k, 1, art === 5 && ich ? ich : { waffe: FELD_FIGUR[art][2], tracht: Array(6).fill(5) }); }
-        for (let k = fremd - 1; k >= 0; k--) { const art = (k * 2 + f + 2) % 5; kerl(art, 218 + k * 24, k + 1, -1, { waffe: FELD_FIGUR[art][2], tracht: Array(6).fill(8) }); }
-        g.fillRect(6, y + 3, 150, 5, '#120d0a'); g.fillRect(212, y + 3, 150, 5, '#120d0a');
-        const m = Math.max(a0, b0, 1); g.fillRect(156 - 150 * a / m, y + 4, 150 * a / m, 3, '#7fae3c'); g.fillRect(212, y + 4, 150 * b / m, 3, '#c0392b');
-        if (aus) g.fillRect(172, y + 2, 24, 7, sieg ? '#7fae3c' : '#c0392b');
+const RUNDE = 640, STOSS = 400;                                // ms je Zweikampf, davon bis zum tödlichen Hieb
+const streu = (a, b = 0) => { const x = Math.sin(a * 127.1 + b * 311.7) * 43758.5453; return x - Math.floor(x); };
+function schlachtplan(fr, f) {                                 // aus den Wundpunkten wird: wer stirbt wann
+    if (fr.plan) return fr.plan;
+    const { h, spur } = fr, [a0, b0] = spur[0], eigen = h.flatMap(x => Array(Math.max(1, Math.round(x.wp / Math.max(1, a0) * 5))).fill(x.i));
+    while (eigen.length > 6) { const viel = [...new Set(eigen)].sort((x, y) => eigen.filter(z => z === y).length - eigen.filter(z => z === x).length)[0]; eigen.splice(eigen.indexOf(viel), 1); }
+    const fremd = Array.from({ length: Math.min(6, 2 + Math.ceil(b0 / 12), b0) }, (_, k) => (k * 2 + f + 1) % 5), tode = [], da = (v, v0, n) => Math.ceil(v / Math.max(1, v0) * n);
+    let e = eigen.length, w = fremd.length;
+    spur.forEach(([a, b], i) => { while (e > da(a, a0, eigen.length)) { tode.push({ eig: true, j: eigen.length - e, i }); e--; } while (w > da(b, b0, fremd.length)) { tode.push({ eig: false, j: fremd.length - w, i }); w--; } });
+    return fr.plan = { eigen, fremd, tode };
+}
+const schlachtDauer = fronten => Math.max(...fronten.map((fr, f) => schlachtplan(fr, f).tode.length)) * RUNDE;
+// Tote: u = ms seit dem Hieb, art: 0 Kopf ab, 1 in der Mitte durch, 2 Arm ab, 3 plattgehauen, 4 nur umgehauen (Boss)
+function toter(g, stelle, x, y, sp, truppe, art, u, zeug, saat, ms) {
+    const [stufe, gross] = FELD_FIGUR[truppe], B = orkBau(stufe, 0), wuchs = orkWuchs(stufe, 0), q = Math.min(1, u / 380), fall = q * q * 1.5, weit = 1 - (1 - Math.min(1, u / 500)) ** 2;
+    const hals = B.cy + B.r * 0.95, mitte = B.hy - 6, breit = B.r * (stufe < 2 ? 2.4 : 1.15), xx = x - sp * weit * (12 + streu(saat, 9) * 46), liegt = B.sb * gross * 0.75, blutig = art !== 4;
+    const wirf = (dauer, hoch) => { const w = Math.min(1, u / dauer); return [w, Math.sin(w * Math.PI) * hoch]; };                // fliegt im Bogen und bleibt liegen
+    const fleisch = (yy, b) => { g.fillRect(184 - b, yy - 5, b * 2, 10, '#5e0c08'); g.fillRect(184 - b * 0.8, yy - 4, b * 1.6, 7, '#b01a12'); g.fillRect(184 - b * 0.22, yy - 5, b * 0.44, 7, '#e8dcc0'); };
+    const mal = (o, z = {}, wunde) => stelle(o.x ?? xx, o.y ?? y, gross, sp, () => { figur(g, 'VERLETZT', stufe, ms, null, null, { ohneGrund: true, roh: true, hieb: -1, ...zeug, waffe: blutig ? 0 : zeug.waffe, flach: true, ...z }); }, { ...o, danach: wunde });
+    if (blutig) {
+        const b = Math.min(1, u / 1400) * (18 + stufe * 3); for (let i = 0; i < 4; i++) g.fillRect(Math.round(xx - sp * 10 - b * (1 - i * 0.24)), y - 3 + i * 2, Math.round(b * 2 * (1 - i * 0.24)), 2, i % 3 ? '#8f1711' : '#5e0c08');
+        const [w, h] = wirf(520, 26), nm = 'waffe-' + zeug.waffe;                                                                 // Waffe fliegt aus der Hand
+        if (orkTeile[nm]) stelle(x + sp * (14 - w * 10 - streu(saat, 3) * 24), y - 2 - h - (1 - w) * 22, gross, sp, () => g.stueck(nm, 184, 248, { s: 95 * wuchs / Math.max(orkTeile[nm][2], orkTeile[nm][3]), w: sp * (w * (6 + (saat % 3)) + 1.4) }));
+    }
+    if (art === 0) {
+        mal({ y: y - q * liegt, dreh: -fall * sp, ohne: [184 - breit, -200, breit * 2, hals + 200] }, {}, () => fleisch(hals, B.r * 0.5));
+        const [w, h] = wirf(620, 24), r = B.r * 0.6 * gross;
+        mal({ x: xx - sp * w * (24 + streu(saat) * 22), y: y - (1 - w) * (248 - B.cy) * gross - h - w * r, um: [184, B.cy], dreh: -sp * w * (4.5 + streu(saat, 2) * 4), nur: [184 - breit, -200, breit * 2, hals + 200] }, {}, () => fleisch(hals, B.r * 0.42));
+    } else if (art === 1) {
+        const k = Math.min(1, Math.max(0, (u - 260) / 420)) ** 2;
+        mal({ y: y - k * liegt * 0.7, nur: [-200, mitte, 768, 300], dreh: sp * k * 1.45 }, {}, () => fleisch(mitte, B.hb * 1.1));
+        mal({ x: xx - sp * weit * 16, y: y - (248 - mitte) * gross * (1 - q * q) - q * q * liegt, um: [184, mitte], dreh: -sp * q * 1.4, nur: [-200, -300, 768, mitte + 300] }, {}, () => fleisch(mitte, B.hb * 1.1));
+    } else if (art === 3) mal({ hoch: Math.max(0.22, 1 - Math.min(1, u / 90) * 0.78), breit: 1 + Math.min(1, u / 90) * 0.3 }, {}, () => { for (let i = 0; i < 9; i++) g.fillRect(184 + (streu(saat, i) - 0.5) * B.sb * 2, B.cy + streu(saat, i + 20) * (240 - B.cy), 16, 16, i % 3 ? '#b01a12' : '#e8dcc0'); });
+    else mal({ y: y - q * liegt, dreh: -fall * sp }, art === 2 ? { koerper: [0, 0, 0, 1, 0, 0, 0, 0] } : {});
+    if (!blutig) return;
+    if (art === 2) { const [w, h] = wirf(700, 34), nm = 'k' + (stufe + 1) + 'an'; stelle(x + sp * (8 + w * 14), y - 3 - (1 - w) * 30 - h, gross, sp, () => { g.stueck(nm, 184, 248, { s: 0.5 * wuchs, w: sp * (w * 7 + 1.5) }); }); }
+    // Blut: erst ein Schwall beim Treffer, dann spritzt es stoßweise nach. Fällt auf den Boden und bleibt dort
+    const oy = y - (248 - (art === 1 ? mitte : hals)) * gross * (1 - q * 0.6);
+    for (let i = 0; i < 44; i++) {
+        const start = i < 24 ? 0 : (i - 23) * 32, z = (u - start) / 1000; if (z < 0) continue;
+        const ab = y - (248 - (art === 1 ? mitte : hals)) * gross * (1 - Math.min(1, start / 380) * 0.75), vx = (streu(saat, i) - 0.4) * -sp * 120, vy = -30 - streu(saat, i + 40) * 105, boden = y - 4 + streu(saat, i + 80) * 8, p = 1 + (i % 2) + (i % 7 === 0), fy = ab + vy * z + 260 * z * z;
+        if (z < 0.05 || fy < boden) g.fillRect(Math.round(xx + vx * z), Math.round(fy), p, p + (z > 0.15 ? 1 : 0), BLUT[i % 3]);
+        else { const tz = (-vy + Math.sqrt(vy * vy + 4 * 260 * Math.max(0, boden - ab))) / 520; g.fillRect(Math.round(xx + vx * tz) - 1, Math.round(boden), p + 2, 1, BLUT[i % 2]); }
+    }
+    if (u < 90) for (const [b, h] of [[13, 3], [3, 13], [7, 7]]) g.fillRect(Math.round(x - b / 2), Math.round(oy - h / 2), b, h, '#d8362a');
+}
+function schlachtfeldMalen(g, stelle, fronten, zeit, t, ich) {   // zeit: ms seit Beginn, negativ = Aufstellung vor der Schlacht
+    fronten.forEach((fr, f) => {
+        const y = f * 84, { eigen, fremd, tode } = schlachtplan(fr, f), N = tode.length, k = Math.max(0, Math.floor(zeit / RUNDE)), laeuft = zeit >= 0 && k < N, aus = zeit >= 0 && !laeuft, u = zeit - k * RUNDE;
+        g.fillRect(0, y, 368, 84, ['#26363a', '#223135', '#1f2c30'][f]); g.fillRect(0, y + 64, 368, 20, '#4a3526'); g.fillRect(0, y + 64, 368, 2, '#5e4631'); for (let i = 0; i < 23; i++) g.fillRect((i * 53 + f * 31) % 366, y + 68 + i * 7 % 13, 3, 2, i % 3 ? '#66503a' : '#2c2018');
+        const zeugVon = (eig, j) => { const art = (eig ? eigen : fremd)[j]; return eig && art === 5 && ich ? ich : { waffe: FELD_FIGUR[art][2], tracht: Array(6).fill(eig ? 5 : 8) }; };
+        const gefallen = zeit < 0 ? [] : tode.map((d, i) => ({ ...d, seit: zeit - i * RUNDE - STOSS, nr: i })).filter(d => d.seit >= 0);
+        const tot = eig => gefallen.filter(d => d.eig === eig).length, vorn = eig => { const l = gefallen.filter(d => d.eig === eig), z = l.length && l[l.length - 1].seit; return l.length - (l.length ? 1 - Math.min(1, z / 240) : 0); };      // Nachrücken gleitet
+        const leiche = d => { const truppe = (d.eig ? eigen : fremd)[d.j], saat = f * 50 + d.nr * 7 + 3; toter(g, stelle, d.eig ? 165 : 203, y + 76 + d.nr % 3 * 2, d.eig ? 1 : -1, truppe, d.eig && truppe === 5 ? 4 : Math.floor(streu(saat, 5) * 4), d.seit, zeugVon(d.eig, d.j), saat, 1000); };
+        gefallen.filter(d => d.seit > 700).forEach(leiche);
+        const steht = eig => {
+            const l = eig ? eigen : fremd, sp = eig ? 1 : -1, d = tot(eig), v = vorn(eig), stirbt = laeuft && tode[k].eig === eig;
+            for (let j = l.length - 1; j >= d; j--) {
+                const reihe = j - v, kaempft = laeuft && j === d && !(stirbt && u >= STOSS), [stufe, gross, ] = FELD_FIGUR[l[j]], vor = kaempft ? Math.sin(Math.min(1, u / 520) * Math.PI) * 9 : 0;
+                const hieb = kaempft ? u - (stirbt ? 230 : STOSS - HIEB_TREFFER) : -1;
+                stelle((eig ? 160 : 208) + sp * (vor - reihe * 24), y + 79 - j % 2 * 4, gross, sp, () => figur(g, laeuft ? 'RAUFLUSTIG' : aus ? 'STOLZ' : 'ZUFRIEDEN', stufe, t * 1000 + j * 370, null, null, { ohneGrund: true, roh: true, einzeln: true, ...zeugVon(eig, j), hieb }));
+            }
+        };
+        if (laeuft && !tode[k].eig) { steht(false); steht(true); } else { steht(true); steht(false); }                // der Sieger steht vorn
+        gefallen.filter(d => d.seit <= 700).forEach(leiche);
+        const [a0, b0] = fr.spur[0], [a, b] = fr.spur[gefallen.length ? gefallen.length === N ? fr.spur.length - 1 : gefallen[gefallen.length - 1].i : 0], m = Math.max(a0, b0, 1);
+        g.fillRect(6, y + 3, 150, 5, '#120d0a'); g.fillRect(212, y + 3, 150, 5, '#120d0a'); g.fillRect(156 - 150 * a / m, y + 4, 150 * a / m, 3, '#7fae3c'); g.fillRect(212, y + 4, 150 * b / m, 3, '#c0392b');
+        if (aus) g.fillRect(172, y + 2, 24, 7, fr.sieg ? '#7fae3c' : '#c0392b');
         if (f) g.fillRect(0, y - 1, 368, 2, '#120d0a');
     });
 }
+// Setzt eine Figur ins Feld. dreh um den Punkt um (sonst die Füße), nur/ohne = Ausschnitt in Figurmaßen, damit Köpfe und Hälften fliegen können
+const feldStelle = c => (x, y, m, sp, malen, o = {}) => {
+    const [ux, uy] = o.um || [184, 248], oben = Math.min(2, Math.max(0, Math.floor((y - 12) / 84))) * 168;
+    c.save(); c.setTransform(1, 0, 0, 1, 0, 0); c.beginPath(); c.rect(0, oben + 18, 736, 150); c.clip(); c.setTransform(2, 0, 0, 2, 0, 0);
+    c.translate(x, y - (o.um ? o.heben || 0 : 0)); c.rotate(o.dreh || 0); c.scale(m * sp * (o.breit || 1), m * (o.hoch || 1)); c.translate(-ux, -uy);
+    if (o.nur) { c.beginPath(); c.rect(...o.nur); c.clip(); }
+    if (o.ohne) { c.beginPath(); c.rect(-400, -400, 1168, 1200); c.rect(...o.ohne); c.clip('evenodd'); }
+    malen(); if (o.danach) o.danach(); c.restore();
+};
 function schlachtfeld(box, fronten, fertig) {
-    const el = document.createElement('canvas'), c = el.getContext('2d'), g = maler(c), lang = fertig ? Math.min(6000, 1500 + Math.max(...fronten.map(f => f.spur.length)) * 60) : 0;
+    const el = document.createElement('canvas'), c = el.getContext('2d'), g = maler(c), lang = fertig ? schlachtDauer(fronten) + 1300 : 0;
     el.width = 736; el.height = 504; el.className = 'schlacht'; el.setAttribute('role', 'img');
     el.setAttribute('aria-label', fronten.map((f, i) => `${frontNamen[i]}: ${f.spur[0][0]} gegen ${f.spur[0][1]} Wundpunkte`).join(', '));
-    const ich = aussehen(), stelle = (x, y, m, sp, malen) => { const o = Math.floor(y / 84) * 168; c.save(); c.beginPath(); c.rect(0, o + 18, 736, 150); c.clip(); c.setTransform(2 * m * sp, 0, 0, 2 * m, 2 * (x - 184 * m * sp), 2 * (y - 248 * m)); malen(); c.restore(); };
-    const male = (q, t) => { c.setTransform(2, 0, 0, 2, 0, 0); c.imageSmoothingEnabled = false; schlachtfeldMalen(g, stelle, fronten, q, t, ich); };
-    male(fertig && ruhig.matches ? 1 : 0, 0); box.append(el);
+    const ich = aussehen(), stelle = feldStelle(c), male = (zeit, t) => { c.setTransform(2, 0, 0, 2, 0, 0); c.imageSmoothingEnabled = false; schlachtfeldMalen(g, stelle, fronten, zeit, t, ich); };
+    male(!fertig ? -1 : ruhig.matches ? lang + 2000 : 0, 1); box.append(el);
     if (!fertig || ruhig.matches) return;
-    let start = 0, letzt = 0; const lauf = ms => { if (start && !el.isConnected) return; start ||= ms; if (ms - letzt < 30) return requestAnimationFrame(lauf); letzt = ms; const q = (ms - start) / lang; male(Math.min(1, q), ms / 1000); if (q < 1.12) requestAnimationFrame(lauf); else if ($('dlg').open) fertig(); };
+    let start = 0, letzt = 0; const lauf = ms => { if (start && !el.isConnected) return; start ||= ms; if (ms - letzt < 30) return requestAnimationFrame(lauf); letzt = ms; male(ms - start, ms / 1000); if (ms - start < lang) requestAnimationFrame(lauf); else if ($('dlg').open) fertig(); };
     requestAnimationFrame(lauf);
 }
-const feind = [4, 14, 32, 88, 135, 215];
 function ziele() { aufholen(); const c = st.stadt; if (c.ort !== 1)
-    return stadt(); dialog('Waaagh! · Kriegsrat', 'Einsatz: 15 Saft, 5 Wampe. Mindestens 15 Wampe und 25 Blech. Gefallene bleiben weg. Jedes Ziel gibt einmal Beute. Die Liste funktioniert offline.', [...zielNamen.map((n, i) => [(i + 1) + ' · ' + n + '\n' + (sperre(c, i) || feind[i] + ' Wundpunkte'), () => dialog(n, aufstellung(c) + '\nAngriff mit echten Verlusten?', [['Angreifen', () => schlacht(i, false), true], ['Abbrechen', ziele]]), false, !!sperre(c, i)]), ['Aufstellung', armee], ['Übung ohne Verluste', () => schlacht(0, true)], heimat]); }
-const aufstellung = c => trupp.map((n, i) => `${n}: ${menge(c, i)} · ${formation[c['p' + i]]}`).join('\n');
-function feldzug(c, i, boss, wurf) {
-    let hp = feind[i], log = [], vor = zahl(c);
-    const w6 = () => 1 + wurf(6), ziel = (s, w) => s >= 2 * w ? 2 : s > w ? 3 : s === w ? 4 : s * 2 <= w ? 6 : 5;
-    const aktiv = () => [0, 1, 2, 3, 4].filter(j => c['p' + j] && c['t' + j]).sort((a, b) => c['p' + a] - c['p' + b] || b - a);
-    for (let r = 1; r <= 12 && hp && aktiv().length; r++) {
-        let treffer = 0, wunden = 0, ab = 0, alt = hp, verlust = 0;
-        const hau = (staerke, trifft) => { if (w6() < trifft)
-            return; treffer++; if (w6() < ziel(staerke, 3 + Math.floor(i / 2)))
-            return; wunden++; if (w6() >= 6 - Math.floor(i / 3)) {
-            ab++;
-            return;
-        } hp = Math.max(0, hp - 1); };
-        for (const j of aktiv())
-            for (let n = menge(c, j); n && hp; n--) {
-                const hit = 4 + (c.hunger ? 1 : 0) - (c['p' + j] === 3 ? 1 : 0) - (boss.glaube >= 80 ? 1 : 0);
-                hau(2 + j + c.b3, hit);
-                if (wurf(100) < 5 * c.b12)
-                    hau(2 + j + c.b3, hit);
-            }
-        for (let n = 0; n < 2 && hp; n++)
-            hau(5 + (boss.waffe && boss.koerper[3] !== 1 ? 2 : 0), 3);
-        for (let n = 0; n < Math.ceil(hp / 2) + 1 && aktiv().length; n++) {
-            const j = aktiv()[0];
-            if (w6() >= 4 && w6() >= ziel(3 + i, 2 + j) && w6() < [7, 6, 5, 3, 4][j] && wurf(100) >= 10 * c.b11) {
-                c['t' + j]--;
-                verlust++;
-            }
-        }
-        log.push(`${r}. ${treffer} Treffer · ${wunden} Wunden · ${ab} geblockt · ${alt - hp} Schaden · ${verlust} kassiert`);
-    }
-    return { sieg: hp === 0, log, tot: vor - zahl(c), hp };
+    return stadt(); dialog('Waaagh! · Kriegsrat', 'Einsatz: 15 Saft, 5 Wampe. Mindestens 15 Wampe und 25 Blech. Drei Fronten, zwei musst du gewinnen. Gefallene bleiben weg. Jedes Ziel gibt einmal Beute. Die Liste funktioniert offline.', [...zielNamen.map((n, i) => [(i + 1) + ' · ' + n + '\n' + (sperre(c, i) || 'Besatzung: ' + ZIEL_WP[i] + ' WP · Stärke ' + ZIEL_STAERKE[i]), () => angriff(i), false, !!sperre(c, i)]), ['Aufstellung', armee], ['Übung ohne Verluste', () => schlacht(0, true)], heimat]); }
+function angriff(i) {
+    aufholen(); const c = st.stadt; if (sperre(c, i)) return ziele();
+    if (!c.fb) c.fb = 2;                                       // beim eigenen Angriff geht der Boss immer mit
+    const box = kasten(), an = besatzung(i);
+    absatz(box, zielNamen[i] + ' hält drei Stellungen. Nimm zwei davon ein.');
+    frontenZeigen(box, an, f => frontHaufen(st, f, i));
+    absatz(box, 'Siegchance: etwa ' + sturmChance(st, i) + ' %. Truppe antippen, um die Front zu wechseln:');
+    const neu = () => { stadtSpeichern(); angriff(i); }, danach = () => { stadtSpeichern(); if (sperre(st.stadt, i)) armee(); else angriff(i); };
+    raster(box, [...trupp.map((n, j) => [`${n} · ${menge(c, j)}`, menge(c, j) ? `${c['p' + j] ? frontNamen[c['p' + j] - 1] : 'Reserve'} · ${c['t' + j]} WP` : 'Keine ausgebildet', () => { c['p' + j] = (c['p' + j] + 1) % 4; danach(); }, !menge(c, j)]), ['Du selbst', frontOrt(c.fb), () => { c.fb = c.fb % 3 + 1; neu(); }]]);
+    dialog('Angriff: ' + zielNamen[i], box, [['Angreifen\nJeder Tote bleibt tot', () => schlacht(i, false), true, false, 'f-rot'], ['Kriegsrat', ziele], heimat]);
 }
 function schlacht(i, probe) {
     aufholen();
-    const c = probe ? { ...neueStadt(), t0: 10, p0: 1, t2: 10, p2: 3 } : st.stadt;
-    if (!probe && sperre(c, i))
-        return ziele();
-    const wurf = wuerfel(saatNeu()), b = feldzug(c, i, st, wurf);
-    let loot = 'Übung · keine Kosten oder Verluste';
+    if (!probe && sperre(st.stadt, i)) return ziele();
+    const s = probe ? { ...st, stadt: { ...neueStadt(), t0: 10, p0: 1, t2: 10, p2: 3, fb: 2 }, energie: 100, zustand: 100, wunde: 0 } : st, c = s.stadt, wurf = wuerfel(saatNeu());
+    const haufen = [0, 1, 2].map(f => frontHaufen(s, f, i)), b = sturmKampf(s, wurf, i); let beute = 'Übung · keine Kosten oder Verluste'; verlusteBuchen(s, b);
     if (!probe) {
-        st.energie -= 15;
-        st.satt -= 5;
-        c.zug = Math.min(1000000, c.zug + 1);
-        loot = 'Keine Beute. Neu aufstellen!';
+        s.energie -= 15; s.satt -= 5; c.zug = Math.min(1000000, c.zug + 1); beute = 'Keine Beute. Neu aufstellen!';
         if (b.sieg) {
             c.besiegt |= 1 << i;
             const m = 40 * (i + 1), f = 10 * (i + 1), kern = i >= 3 && wurf(100) < 10;
-            st.schrott += m;
-            st.futter += f;
-            st.glaube = Math.min(100, st.glaube + 8 + 2 * c.b10);
-            if (kern)
-                st.kerne++;
-            loot = `+${m} Schrott · +${f} Gammel${kern ? ' · Reliktkern!' : ''}`;
+            s.schrott += m; s.futter += f; s.glaube = Math.min(100, s.glaube + 8 + 2 * c.b10); if (kern) s.kerne++;
+            beute = `Beute: +${m} Schrott · +${f} Gammel${kern ? ' · Reliktkern!' : ''}`;
         }
         stadtSpeichern();
     }
-    dialog(b.sieg ? (i === 5 ? 'WAAAGH! Stadtmeister!' : 'Sieg!') : 'Rückzug', liste([loot, `${b.tot} Gefallene · Gegner: ${b.hp} WP`, ...b.log]), probe ? [['Weiter im Lehrgang', () => stadtKurs(5)], heimat] : [['Kriegsrat', ziele], heimat]);
+    schlachtZeigen(probe ? 'Übung' : 'Schlacht: ' + zielNamen[i], haufen, b, () => dialog(b.sieg ? (i === 5 ? 'WAAAGH! Stadtmeister!' : 'Sieg!') : 'Rückzug', liste([beute, ...schlachtBericht(b, 'erobert', 'zurückgeschlagen')]), probe ? [['Weiter im Lehrgang', () => stadtKurs(5), true], heimat] : [['Kriegsrat', ziele, true], heimat]));
 }
 document.addEventListener('keydown', e => { if (!$('dlg').open || !RICHTUNG[e.key] || e.target.tagName === 'INPUT')
     return; const a = [...$('dlg').querySelectorAll('button:not(:disabled)')]; if (!a.length)

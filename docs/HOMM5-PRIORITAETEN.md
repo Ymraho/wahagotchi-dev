@@ -76,3 +76,47 @@ HoMM V ist die Referenz für Spielgefühl und Systemstruktur. Keine Originalgraf
 ## Offene Balancing-Entscheidungen
 
 Für den ersten spielbaren Prototyp dürfen vorläufige Werte genutzt werden, müssen aber als Balance-Platzhalter dokumentiert sein. Vor einer größeren Kampagnenbalance sind insbesondere Einheitennamen/-rollen, exakte Zahlenwerte, Fähigkeiten, Moral/Glück und Belagerungsschaden erneut abzustimmen. Keine dieser offenen Fragen darf stillschweigend als endgültige Nutzerentscheidung ausgegeben werden.
+
+## Neue verbindliche Konzeptentscheidungen: UI, Körperausrüstung und Kampagne
+
+Diese Ergänzung hält die jüngsten ausdrücklichen Nutzerentscheidungen fest. Sie präzisiert die Zielbilder in P2–P5, ist aber keine Freigabe zur Spielimplementierung oder zur Übertragung ins Live-Repo.
+
+### Zweiteilige Spielstruktur
+
+- **Teil 1 – persönlicher Aufstieg:** Ork und Mensch starten auf der niedrigsten Stufe, überleben und steigen im Rang auf. Orks kloppen, klauen und bestreiten drei Abenteuer; Menschen trainieren, beten zum Imperator und bestreiten ebenfalls drei Abenteuer. Erfahrung und Ausrüstung ermöglichen den Aufstieg.
+- **Übergang:** Mit Erreichen der letzten persönlichen Stufe wird Teil 2 freigeschaltet.
+- **Teil 2 – Krieg um die Erde:** Orks wollen die Erde erobern und zerstören; Menschen wollen sie von den Orks befreien. Jedes Land enthält Festungen und Ressourcenquellen. Länder, Festungen und Quellen werden zu eroberbaren strategischen Zielen.
+
+### Ork-Bestand und Ränge
+
+- Für die Orks ist die Dev-Version 0.17.0-dev die Referenz für vorhandene Namen, Daten und Körperentwicklung. Die sechs dort geführten Stufen sind: **Rotzling, Klaufinga, Kloppa, Fetta Kloppa, Krawallboss, Da Ganz Große**.
+- Frühere siebenstufige Ork-Entwürfe sind nicht die aktuelle Ork-Basis. Neue Konzepte sollen die vorhandenen Silhouetten, Größenentwicklung und erkennbaren Rüstungsfarben der Dev-Bilder als Formreferenz verwenden, aber im grimdark-3D-Zielstil erscheinen.
+- Die aktuelle Ork-Ressourcensprache lautet **Schrott** und **Gammel**. Die vorhandene Gebäudeliste umfasst Schrottsammler, Futtergrube, Lager, Schrottschmiede, Flickbude, Rotzlingsloch, Klaufinga-Bude, Kloppa-Grube, Fetta-Halle, Krawallturm, Schrein, Schrottwall und Kampfgrube.
+- Die menschliche Rangfolge vom Rekruten bis zum Chapter Master bleibt ein Konzeptplatzhalter. Terminator bezeichnet dabei eine schwere Ausrüstung/Rolle; Chapter Master ist ein Führungsrang. Die genaue menschliche Stufen- und Ausrüstungslogik ist vor der Implementierung festzulegen.
+
+### Gemeinsames X-ray-, Rang- und Inventar-Interface
+
+- Das vom Nutzer bereitgestellte Körper-X-ray ist die maßgebliche visuelle Referenz: dunkle, vernietete Metallrahmen; schwarzer Grund; knochenfarbene Schrift; dezente grüne aktive Zustände; kompakte Ausrüstungskarten.
+- Im X-ray steht der Körper mittig. **Ausrüstungsslots stehen links und rechts** davon. Rang- und Inventaransichten beider Völker verwenden dieselbe Rahmen-, Typografie-, Slot- und Statussprache; Inhalte und Fraktionsfarben dürfen variieren.
+- Die zentrale Körperansicht zeigt Anatomie, Schäden, vorhandene Körperteile und eingebaute Bionik. Slots müssen Körperteil und angelegte Ausrüstung eindeutig zuordnen.
+
+### Körperteile, Rüstung und bionische Ersatzteile
+
+- Rüstung darf nur angelegt werden, wenn das zugehörige originale Körperteil vorhanden ist. Fehlt das Körperteil, ist der normale Rüstungsslot dafür deaktiviert.
+- Ein fehlendes Körperteil kann durch ein passendes mechanisches/bionisches Teil ersetzt werden – bei Orks und Menschen. Das Ersatzteil muss am vorhandenen Stumpf anatomisch korrekt sitzen, ohne Lücken oder schwebende Teile, und sich mit dem Körper bewegen.
+- Bionische Teile besitzen Qualitätsstufen von **Normal** bis **Legendär**. Die mittleren Stufennamen, Werte und Effekte sind noch Platzhalter.
+- **Offener Abgleich:** Die aktuelle Ork-Implementierung verwendet bei Gegenständen die Bezeichnungen „Schrott“, „Brauchbar“, „Prächtig“, „Legendär“ und „Relikt“. Vor einer späteren Codeänderung ist festzulegen, wie diese Bestandsstufen auf die gemeinsame neue Qualitätsskala abgebildet werden. Bestehende Spielstände und Begriffe dürfen nicht stillschweigend geändert werden.
+
+### Stadt, Weltkugel und taktische Schlacht
+
+- Ork- und Menschenbasis erhalten jeweils eine eigene, vollständig in 3D dargestellte Stadtansicht. Gebäude und Ausbaustufen wachsen sichtbar zu einer zusammenhängenden Stadt; eine getrennte Bauverwaltung zeigt Voraussetzungen, Kosten, Ausbau und Freischaltungen.
+- Die Weltkampagne verwendet einen drehbaren 3D-Globus nach dem Bediengefühl des vom Nutzer bereitgestellten Beispiels. Ländergrenzen, Besitz, Festungen, Märsche und Ressourcenquellen müssen direkt auf der Kugel erkennbar sein. Ressourcen werden je Fraktion dargestellt; die menschliche Metallbezeichnung **Eisen oder Stahl** ist noch offen.
+- Feld- und Belagerungskämpfe verwenden ein gemeinsames zugbasiertes 3D-Hexfeldsystem. Bei Belagerungen steigt das Schlachtfeld **diagonal in Terrassen** zur höher gelegenen Festung an. Bewegung, Gelände, Tore und Mauern müssen auf dem Hexraster taktisch lesbar sein.
+- Das bisherige 3-Fronten-/Stärkevergleichsmodell der Ork-Stadt ist nicht das Zielbild für diese strategischen Gefechte; maßgeblich sind Hexraster, Zugentscheidungen und sichtbare Einheitenbewegungen.
+
+### Visuelle Abnahme für künftige Konzepte
+
+- Rang-, Inventar- und X-ray-Bildschirme beider Völker wirken wie Ansichten derselben Anwendung und behalten das X-ray-Layout bei.
+- Für jede Rüstung und Bionik müssen Körperteilzuordnung, Befestigung, Passform und Status sichtbar plausibel sein. Fehlende Körperteile deaktivieren inkompatible Rüstungsslots.
+- Stadtbilder zeigen echte 3D-Gebäudekontakte und sichtbares Wachstum; Globusbilder zeigen Länder/Festungen/Ressourcenknoten; Belagerungsbilder zeigen Hexfelder und diagonal ansteigendes Gelände.
+- Der aktuelle Pixel-/2D-Bestand darf als Daten- und Silhouettenreferenz dienen; die neue Zielgrafik bleibt grimdark und dreidimensional.

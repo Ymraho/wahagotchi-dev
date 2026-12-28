@@ -718,7 +718,7 @@ const GRAFIK = {
 
 <script>
 "use strict";
-const APP_VERSION = "0.17.0-dev";
+const APP_VERSION = "0.18.0-dev";
 
 // <REGELN> ------------------------------------------------------------
 // Grundregeln wie spiel.h in der Firmware. Abenteuer, Wunden, Tod, Werkstatt, Macken und
@@ -3280,6 +3280,7 @@ $("kMehr").onclick = () => {
   if(lies('vor11'))tasten.push(['Sicherung vor dem Belagerungs-Update',()=>herunterladen(lies('vor11'),'krawall-vor11.json')]);
   if(lies('vor7'))tasten.push(['Sicherung vor dem Stadt-Update',()=>herunterladen(lies('vor7'),'krawall-vor7.json')]);
   if(VORSCHAU&&!lehre&&!st.tot&&!beschaeftigt(st))tasten.push(['Dev: Oberboss testen',devBoss]);
+  if(st.rang===5&&!st.tot)tasten.push(["Weltkrieg · Länder",weltKarte]);
   if(st.stadt.ort||st.rang===5)tasten.push([stadtName(st.stadt),stadt]);
   const vor = lies("vor-6");
   if (vor) tasten.push(["Stand von vor 0.8.0 exportieren\nLäuft auch in der alten App", () => herunterladen(vor, "krawallgotchi_vor-0.8.0.json")]);
@@ -3295,6 +3296,133 @@ $("kMehr").onclick = () => {
   tasten.push(["Schließen", null, true]);
   dialog("Mehr", "Version " + APP_VERSION + ", Spielstand-Format " + FORMAT_VERSION, tasten);
 };
+// ===== Teil 2: Weltkrieg. Orks erobern Länder, Menschen halten dagegen. =====
+const WELT_URL = "https://cdn.jsdelivr.net/gh/johan/world.geo.json@master/countries.geo.json";
+const WELT_KEY = "krawall-welt", WELT_N = 96, WELT_KOSTEN = 30;
+let weltDaten = null, weltGitter = null, weltLaed = null, weltMeldung = "", weltZiehen = false, weltLon = -20, weltLat = 15;
+const weltLesen = () => { try { return JSON.parse(localStorage.getItem(WELT_KEY) || "{}"); } catch { return {}; } };
+let weltStand = weltLesen();   // Land -> "o" (Orks) oder "m" (Menschen); fehlt = frei
+const weltSichern = () => { try { localStorage.setItem(WELT_KEY, JSON.stringify(weltStand)); } catch {} };
+const weltInRing = (ring, lon, lat) => { let c = false; for (let i = 0, j = ring.length - 1; i < ring.length; j = i++) { const [xi, yi] = ring[i], [xj, yj] = ring[j]; if ((yi > lat) !== (yj > lat) && lon < (xj - xi) * (lat - yi) / (yj - yi) + xi) c = !c; } return c; };
+const weltInPoly = (p, lon, lat) => weltInRing(p[0], lon, lat) && !p.slice(1).some(h => weltInRing(h, lon, lat));
+function weltAufbau(geo) {
+  weltDaten = geo.features.map(f => {
+    const polys = f.geometry.type === "Polygon" ? [f.geometry.coordinates] : f.geometry.coordinates;
+    const box = [181, 91, -181, -91];
+    let gross = polys[0][0];
+    for (const p of polys) for (const r of p) { if (r.length > gross.length) gross = r; for (const [x, y] of r) { box[0] = Math.min(box[0], x); box[1] = Math.min(box[1], y); box[2] = Math.max(box[2], x); box[3] = Math.max(box[3], y); } }
+    let sx = 0, sy = 0; for (const [x, y] of gross) { sx += x; sy += y; }
+    return { name: f.properties.name || "?", polys, box, cx: sx / gross.length, cy: sy / gross.length };
+  });
+  weltGitter = new Int16Array(360 * 180).fill(-1);
+  weltDaten.forEach((d, k) => {
+    for (let b = Math.max(0, Math.floor(d.box[1] + 90)); b < Math.min(180, Math.ceil(d.box[3] + 90)); b++)
+      for (let a = Math.max(0, Math.floor(d.box[0] + 180)); a < Math.min(360, Math.ceil(d.box[2] + 180)); a++) {
+        if (weltGitter[b * 360 + a] >= 0) continue;
+        const lon = a - 179.5, lat = b - 89.5;
+        if (d.polys.some(p => weltInPoly(p, lon, lat))) weltGitter[b * 360 + a] = k;
+      }
+  });
+  if (!weltStand._seed) {   // Erststart: rund ein Drittel der Länder gehört den Menschen
+    weltDaten.forEach(d => { let h = 0; for (const c of d.name) h = (h * 31 + c.charCodeAt(0)) >>> 0; if (h % 3 === 0) weltStand[d.name] = "m"; });
+    weltStand._seed = 1; weltSichern();
+  }
+}
+function weltInv(x, y, lat0, lon0) {   // Bildschirm (-1 bis 1) -> [Breite, Länge] in Grad, null außerhalb der Kugel
+  const r = Math.hypot(x, y); if (r > 1) return null;
+  const c = Math.asin(r), la0 = lat0 * Math.PI / 180, lo0 = lon0 * Math.PI / 180;
+  const lat = Math.asin(r ? Math.cos(c) * Math.sin(la0) + y * Math.sin(c) * Math.cos(la0) / r : Math.sin(la0));
+  const lon = lo0 + Math.atan2(x * Math.sin(c), r * Math.cos(la0) * Math.cos(c) - y * Math.sin(la0) * Math.sin(c));
+  return [lat * 180 / Math.PI, ((lon * 180 / Math.PI + 540) % 360) - 180];
+}
+function weltZeichne(cv) {
+  const N = WELT_N, ctx = cv.getContext("2d"), img = ctx.createImageData(N, N), d = img.data;
+  for (let j = 0; j < N; j++) for (let i = 0; i < N; i++) {
+    const x = (i + 0.5) / N * 2 - 1, y = 1 - (j + 0.5) / N * 2, o = (j * N + i) * 4, p = weltInv(x, y, weltLat, weltLon);
+    if (!p) { const s = (i * 7 + j * 13) % 37 === 0 ? 170 : 0; d[o] = 8 + s; d[o + 1] = 10 + s; d[o + 2] = 28 + s; d[o + 3] = 255; continue; }
+    const k = weltGitter[Math.min(179, Math.max(0, Math.floor(p[0] + 90))) * 360 + Math.min(359, Math.max(0, Math.floor(p[1] + 180)))];
+    const z = Math.sqrt(1 - x * x - y * y), f = 0.5 + 0.5 * z;
+    let c;
+    if (k < 0) c = (Math.floor(p[0] / 6) + Math.floor(p[1] / 6)) % 2 ? [30, 84, 165] : [24, 72, 150];
+    else { const w = weltStand[weltDaten[k].name]; c = w === "o" ? [70, 150, 50] : w === "m" ? [96, 136, 205] : [124, 122, 72]; }
+    d[o] = c[0] * f; d[o + 1] = c[1] * f; d[o + 2] = c[2] * f; d[o + 3] = 255;
+  }
+  ctx.putImageData(img, 0, 0);
+  if (!weltDaten) return;
+  const la0 = weltLat * Math.PI / 180, lo0 = weltLon * Math.PI / 180;
+  for (const f of weltDaten) {
+    const la = f.cy * Math.PI / 180, lo = f.cx * Math.PI / 180, dl = lo - lo0;
+    if (Math.sin(la0) * Math.sin(la) + Math.cos(la0) * Math.cos(la) * Math.cos(dl) < 0.15) continue;
+    const px = Math.cos(la) * Math.sin(dl), py = Math.cos(la0) * Math.sin(la) - Math.sin(la0) * Math.cos(la) * Math.cos(dl);
+    const X = Math.round((px + 1) / 2 * N - 0.5), Y = Math.round((1 - py) / 2 * N - 0.5), w = weltStand[f.name];
+    ctx.fillStyle = "#101010"; ctx.fillRect(X - 1, Y - 1, 4, 4);
+    ctx.fillStyle = w === "o" ? "#7dff4a" : w === "m" ? "#5fb4ff" : "#d8d8d8"; ctx.fillRect(X, Y, 2, 2);
+  }
+}
+const weltRuhig = typeof matchMedia === "function" && matchMedia("(prefers-reduced-motion: reduce)").matches;
+function weltSchleife(cv) {
+  if (!cv.isConnected) return;   // Dialog zu oder ersetzt: Schleife endet
+  if (!weltZiehen && !weltRuhig) weltLon = (weltLon + 0.15) % 360;
+  weltZeichne(cv);
+  requestAnimationFrame(() => weltSchleife(cv));
+}
+const weltChance = () => Math.min(90, 40 + st.rang * 8 + Math.round(st.glaube / 10));
+function weltAngriff(k) {
+  const name = weltDaten[k].name;
+  const e = zahlen(st, WELT_KOSTEN);
+  if (e !== "OK") { weltMeldung = e === "KEIN_SCHROTT" ? "Zu wenig Schrott! Der Angriff kostet " + WELT_KOSTEN + ".": "Gerade geht das nicht."; return weltKarte(); }
+  if (Math.random() * 100 < weltChance()) { weltStand[name] = "o"; weltSichern(); weltMeldung = name + " ist erobert. Grün wie Wampe."; }
+  else { st.zustand = Math.max(0, st.zustand - 10); weltMeldung = "Zurückgeschlagen bei " + name + ". Zustand -10."; }
+  speichern(); anzeigen(); weltKarte();
+}
+function weltLand(k) {
+  const f = weltDaten[k], besitz = weltStand[f.name], box = kasten();
+  const wer = besitz === "o" ? "Orks" : besitz === "m" ? "Menschen" : "niemand";
+  absatz(box, f.name + "\nGehört: " + wer + ".");
+  absatz(box, "Erobern kostet " + WELT_KOSTEN + " Schrott. Chance: " + weltChance() + " %.");
+  dialog(f.name, box, [[besitz === "o" ? "Schon unser" : "Erobern", () => weltAngriff(k), true, besitz === "o" || !!beschaeftigt(st) || st.rang !== 5], ["Zurück", () => weltKarte()]]);
+}
+function weltTippe(cv, e) {
+  const r = cv.getBoundingClientRect(), p = weltInv((e.clientX - r.left) / r.width * 2 - 1, 1 - (e.clientY - r.top) / r.height * 2, weltLat, weltLon);
+  if (!p) return;
+  const k = weltGitter[Math.min(179, Math.max(0, Math.floor(p[0] + 90))) * 360 + Math.min(359, Math.max(0, Math.floor(p[1] + 180)))];
+  if (k >= 0) weltLand(k);
+}
+async function weltKarte() {
+  const box = kasten();
+  if (!weltDaten) {
+    absatz(box, "Die Weltkarte lädt. Dafür braucht es Internet.");
+    dialog("Weltkrieg", box, [["Schließen"]]);
+    if (!weltLaed) weltLaed = fetch(WELT_URL).then(r => { if (!r.ok) throw 0; return r.json(); }).then(weltAufbau).catch(() => { weltLaed = null; });
+    await weltLaed;
+    if (weltDaten) weltKarte(); else dialog("Weltkrieg", "Die Weltkarte konnte nicht geladen werden. Internet prüfen und später erneut öffnen.", [["Schließen"]]);
+    return;
+  }
+  const cv = document.createElement("canvas");
+  cv.width = cv.height = WELT_N;
+  cv.setAttribute("role", "img");
+  cv.setAttribute("aria-label", "Weltkarte. Länder antippen, um sie zu erobern.");
+  cv.style.cssText = "width:min(300px,80vw);aspect-ratio:1;image-rendering:pixelated;touch-action:none;display:block;margin:0 auto;cursor:grab;border-radius:50%";
+  box.append(cv);
+  if (weltMeldung) { absatz(box, weltMeldung); weltMeldung = ""; }
+  const orks = Object.values(weltStand).filter(v => v === "o").length, menschen = Object.values(weltStand).filter(v => v === "m").length;
+  absatz(box, "Orks: " + orks + " · Menschen: " + menschen + " · frei: " + (weltDaten.length - orks - menschen) + " von " + weltDaten.length + ".\nZiehen dreht die Erde, antippen wählt ein Land. Grün: Orks. Blau: Menschen. Grau: frei.");
+  let x0 = 0, y0 = 0, bewegt = 0, unten = false;
+  cv.onpointerdown = e => { unten = true; weltZiehen = true; x0 = e.clientX; y0 = e.clientY; bewegt = 0; cv.setPointerCapture(e.pointerId); };
+  cv.onpointermove = e => {
+    if (!unten) return;
+    const r = cv.getBoundingClientRect(), dx = e.clientX - x0, dy = e.clientY - y0;
+    bewegt += Math.abs(dx) + Math.abs(dy);
+    weltLon -= dx / r.width * 180;
+    weltLat = Math.max(-75, Math.min(75, weltLat + dy / r.height * 90));
+    x0 = e.clientX; y0 = e.clientY;
+  };
+  cv.onpointerup = e => { unten = false; weltZiehen = false; if (bewegt < 6) weltTippe(cv, e); };
+  cv.onpointercancel = () => { unten = false; weltZiehen = false; };
+  dialog("Weltkrieg", box, [["Schließen"]]);
+  requestAnimationFrame(() => weltSchleife(cv));
+}
+
 addEventListener("hashchange", () => location.reload());
 
 // Schrottstadt: Solo, kein Server-Spielstand

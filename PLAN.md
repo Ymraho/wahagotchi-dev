@@ -13,7 +13,7 @@ Quelle: Krawallgotchi-Plan-Teil1-Menschen.md (einzige Quelle der Wahrheit)
 
 | Paket | Inhalt | Status | Stand |
 |---|---|---|---|
-| P0 | Fraktionswahl, Datenmodell, Textort je Fraktion, Sperrung Mensch, Pflicht-Lehrgang | Code auf main committed (aa630b1). Im Browser nicht getestet. | 28.12.2026 |
+| P0 | Fraktionswahl, Datenmodell, Textort je Fraktion, Sperrung Mensch, Pflicht-Lehrgang | Code auf main committed (2ba6ab4). Im Browser nicht getestet. | 28.12.2026 |
 | P1a | Menschen-Logik | ausstehend | |
 | P1b | Ork-Bilder | ausstehend | |
 | P1c | Mensch-Bilder | ausstehend | |
@@ -25,16 +25,18 @@ Quelle: Krawallgotchi-Plan-Teil1-Menschen.md (einzige Quelle der Wahrheit)
 
 - Commit cc903a1: Ork-Texte als NAMEN_ORK, Ränge Ork 4 und 5 nach Plan (Big Boy, Boss), FRAKTIONEN, NAMEN_MENSCH (Ränge Rekrut bis Lord-Kommandant, Ressource Stahl), TEXTE je Fraktion, fraktionSetzen() beim Start, Fraktionswahl beim Erststart.
 - Commit aa630b1: Anzeigename Mensch "Imperiale Wacht", XP-Schwellen Mensch wie Ork, Fraktionswahl ohne Abbruch (Escape nur im Dev), Lehrgang beim Erststart Pflicht. Überspringen und Abbruch im Lehrkampf nur im Dev (VORSCHAU). Replay über Mehr bleibt abbrechbar.
+- Commit 2ba6ab4: Startfrage "Wer bist du?" mit Auswahl Menschen (gesperrt, ohne Zusatz) und Orks, Menschen zuerst.
 - Neu anfangen: keine Fraktionswahl, nur beim Erststart.
 - Prüfung: Syntaxcheck bestanden. Kein Test im Browser.
 
 ## Entscheidungen
 
-1. Name Mensch: Imperiale Wacht (Vorschlag, bestätigt).
+1. Name Mensch: Imperiale Wacht (Vorschlag, bestätigt). Anzeige in der Auswahl: Menschen.
 2. XP-Schwellen Mensch: wie Ork (bestätigt).
 3. Fraktionswahl nur beim Erststart (bestätigt).
 4. Lehrgang ist Pflicht. Ausnahme: Dev-Version (bestätigt).
-5. Erledigt: Rangnamen Mensch und Ork (Plan Abschnitt 2). Keine Magier-Einheiten in Teil 1.
+5. Beschriftung gesperrter Mensch-Option: ohne Zusatz (bestätigt).
+6. Erledigt: Rangnamen Mensch und Ork (Plan Abschnitt 2). Keine Magier-Einheiten in Teil 1.
 
 ## Offen
 
@@ -47,3 +49,5 @@ Quelle: Krawallgotchi-Plan-Teil1-Menschen.md (einzige Quelle der Wahrheit)
 - 28.12.2026: P0 auf main committed (cc903a1). SHA vorher ecd9004.
 - 28.12.2026: PLAN.md mit P0-Stand (4df73eb). SHA vorher cc903a1.
 - 28.12.2026: P0-Nachtrag mit Entscheidungen (aa630b1). SHA vorher 4df73eb.
+- 28.12.2026: PLAN.md mit Entscheidungen (647e64e). SHA vorher 4df73eb.
+- 28.12.2026: Startfrage umbenannt (2ba6ab4). SHA vorher 647e64e.

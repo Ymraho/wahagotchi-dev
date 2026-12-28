@@ -69,6 +69,9 @@ Quelle: Krawallgotchi-Plan-Teil1-Menschen.md (einzige Quelle der Wahrheit)
 29. Trainingskampf = Aufstiegskampf (bestätigt). Mechanik gleich, nur das Wording ist „Training“. Entscheidung 17 („kein Aufstiegskampf“) wird damit zurückgenommen.
 30. Kampfsystem (Orks und Menschen) wird gemeinsam überarbeitet. Bis dahin keine Änderung daran. Das ist ein eigener Schritt, bevor die Menschen-Kämpfe umgesetzt werden.
 
+31. Option B (bestätigt): Schwer-Risiko auf Müllberg (Ork) und Patrouille (Mensch) steigt von 15 auf 25 Prozent. Gilt für beide Fraktionen gleich. Simulation (vereinfacht): Median etwa 26 Touren, rund 13 Stunden, bis zum Tod in Rang 0 mit Option a.
+32. Aufgaben nach Stufe freischalten (bestätigt). Ork: Rotzling nur Müllberg, Klaufinga zusätzlich Rostgrube, Kloppa zusätzlich Große Krach. Mensch: Rekrut nur Beten, Versorgungsgang, Patrouille. Gardist zusätzlich Bergung. Ab Veteran zusätzlich Befreiungsschlag.
+
 Offen (Zahlen und Begriffe, nicht im Code festlegen):
 - Aufbaurate von Glauben beim Menschen (Wert je Stunde und je Sieg).
 - Glaube-Schwelle für den Aufstieg je Rang.
@@ -123,6 +126,7 @@ Offen zur Entscheidung: Wie früh soll der Tod kommen? Optionen: (a) Rang 0 stir
 
 ## Protokoll
 
+- 28.12.2026: Entscheidungen 31 und 32 (Option B für beide Seiten, Freischaltung nach Stufe).
 - 28.12.2026: Entscheidungen 25 bis 30 (früher Tod, Wording, Set-Boni, Rüstungsentwurf, Trainingskampf, Kampfsystem offen).
 - 28.12.2026: Entscheidungen 18 bis 22 (Startausrüstung, Glaube-Schwellen, Training, Trainingskampf, Ork-Kämpfe zur Gegenprüfung).
 - 28.12.2026: Entscheidungen 13 bis 17 zu Menschen festgehalten (Dev-Wahl, Stahl, Startausrüstung, Glaube, Training statt Aufstiegskampf).

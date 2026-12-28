@@ -13,7 +13,7 @@ Quelle: Krawallgotchi-Plan-Teil1-Menschen.md (einzige Quelle der Wahrheit)
 
 | Paket | Inhalt | Status | Stand |
 |---|---|---|---|
-| P0 | Fraktionswahl, Datenmodell, Textort je Fraktion, Sperrung Mensch | in Arbeit: Code umgesetzt, Commit auf main folgt | 28.12.2026 |
+| P0 | Fraktionswahl, Datenmodell, Textort je Fraktion, Sperrung Mensch | Code auf main committed (cc903a1). Im Browser nicht getestet. | 28.12.2026 |
 | P1a | Menschen-Logik | ausstehend | |
 | P1b | Ork-Bilder | ausstehend | |
 | P1c | Mensch-Bilder | ausstehend | |
@@ -21,7 +21,7 @@ Quelle: Krawallgotchi-Plan-Teil1-Menschen.md (einzige Quelle der Wahrheit)
 | P3 | Prüfung | ausstehend | |
 | P4 | Lieferung nach prototyp/ | ausstehend, braucht Freigabe | |
 
-## P0: geplante Änderungen (index.html)
+## P0: umgesetzt (index.html, Commit cc903a1)
 
 - Ork-Texte: NAMEN wird zu NAMEN_ORK.
 - Ränge Ork 4 und 5 nach Plan Abschnitt 2: Big Boy und Boss (vorher Fetta Kloppa und Krawallboss). Auch in der Erfolgsliste angepasst.
@@ -29,6 +29,7 @@ Quelle: Krawallgotchi-Plan-Teil1-Menschen.md (einzige Quelle der Wahrheit)
 - Menschen-Texte: NAMEN_MENSCH mit Rängen Rekrut bis Lord-Kommandant und Ressource Stahl. Aufgaben und Rest folgen in P1a.
 - TEXTE je Fraktion, fraktionSetzen() beim Start.
 - Erststart: Fraktionswahl. Mensch ist ausgegraut, Hinweis bald.
+- Prüfung: Syntaxcheck des Skripts bestanden. Kein Test im Browser.
 
 ## Offene Entscheidungen (nicht im Code, nur markiert)
 
@@ -41,4 +42,5 @@ Quelle: Krawallgotchi-Plan-Teil1-Menschen.md (einzige Quelle der Wahrheit)
 
 ## Protokoll
 
-- 28.12.2026: PLAN.md angelegt. SHA vorher 4fd4a893b6673cdbc926b750b02fe976d80fc083.
+- 28.12.2026: PLAN.md angelegt (ecd9004). SHA vorher 4fd4a893b6673cdbc926b750b02fe976d80fc083.
+- 28.12.2026: P0 auf main committed (cc903a1). SHA vorher ecd9004.

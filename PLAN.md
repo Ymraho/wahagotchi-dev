@@ -72,6 +72,10 @@ Quelle: Krawallgotchi-Plan-Teil1-Menschen.md (einzige Quelle der Wahrheit)
 31. Option B (bestätigt): Schwer-Risiko auf Müllberg (Ork) und Patrouille (Mensch) steigt von 15 auf 25 Prozent. Gilt für beide Fraktionen gleich. Simulation (vereinfacht): Median etwa 26 Touren, rund 13 Stunden, bis zum Tod in Rang 0 mit Option a.
 32. Aufgaben nach Stufe freischalten (bestätigt). Ork: Rotzling nur Müllberg, Klaufinga zusätzlich Rostgrube, Kloppa zusätzlich Große Krach. Mensch: Rekrut nur Beten, Versorgungsgang, Patrouille. Gardist zusätzlich Bergung. Ab Veteran zusätzlich Befreiungsschlag.
 
+33. Gesperrte Aufgaben (bestätigt): Sie werden ausgegraut angezeigt. Antippen zeigt den Grund.
+   - Ork: „Zu schwach - werd ersma stärka!“
+   - Mensch: „Zu unerfahren - beweise deinen Glauben!“
+
 Offen (Zahlen und Begriffe, nicht im Code festlegen):
 - Aufbaurate von Glauben beim Menschen (Wert je Stunde und je Sieg).
 - Glaube-Schwelle für den Aufstieg je Rang.
@@ -126,6 +130,7 @@ Offen zur Entscheidung: Wie früh soll der Tod kommen? Optionen: (a) Rang 0 stir
 
 ## Protokoll
 
+- 28.12.2026: Entscheidung 33 (gesperrte Aufgaben ausgegraut mit Grund).
 - 28.12.2026: Entscheidungen 31 und 32 (Option B für beide Seiten, Freischaltung nach Stufe).
 - 28.12.2026: Entscheidungen 25 bis 30 (früher Tod, Wording, Set-Boni, Rüstungsentwurf, Trainingskampf, Kampfsystem offen).
 - 28.12.2026: Entscheidungen 18 bis 22 (Startausrüstung, Glaube-Schwellen, Training, Trainingskampf, Ork-Kämpfe zur Gegenprüfung).

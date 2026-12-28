@@ -24,7 +24,7 @@
 //  Knöpfe höchstens 13, Werte höchstens 10.
 //  Dieselben Texte stehen in der Firmware in namen.h.
 // =====================================================================
-const NAMEN = {
+const NAMEN_ORK = {
   titel: "KRAWALLGOTCHI",                       // ⬜ SPIELTITEL
   fraktion: "Rosthaua",                         // 🟥 FRAKTION
 
@@ -32,8 +32,8 @@ const NAMEN = {
     "Rotzling",                                 // 🟧 1
     "Klaufinga",                                // 🟧 2
     "Kloppa",                                   // 🟧 3
-    "Fetta Kloppa",                             // 🟧 4
-    "Krawallboss",                              // 🟧 5
+    "Big Boy",                                  // 🟧 4
+    "Boss",                                     // 🟧 5
     "Da Ganz Große",                            // 🟧 6
   ],
 
@@ -273,7 +273,7 @@ const NAMEN = {
     ["Erste Tour", "1 Abenteuer"], ["Müllberg umgegrabn", "10-mal Müllberg"], ["Rostgrube gefleddert", "10-mal Rostgrube"], ["Große Krach!", "1-mal Große Krach"], ["Zehn Mal Krach", "10-mal Große Krach"],
     ["Mit drei Wunden heim", "Mit 3 Wunden zurückgekommen"], ["Zurückgepfiffen", "Tour abgebrochen"], ["Hast du gewartet?", "Große Krach endet, während du weg bist"], ["Nachtschicht", "Rückkehr zwischen 0 und 5 Uhr"], ["Ganz allein", "5 Touren ohne Flicken"],
     ["Mit Narbe los", "Tour mit Narbe beendet"], ["Ohne Beute heim", "5 Pleiten"], ["Fünf Tage Krach", "An 5 Tagen auf Tour"], ["Offline gekloppt", "Tour endet, während du weg bist"], ["Heimweh", "10-mal heimgekommen"],
-    ["Klaufinga", "Stufe 2"], ["Kloppa", "Stufe 3"], ["Fetta Kloppa", "Stufe 4"], ["Krawallboss", "Stufe 5"], ["Da ganz Große", "Stufe 6"],
+    ["Klaufinga", "Stufe 2"], ["Kloppa", "Stufe 3"], ["Big Boy", "Stufe 4"], ["Boss", "Stufe 5"], ["Da Ganz Große", "Stufe 6"],
     ["Alle Stufen durch", "Stufe 6 mit mindestens einem Ahnen"], ["Tausend Beulen", "1.000 XP"], ["Zehntausend Beulen", "10.000 XP"], ["Schnell gewachsen", "Stufe 4 in unter 5 Tagen"], ["Späte Blüte", "Stufe 6 nach über 60 Tagen"],
     ["Auge futsch", "Ein Auge verloren"], ["Ohr ab", "Ein Ohr verloren"], ["Hakenhand", "Hakenhand angeschraubt"], ["Sieht scheiße aus, is aber cool", "Auge, Arm und Bein verloren"], ["Wunde ist keine Ausrede", "Sieg mit 2 Wunden"],
     ["Pflaster-Fan", "20-mal geflickt"], ["Narbensammler", "Alle 9 Narben"], ["Wunde, Pennen, Krach", "3-mal von 3 Wunden auf 0"], ["Blech im Gesicht", "Sieg trotz schwerer Wunde"], ["Zu zäh zum Sterben", "Vom Heiltrank gerettet"],
@@ -328,6 +328,28 @@ const NAMEN = {
     "Zählt Beute. Bis drei.",                   // 🟪
   ],
 };
+
+// ---- FRAKTIONEN: Datenmodell. Ork ist spielbar, Mensch ist gesperrt (bald).
+// Texte je Fraktion getrennt halten (Wording-Regeln). Schwellen je Fraktion: STUFEN_XP.
+const FRAKTIONEN = [
+  { key: "ork", nummer: 0, name: "Ork", ressource: "Schrott", gesperrt: false },
+  { key: "mensch", nummer: 1, name: "Mensch", ressource: "Stahl", gesperrt: true, hinweis: "bald" },
+];
+
+// ---- Menschen-Texte (P0: Gerüst mit Rängen und Ressource). Aufgaben, Glaube und Rest folgen in P1a.
+// OFFEN (PLAN.md): Anzeigename der Fraktion im Spiel.
+const NAMEN_MENSCH = {
+  fraktion: "Mensch",
+  schrott: "Stahl",
+  stufen: ["Rekrut", "Gardist", "Veteran", "Sergeant", "Hauptmann", "Lord-Kommandant"],
+  werte: { glaube: "Glauben" },
+};
+
+const TEXTE = { ork: NAMEN_ORK, mensch: NAMEN_MENSCH };
+let NAMEN = NAMEN_ORK;                  // aktive Texte, je nach Fraktion umgesetzt
+function fraktionSetzen(nummer) {
+  NAMEN = TEXTE[(FRAKTIONEN[nummer] || FRAKTIONEN[0]).key];
+}
 
 // =====================================================================
 //  🎨 GRAFIK - eigene Bilder statt der eingebauten Zeichnung.
@@ -725,6 +747,7 @@ const APP_VERSION = "0.19.1-dev";
 // Erfolge gibt es bisher nur hier, die Firmware folgt nach dem Ausprobieren.
 const HUNGER_PRO_H = 4, ENERGIE_PRO_H = 3, SCHLAF_PRO_H = 12, LAUNE_PRO_H = 3, KRAWALL_PRO_H = 3;
 const ABWESEND_MAX_H = 12, ABWESEND_MINDEST = 10, SAMMELN_SEKUNDEN = 300;
+// Index = Fraktion (0 Ork, 1 Mensch, 2 frei). Mensch-Schwellen noch OFFEN, siehe PLAN.md.
 const STUFEN_XP = [
   [0, 240,  960, 2400,  5400, 10800],
   [0, 600, 2400, 6000, 12000, 21600],
@@ -2273,6 +2296,7 @@ if(st&&!lies('vor11'))for(const k of ['a','b'])try{const raw=lies(k);if(raw&&JSO
 if (st && !st.geburt) st.geburt = Math.min(Number(lies("beginn")) || st.zeit, st.zeit);
 let erstesMal = false;                             // ganz neu: Lehrgang anbieten, auch wenn er beim ersten Mal unterbrochen wurde
 if (!st) { erstesMal = !lies("beginn"); st = neuesSpiel(jetzt(), Math.floor(Math.random() * 144)); if (ablage && !lies("beginn")) try { schreib("beginn", String(jetzt())); } catch {} }
+fraktionSetzen(st.fraktion || 0);
 if (erstesMal && lies("lehre") === null) try { if (ablage) schreib("lehre", "1"); } catch {}
 if (lies("lehre") !== "1" || st.xp || st.ahnen.length) erstesMal = erstesMal && !ablage; else erstesMal = true;
 const KLOPP_MS = 440 + HIEB_ENDE;                  // zwei Hiebe daheim, der zweite startet beim Auspendeln des ersten
@@ -2572,6 +2596,14 @@ const LEHRE_AKTION = ["kFuettern", "kRaufen", "kSchlafen", "kSammeln", "kFlicken
 const LEHRE_KNOEPFE = ["kLehre", ...LEHRE_AKTION, "nStatus", "nAktion", "nZeug", "nWerk", "nErfolge", "nMehr"];
 const lehreJetzt = () => LEHRE[lehre.i];
 const lehreZiel = () => LEHRE_AKTION.includes(lehreJetzt().k) && !offen("blattAktion") ? "nAktion" : lehreJetzt().k;   // Blatt zu? Dann leuchtet erst die Leiste
+function fraktionWahl() {               // Erststart: Ork spielbar, Mensch gesperrt (bald)
+  const box = document.createElement("div");
+  absatz(box, "Wer bist du? Die Menschen kommen bald.");
+  dialog("Fraktion", box, [
+    [FRAKTIONEN[0].name + "\n" + FRAKTIONEN[0].ressource + ", Kloppen", () => lehreStarten(true), true],
+    [FRAKTIONEN[1].name + "\n" + FRAKTIONEN[1].hinweis, null, false, true],
+  ]);
+}
 function lehreStarten(frisch) {
   if (lehre) return;
   lehre = { i: 0, bis: 0, frisch, echt: st };
@@ -3878,7 +3910,7 @@ addEventListener("storage", e => {                // zweites Fenster: neueren St
   if (lehre || e.key !== V + "a" && e.key !== V + "b") return;
   const s = laden(); if (s && s.nummer > st.nummer) { if($('dlg').open)$('dlg').close();st = s; anzeigen(); }
 });
-zurueck(); speichern(); if (erstesMal) lehreStarten(true); setInterval(takt, 1000); requestAnimationFrame(bild);
+zurueck(); speichern(); if (erstesMal) fraktionWahl(); setInterval(takt, 1000); requestAnimationFrame(bild);
 if (ablage && navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(() => {});
 if (ablage && location.protocol === "https:" && "serviceWorker" in navigator) navigator.serviceWorker.register("sw.js").catch(() => {});
 </script>

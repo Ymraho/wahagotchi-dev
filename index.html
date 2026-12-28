@@ -718,7 +718,7 @@ const GRAFIK = {
 
 <script>
 "use strict";
-const APP_VERSION = "0.18.0-dev";
+const APP_VERSION = "0.19.0-dev";
 
 // <REGELN> ------------------------------------------------------------
 // Grundregeln wie spiel.h in der Firmware. Abenteuer, Wunden, Tod, Werkstatt, Macken und
@@ -3289,6 +3289,8 @@ $("kMehr").onclick = () => {
     const n = stufe(st.xp, st.fraktion); if (n < 5) { st.xp = STUFEN_XP[st.fraktion][n + 1]; aufstiegPruefen(n); speichern(); anzeigen(); } }],
     ["Test: schwere Wunde", () => { const f = treffbar(st); if (f.length && verluste(st) + 1 < wundenGrenze(st)) { teilWeg(st, f[zufall(f.length)]); speichern(); anzeigen(); } }],
     ["Test: +200 " + NAMEN.schrott + ", voller Glaube", () => { st.schrott += 200; st.glaube = 100; speichern(); anzeigen(); }]);
+  if (testmodus) tasten.push(["Test: alle Rüstungsteile in die Tasche", () => { for (let art = 1; art <= 48; art++) if (st.tracht.length < TRACHT_MAX && !st.tracht.some(x => x[0] === art)) st.tracht.push(trachtSchmieden(wuerfel(saatNeu()), art, 5)); speichern(); anzeigen(); }]);
+  if (testmodus) tasten.push(["Test: nächste Stufe (1 bis 6)", () => { st.rang = (st.rang + 1) % 6; st.xp = STUFEN_XP[st.fraktion][st.rang]; speichern(); anzeigen(); }]);
   tasten.push([testmodus ? "Testmodus beenden" : "Testmodus starten (60-mal schneller)", () => { speichern(); location.hash = testmodus ? "" : "test"; }]);
   tasten.push(["Lehrgang ansehen\nDein Spielstand bleibt, wie er ist", () => { speichern(); lehreStarten(false); }]);
   tasten.push(["Neu anfangen", () => dialog("Wirklich neu anfangen?", "Alles weg, auch Ahnen und Erfolge. Der jetzige Spielstand wird unter „Mehr“ zurückgelegt. Er bleibt dort bis zum nächsten Import oder Neustart.",
@@ -3299,7 +3301,7 @@ $("kMehr").onclick = () => {
 // ===== Teil 2: Weltkrieg. Orks erobern Länder, Menschen halten dagegen. =====
 const WELT_URL = "https://cdn.jsdelivr.net/gh/johan/world.geo.json@master/countries.geo.json";
 const WELT_KEY = "krawall-welt", WELT_N = 96, WELT_KOSTEN = 30;
-let weltDaten = null, weltGitter = null, weltLaed = null, weltMeldung = "", weltZiehen = false, weltLon = -20, weltLat = 15;
+let weltDaten = null, weltGitter = null, weltLaed = null, weltMeldung = "", weltZiehen = false, weltLon = -20, weltLat = 15, weltZoom = 1;
 const weltLesen = () => { try { return JSON.parse(localStorage.getItem(WELT_KEY) || "{}"); } catch { return {}; } };
 let weltStand = weltLesen();   // Land -> "o" (Orks) oder "m" (Menschen); fehlt = frei
 const weltSichern = () => { try { localStorage.setItem(WELT_KEY, JSON.stringify(weltStand)); } catch {} };
@@ -3338,7 +3340,7 @@ function weltInv(x, y, lat0, lon0) {   // Bildschirm (-1 bis 1) -> [Breite, Län
 function weltZeichne(cv) {
   const N = WELT_N, ctx = cv.getContext("2d"), img = ctx.createImageData(N, N), d = img.data;
   for (let j = 0; j < N; j++) for (let i = 0; i < N; i++) {
-    const x = (i + 0.5) / N * 2 - 1, y = 1 - (j + 0.5) / N * 2, o = (j * N + i) * 4, p = weltInv(x, y, weltLat, weltLon);
+    const x = ((i + 0.5) / N * 2 - 1) / weltZoom, y = (1 - (j + 0.5) / N * 2) / weltZoom, o = (j * N + i) * 4, p = weltInv(x, y, weltLat, weltLon);
     if (!p) { const s = (i * 7 + j * 13) % 37 === 0 ? 170 : 0; d[o] = 8 + s; d[o + 1] = 10 + s; d[o + 2] = 28 + s; d[o + 3] = 255; continue; }
     const k = weltGitter[Math.min(179, Math.max(0, Math.floor(p[0] + 90))) * 360 + Math.min(359, Math.max(0, Math.floor(p[1] + 180)))];
     const z = Math.sqrt(1 - x * x - y * y), f = 0.5 + 0.5 * z;
@@ -3354,7 +3356,7 @@ function weltZeichne(cv) {
     const la = f.cy * Math.PI / 180, lo = f.cx * Math.PI / 180, dl = lo - lo0;
     if (Math.sin(la0) * Math.sin(la) + Math.cos(la0) * Math.cos(la) * Math.cos(dl) < 0.15) continue;
     const px = Math.cos(la) * Math.sin(dl), py = Math.cos(la0) * Math.sin(la) - Math.sin(la0) * Math.cos(la) * Math.cos(dl);
-    const X = Math.round((px + 1) / 2 * N - 0.5), Y = Math.round((1 - py) / 2 * N - 0.5), w = weltStand[f.name];
+    const X = Math.round((px * weltZoom + 1) / 2 * N - 0.5), Y = Math.round((1 - py * weltZoom) / 2 * N - 0.5), w = weltStand[f.name];
     ctx.fillStyle = "#101010"; ctx.fillRect(X - 1, Y - 1, 4, 4);
     ctx.fillStyle = w === "o" ? "#7dff4a" : w === "m" ? "#5fb4ff" : "#d8d8d8"; ctx.fillRect(X, Y, 2, 2);
   }
@@ -3382,11 +3384,22 @@ function weltLand(k) {
   absatz(box, "Erobern kostet " + WELT_KOSTEN + " Schrott. Chance: " + weltChance() + " %.");
   dialog(f.name, box, [[besitz === "o" ? "Schon unser" : "Erobern", () => weltAngriff(k), true, besitz === "o" || !!beschaeftigt(st) || st.rang !== 5], ["Zurück", () => weltKarte()]]);
 }
+function weltGruenden(k) {
+  const f = weltDaten[k], box = kasten();
+  if (weltStand[f.name] === "m") { absatz(box, f.name + " gehört den Menschen. Dort kannst du nicht starten."); return dialog("Feindesland", box, [["Zurück", () => weltKarte()]]); }
+  absatz(box, f.name + "\nHier startet deine Horde. Das Land gehört dann den Orks, und Schrott, Gammel und Lager sind von Anfang an da.");
+  dialog(f.name, box, [["Hier gründen", () => gruenden([f.cy, f.cx], () => weltKarte()), true], ["Zurück", () => weltKarte()]]);
+}
+function weltStartLand(p) {   // aufgerufen, wenn die Stadt wirklich gegründet wird
+  const k = weltGitter[Math.min(179, Math.max(0, Math.floor(p[0] + 90))) * 360 + Math.min(359, Math.max(0, Math.floor(p[1] + 180)))];
+  if (k >= 0) { weltStand[weltDaten[k].name] = "o"; weltSichern(); }
+}
 function weltTippe(cv, e) {
   const r = cv.getBoundingClientRect(), p = weltInv((e.clientX - r.left) / r.width * 2 - 1, 1 - (e.clientY - r.top) / r.height * 2, weltLat, weltLon);
   if (!p) return;
   const k = weltGitter[Math.min(179, Math.max(0, Math.floor(p[0] + 90))) * 360 + Math.min(359, Math.max(0, Math.floor(p[1] + 180)))];
-  if (k >= 0) weltLand(k);
+  if (k < 0) return;
+  if (!st.stadt.ort && st.rang === 5 && !st.tot) weltGruenden(k); else weltLand(k);
 }
 async function weltKarte() {
   const box = kasten();
@@ -3406,6 +3419,7 @@ async function weltKarte() {
   box.append(cv);
   if (weltMeldung) { absatz(box, weltMeldung); weltMeldung = ""; }
   const orks = Object.values(weltStand).filter(v => v === "o").length, menschen = Object.values(weltStand).filter(v => v === "m").length;
+  if (!st.stadt.ort && st.rang === 5) absatz(box, "Tipp auf ein Land, um dort deine Stadt zu gründen.");
   absatz(box, "Orks: " + orks + " · Menschen: " + menschen + " · frei: " + (weltDaten.length - orks - menschen) + " von " + weltDaten.length + ".\nZiehen dreht die Erde, antippen wählt ein Land. Grün: Orks. Blau: Menschen. Grau: frei.");
   let x0 = 0, y0 = 0, bewegt = 0, unten = false;
   cv.onpointerdown = e => { unten = true; weltZiehen = true; x0 = e.clientX; y0 = e.clientY; bewegt = 0; cv.setPointerCapture(e.pointerId); };
@@ -3419,7 +3433,9 @@ async function weltKarte() {
   };
   cv.onpointerup = e => { unten = false; weltZiehen = false; if (bewegt < 6) weltTippe(cv, e); };
   cv.onpointercancel = () => { unten = false; weltZiehen = false; };
-  dialog("Weltkrieg", box, [["Schließen"]]);
+  cv.onwheel = e => { e.preventDefault(); weltZoom = Math.max(1, Math.min(4, weltZoom * (e.deltaY < 0 ? 1.15 : 1 / 1.15))); };
+  raster(box, [["−", "Verkleinern", () => { weltZoom = Math.max(1, weltZoom / 1.5); }, weltZoom <= 1], ["+", "Vergrößern", () => { weltZoom = Math.min(4, weltZoom * 1.5); }, weltZoom >= 4]]);
+  dialog(st.stadt.ort ? "Weltkarte · " + stadtName(st.stadt) : "Weltkrieg", box, [["Schließen"]]);
   requestAnimationFrame(() => weltSchleife(cv));
 }
 
@@ -3579,10 +3595,10 @@ function stadt() {
     if (!c.ort) {
         if (st.rang !== 5)
             return;
-        return dialog('Stadt gründen', 'Wähle die Kartenmitte per Tipp oder GPS. OpenStreetMap erhält beim Kartenaufruf den Kartenausschnitt und deine IP. Koordinaten sind im Export enthalten. Ohne Netz kannst du Koordinaten eingeben.', [['Karte öffnen', () => karte(), true], ['Koordinaten eingeben', () => koordinaten()], ['Lehrgang', () => stadtKurs(0)], ['Zurück']]);
+        return dialog('Stadt gründen', 'Wähle auf dem Globus ein Land. Dort startet deine Horde.', [['Karte öffnen', () => karte(), true], ['Koordinaten eingeben', () => koordinaten()], ['Lehrgang', () => stadtKurs(0)], ['Zurück']]);
     }
     if (c.ort === 2)
-        return dialog('Stadt besetzt', `${kreaturName(c.chef)} hält deine Stadt. Vorräte und Truppen ruhen. Ab Stufe 6: Duell mit 20 Saft und mindestens 25 Blech, unter 3 leichten Wunden.`, [['Herausfordern', revierDuell, true, st.rang !== 5 || !!beschaeftigt(st) || st.energie < 20 || st.zustand < 25 || st.wunde >= 3], ['Karte · OpenStreetMap', () => karte()], ['Zurück']]);
+        return dialog('Stadt besetzt', `${kreaturName(c.chef)} hält deine Stadt. Vorräte und Truppen ruhen. Ab Stufe 6: Duell mit 20 Saft und mindestens 25 Blech, unter 3 leichten Wunden.`, [['Herausfordern', revierDuell, true, st.rang !== 5 || !!beschaeftigt(st) || st.energie < 20 || st.zustand < 25 || st.wunde >= 3], ['Weltkarte', () => karte()], ['Zurück']]);
     const box = kasten();
     panorama(box, c);
     absatz(box, lagerText(c));
@@ -3595,7 +3611,7 @@ function stadt() {
     if (c.hunger)
         absatz(box, 'Hunger! Schwächere Treffer. Futter beschaffen.');
     if (c.tor) absatz(box, 'BELAGERT! Der Feind wartet am Tor. Bis zur Schlacht kommt nichts rein.');
-    raster(box, [['Bauen', buden.filter((_, i) => c['b' + i]).length + ' / 13', bauen], ['Armee', zahl(c) + ' Kämpfer', armee], ['Karte', 'OpenStreetMap', () => karte()], ['Waaagh!', 'Bosse & Beute', ziele], ['Stadt verteidigen', sturmText(c), abwehr]]);
+    raster(box, [['Bauen', buden.filter((_, i) => c['b' + i]).length + ' / 13', bauen], ['Armee', zahl(c) + ' Kämpfer', armee], ['Weltkarte', 'Zoom und Länder', () => karte()], ['Waaagh!', 'Bosse & Beute', ziele], ['Stadt verteidigen', sturmText(c), abwehr]]);
     dialog(stadtName(c), box, [...(c.tor ? [['Zur Schlacht', abwehr, true]] : []), ['Stadt umbenennen', umbenennen], ['Endgame-Lehrgang', () => stadtKurs(0)], ['Schließen']]);
 }
 $('stadtKnopf').onclick = stadt;
@@ -3649,7 +3665,8 @@ function gruenden(p, zur) {
         const c = st.stadt;
         if (c.ort || st.tot || st.rang !== 5) return;
         aufholen();
-        Object.assign(c, { ort: 1, breite: Math.round((85 + p[0]) * 1e4), laenge: Math.round((180 + p[1]) * 1e4), kurs: 7 });
+        Object.assign(c, { ort: 1, breite: Math.round((85 + p[0]) * 1e4), laenge: Math.round((180 + p[1]) * 1e4), kurs: 7, b0: 1, b1: 1, b2: 1 });
+        if (weltDaten) weltStartLand(p);
         stadtTaufen(c, e.value);
         st.schrott += 60;
         st.futter += 12;
@@ -3657,55 +3674,7 @@ function gruenden(p, zur) {
         stadt();
     }, true], ['Ändern', zur]]);
 }
-function karte(p, z) {
-    const c = st.stadt, da = !!c.ort;
-    p = normal(p || (da ? ortVon(c) : [51, 10]));
-    z = z ?? (da ? 13 : 5);
-    const box = kasten(), map = kasten(), w = Math.max(160, Math.min(374, (document.documentElement?.clientWidth || 360) - 84)), welt = 256 * 2 ** z;
-    map.className = 'revier';
-    map.style.width = w + 'px';
-    map.style.maxWidth = '100%';
-    box.append(map);
-    const xy = ([a, b]) => [(180 + b) * welt / 360, (1 - Math.asinh(Math.tan(a * Math.PI / 180)) / Math.PI) * welt / 2], [x, y] = xy(p), verschiebe = (dx, dy) => karte([Math.atan(Math.sinh(Math.PI * (1 - 2 * (y + dy) / welt))) * 180 / Math.PI, (x + dx) * 360 / welt - 180], z);
-    const info = document.createElement('span');
-    for (let u = Math.floor((x - w / 2) / 256); u * 256 < x + w / 2; u++)
-        for (let v = Math.floor((y - 120) / 256); v * 256 < y + 120; v++) {
-            if (v < 0 || v >= 2 ** z)
-                continue;
-            const im = document.createElement('img');
-            im.alt = '';
-            im.style.left = u * 256 - x + w / 2 + 'px';
-            im.style.top = v * 256 - y + 120 + 'px';
-            im.onerror = () => { info.textContent = da ? 'Karte fehlt · Bossliste bleibt verfügbar' : 'Keine Karte · Koordinaten über Zur Stadt'; };
-            im.src = `https://tile.openstreetmap.org/${z}/${(u + 2 ** z) % 2 ** z}/${v}.png`;
-            map.append(im);
-        }
-    if (!da)
-        map.onclick = e => { if (e.target.tagName === 'A')
-            return; const rect = map.getBoundingClientRect(); verschiebe(e.clientX - rect.left - w / 2, e.clientY - rect.top - 120); };
-    const pin = document.createElement('b');
-    if (da) {                                                  // Stadt wächst mit: Bude, Lager, Schrottpalast
-        const gebaut = buden.filter((_, i) => c['b' + i]).length;
-        pin.className = 'ort heim' + (c.ort === 2 ? ' weg' : c.tor ? ' brennt' : ''); pin.style.backgroundPositionX = -64 * (gebaut >= 13 ? 2 : gebaut >= 5 ? 1 : 0) + 'px';
-        const n = document.createElement('small'); n.textContent = stadtName(c) + (c.ort === 2 ? ' · besetzt' : c.tor ? ' · belagert!' : ''); pin.append(n);
-    } else pin.textContent = '+';
-    map.append(pin);
-    if (da && z >= 12) {                                       // weiter weg nur die Stadt, sonst liegt alles übereinander
-        const [a, b] = ortVon(c);
-        zielNamen.forEach((n, i) => { const theta = i * Math.PI / 3, [xx, yy] = xy([a + Math.sin(theta) * .012 * Math.cos(a * Math.PI / 180), b + Math.cos(theta) * .018]); const m = document.createElement('button'); m.style.left = w / 2 + xx - x + 'px'; m.style.top = 120 + yy - y + 'px'; const tot = c.besiegt >> i & 1, zu = !tot && !!sperre(c, i), t = document.createElement('small'); m.className = 'ort' + (tot ? ' meins' : zu ? ' zu' : ''); m.style.backgroundPositionX = -48 * (i + 3) + 'px'; t.textContent = (tot ? '✓ ' : '') + n.split(' ').pop(); m.append(t); m.setAttribute('aria-label', n + (tot ? ', erobert' : zu ? ', gesperrt: ' + sperre(c, i) : ', angreifbar')); m.onclick = () => tot || zu ? ziele() : angriff(i); m.disabled = c.ort !== 1; map.append(m); });
-    }
-    const link = document.createElement('a');
-    link.href = 'https://www.openstreetmap.org/copyright';
-    link.target = '_blank';
-    link.rel = 'noopener';
-    link.textContent = '© OpenStreetMap contributors';
-    map.append(info, link);
-    absatz(box, ortText(p) + (da ? (z >= 12 ? ' · Festung antippen zum Angreifen' : ' · Näher ran für die Festungen') : ' · Tipp verschiebt die Mitte.'));
-    raster(box, [['−', 'Verkleinern', () => karte(p, z - 1), z <= 3], ['+', 'Vergrößern', () => karte(p, z + 1), z >= 17], ...da ? [] : [['←', 'West', () => verschiebe(-100, 0)], ['→', 'Ost', () => verschiebe(100, 0)], ['↑', 'Nord', () => verschiebe(0, -90)], ['↓', 'Süd', () => verschiebe(0, 90)]]]);
-    dialog('Schrottland', box, [...da ? (c.ort === 1 ? [['Bossliste', ziele]] : []) : [['Hier gründen', () => gruenden(p, () => karte(p, z)), true], ['GPS einmal nutzen', () => { karte(p, z); const el = $('dlgInhalt').firstElementChild; navigator.geolocation.getCurrentPosition(pos => { if ($('dlg').open && el === $('dlgInhalt').firstElementChild)
-                    karte([pos.coords.latitude, pos.coords.longitude], 15); }, () => { if ($('dlg').open && el === $('dlgInhalt').firstElementChild)
-                    dialog('Kein GPS', 'Wähle den Ort per Tipp.', [['Karte', () => karte(p, z)]]); }, { timeout: 8000 }); }, false, !navigator.geolocation]], heimat]);
-}
+function karte() { weltKarte(); }
 function revierDuell() { aufholen(); const c = st.stadt; if (c.ort !== 2 || st.rang !== 5 || beschaeftigt(st) || st.energie < 20 || st.zustand < 25 || st.wunde >= 3)
     return stadt(); const k = duellStart({ ...st, rang: 4, wut: c.versuche }, saatNeu()); k.boss = k.bossMax = Math.round(k.boss * (.75 + buden.reduce((a, _, i) => a + c['b' + i], 0) / 100)); kampf = { k, revier: c, uebung: false, tempo: gemuetlich() ? 3 : 1, phase: 'VORLAUF', uhr: 0, zuletzt: Date.now(), ziel: 0, folge: null, antwort: -1, sicher: false }; $('ichName').textContent = kreaturName(st.name); $('bossName').textContent = kreaturName(c.chef); $('kAufgeben').textContent = 'Aufgeben'; kampfText(NAMEN.duell.los); kampfZeigen(); $('kampf').showModal(); }
 function sperre(c, i) { if (c.ort !== 1 || st.tot || st.rang !== 5)

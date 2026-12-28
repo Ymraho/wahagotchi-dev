@@ -53,6 +53,12 @@ Quelle: Krawallgotchi-Plan-Teil1-Menschen.md (einzige Quelle der Wahrheit)
 16. Glaube: Beim Menschen baut sich Glaube deutlich langsamer auf als beim Ork. Glaube wird für den Aufstieg erforderlich.
 17. Kein Aufstiegskampf beim Menschen. Das Wording wird so angepasst, dass der Aufstieg Sinn ergibt: Der Mensch wird vom Vorgesetzten ausgebildet bzw. persönlich trainiert.
 
+18. Startausrüstung Mensch (bestätigt): Waffe Gewehr, Panzer Weste, Kopf Helm, Beine Stiefel, Krempel leer. Alles Rekruten-Stufe ohne Boni.
+19. Glaube-Schwelle je Rang (bestätigt): Gardist ab 30, Veteran ab 50, Sergeant ab 60, Hauptmann ab 80, Lord-Kommandant ab 90.
+20. Training (bestätigt): Knopf „Training“, Vorgesetzter „Ausbilder“. Meldung bei genug Glauben: „Dein Ausbilder sieht Fortschritt. Befördert!“
+21. Trainingskampf (Nutzer, zu klären): Vor der Beförderung muss der Mensch einen Trainingskampf mit dem Vorgesetzten bestehen. Dann übernimmt er die neue Position. Das ersetzt nicht den Verzicht auf den Aufstiegskampf aus Entscheidung 17, sondern ist eine Übung. Offen: Was passiert bei Niederlage (Wiederholung, Glaubensverlust, Wartezeit)?
+22. Ork-Kämpfe (offen, gemeinsam gegenprüfen): Die Kampfmechanik der Orks wird vor der Umsetzung der Menschen-Kämpfe gemeinsam mit dem Nutzer geprüft. Bis dahin keine Änderung an Ork-Kämpfen.
+
 Offen (Zahlen und Begriffe, nicht im Code festlegen):
 - Aufbaurate von Glauben beim Menschen (Wert je Stunde und je Sieg).
 - Glaube-Schwelle für den Aufstieg je Rang.
@@ -81,6 +87,7 @@ Entscheidung 12: Mensch-Werte und Schlafen bestätigt (28.12.2026).
 
 ## Protokoll
 
+- 28.12.2026: Entscheidungen 18 bis 22 (Startausrüstung, Glaube-Schwellen, Training, Trainingskampf, Ork-Kämpfe zur Gegenprüfung).
 - 28.12.2026: Entscheidungen 13 bis 17 zu Menschen festgehalten (Dev-Wahl, Stahl, Startausrüstung, Glaube, Training statt Aufstiegskampf).
 
 - 28.12.2026: P1a-Aufgabendaten auf main (81cc26e). SHA vorher ed62b7adcae7f2ab31b2b3c411cba94c10192005 (geprüft). Direkter Commit auf main, Begründung in der Commit-Nachricht.

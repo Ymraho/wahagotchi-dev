@@ -82,6 +82,32 @@ Werte wie bei den Orks. Quelle im Code: MENSCH_AUFGABEN.
 
 Entscheidung 12: Mensch-Werte und Schlafen bestätigt (28.12.2026).
 
+## Bewertungsraster (Tätigkeiten und Features)
+
+Gilt für jede Tätigkeit, Ork und Mensch gleich. Bewertung je Kriterium 1 bis 5.
+
+- Zeitkosten: Dauer bis zum Ertrag.
+- Energiekosten: Verbrauch und Erholung.
+- Ertrag: Bedeutung für den nächsten Schritt.
+- Risiko: Verletzung, Tod, Verlust.
+- Frequenz: wie oft am Tag möglich.
+- Entscheidung: echte Wahl oder offensichtlich.
+- Rückmeldung: sofort sichtbar, was passiert ist.
+- Leerlauf: Zeit ohne Entscheidung.
+- Frustrationsrisiko: Stecken bleiben, und erklärt das Spiel warum.
+- Stimmigkeit: Lohn passt zu Einsatz und Fraktion.
+- Dominanz: Schlägt die Tätigkeit alle anderen pro Stunde? Dann Problem.
+
+Prüfung: Simulation je Tätigkeit und Fraktion, zusätzlich Playtest mit zwei bis drei Personen je Fraktion.
+
+## Befunde (28.12.2026, Simulation vereinfacht, Regeln aus dem Code)
+
+- Früher Tod ist zu selten. Rang 0 ohne Ausrüstung auf Müllberg: Median etwa 69 Touren, also rund 35 Stunden Tourzeit. Das passt nicht zum Ahnen-System. Auf Rostgrube und Große Krach ist der Tod früher (Median 14 und 7 Touren), aber auf Müllberg fast nie.
+- Set-Boni sind ungleich: Der Bonus bei 2 und 3 gleichen Teilen ist identisch (6), ebenso bei 4 und 5 (14). Drei Teile lohnen also nicht.
+- Teil 1 fehlt noch: Mensch-Gegenstände und Set-Namen, Stahl-Rezepte für Werkstatt und Ersatz, Training-Kampf-Logik, Dreadnought-Ablauf, Mensch-Erfolge, Ork-Bilder Big Boy bis Da Ganz Große.
+
+Offen zur Entscheidung: Wie früh soll der Tod kommen? Optionen: (a) Rang 0 stirbt schon bei 2 verlorenen Teilen, (b) Müllberg hat höheres Schwer-Risiko in Rang 0, (c) Ahnen-Einstieg über Rostgrube statt Müllberg.
+
 ## Offen
 
 1. Mensch-Rangnamen: erledigt, vom Nutzer bestätigt (Entscheidung 7).

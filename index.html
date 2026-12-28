@@ -24,7 +24,7 @@
 //  Knöpfe höchstens 13, Werte höchstens 10.
 //  Dieselben Texte stehen in der Firmware in namen.h.
 // =====================================================================
-const NAMEN = {
+const NAMEN_ORK = {
   titel: "KRAWALLGOTCHI",                       // ⬜ SPIELTITEL
   fraktion: "Rosthaua",                         // 🟥 FRAKTION
 
@@ -328,6 +328,27 @@ const NAMEN = {
     "Zählt Beute. Bis drei.",                   // 🟪
   ],
 };
+
+// ---- Fraktion: Ork oder Mensch. Der Mensch-Satz ist vorläufig. Was hier fehlt, bleibt Ork-Text bis zur Restübersetzung.
+const NAMEN_MENSCH = {
+  ...NAMEN_ORK,
+  fraktion: "Imperiale Garde",
+  stufen: ["Rekrut", "Gefreiter", "Veteran", "Sergeant", "Hauptmann", "Chapter Master"],
+  werte: { ...NAMEN_ORK.werte, satt: "Versorgung", energie: "Kraft", laune: "Moral", krawall: "Hass" },
+  knopf: { ...NAMEN_ORK.knopf, fuettern: "Essen fassen", raufen: "Kämpfen", schlafen: "Rasten", wecken: "Auf, Soldat!", raus: "Ausrücken!", sammeln: "Requirieren", zurueck: "Rückzug", flicken: "Versorgen", unterwegs: "Im Einsatz:" },
+  futter: "Ration",
+  schrott: "Stahl",
+  verband: "Verbandskit",
+  lehre: { ...NAMEN_ORK.lehre, start: ["Das ist {name}. Frisch aus der Ausbildung. Der Kleinste der Kompanie. Er dient dem Imperator, bis er fällt.", "Befehl verstanden"] },
+};
+// Aktive Texte: werden bei Spielbeginn und beim Laden aus dem Satz der Fraktion gefüllt.
+const NAMEN = {};
+function setFraktion(f) {
+  const satz = f === 1 ? NAMEN_MENSCH : NAMEN_ORK;
+  for (const k of Object.keys(NAMEN)) delete NAMEN[k];
+  Object.assign(NAMEN, satz);
+}
+setFraktion(0);
 
 // =====================================================================
 //  🎨 GRAFIK - eigene Bilder statt der eingebauten Zeichnung.
@@ -2273,6 +2294,7 @@ let erstesMal = false;                             // ganz neu: Lehrgang anbiete
 if (!st) { erstesMal = !lies("beginn"); st = neuesSpiel(jetzt(), Math.floor(Math.random() * 144)); if (ablage && !lies("beginn")) try { schreib("beginn", String(jetzt())); } catch {} }
 if (erstesMal && lies("lehre") === null) try { if (ablage) schreib("lehre", "1"); } catch {}
 if (lies("lehre") !== "1" || st.xp || st.ahnen.length) erstesMal = erstesMal && !ablage; else erstesMal = true;
+setFraktion(st.fraktion);
 const KLOPP_MS = 440 + HIEB_ENDE;                  // zwei Hiebe daheim, der zweite startet beim Auspendeln des ersten
 let meldung = "", meldungBis = 0, stolzBis = 0, akt = null, aktBis = 0;
 const ruhig = matchMedia("(prefers-reduced-motion: reduce)");
@@ -2573,7 +2595,7 @@ const lehreZiel = () => LEHRE_AKTION.includes(lehreJetzt().k) && !offen("blattAk
 function lehreStarten(frisch) {
   if (lehre) return;
   lehre = { i: 0, bis: 0, frisch, echt: st };
-  st = neuesSpiel(jetzt(), zufall(144)); Object.assign(st, { satt: 60, energie: 60, laune: 50, zustand: 80, krawall: 40 });
+  st = neuesSpiel(jetzt(), zufall(144)); Object.assign(st, { fraktion: lehre.echt.fraktion, satt: 60, energie: 60, laune: 50, zustand: 80, krawall: 40 });
   blattZu(); menueZu(); document.body.classList.toggle("imLehrgang", true);
   stolzBis = meldungBis = 0; erfolgSchlange.length = 0; lehreSchritt(0);
 }
@@ -3015,12 +3037,15 @@ tippbar($("mackenZeile"), () => tascheAuf("psyche")); tippbar($("wahnZeile"), ()
 $("kErfolge").onclick = erfolgeZeigen; $("kChronik").onclick = zeigeChronik;
 
 // ---- Anzeige --------------------------------------------------------
+function namenAnzeigen() {
 $("titel").textContent = NAMEN.titel; $("fraktion").textContent = NAMEN.fraktion;
 $("futterName").textContent = NAMEN.futter; $("schrottName").textContent = NAMEN.schrott;
 $("kFuetternT").textContent = NAMEN.knopf.fuettern; $("kRaufenT").textContent = NAMEN.knopf.raufen;
 $("kFuetternK").textContent = NAMEN.kosten.fuettern; $("kRaufenK").textContent = NAMEN.kosten.raufen;
 $("kFlickenT").textContent = NAMEN.knopf.flicken; $("verbandName").textContent = NAMEN.verband;
 $("hinweisTest").hidden = !testmodus;
+}
+namenAnzeigen();
 const messer = {}, icon = n => '<svg class="ico" aria-hidden="true"><use href="#i-' + n + '"/></svg>';
 const WERT_FARBE = { satt: "f-gruen", energie: "f-gruen", laune: "f-gruen", zustand: "f-eisen", krawall: "f-glut", glaube: "f-geist" };
 function wasIstWas() {
@@ -3291,7 +3316,7 @@ $("kMehr").onclick = () => {
   tasten.push([testmodus ? "Testmodus beenden" : "Testmodus starten (60-mal schneller)", () => { speichern(); location.hash = testmodus ? "" : "test"; }]);
   tasten.push(["Lehrgang ansehen\nDein Spielstand bleibt, wie er ist", () => { speichern(); lehreStarten(false); }]);
   tasten.push(["Neu anfangen", () => dialog("Wirklich neu anfangen?", "Alles weg, auch Ahnen und Erfolge. Der jetzige Spielstand wird unter „Mehr“ zurückgelegt. Er bleibt dort bis zum nächsten Import oder Neustart.",
-    [["Neu anfangen", () => uebernehmen(neuesSpiel(jetzt(), zufall(144)), "Ein neuer " + NAMEN.stufen[0] + " ist da.")], ["Abbrechen", null, true]])]);
+    [["Neu anfangen", () => uebernehmen(Object.assign(neuesSpiel(jetzt(), zufall(144)), { fraktion: st.fraktion }), "Ein neuer " + NAMEN.stufen[0] + " ist da.")], ["Abbrechen", null, true]])]);
   tasten.push(["Schließen", null, true]);
   dialog("Mehr", "Version " + APP_VERSION + ", Spielstand-Format " + FORMAT_VERSION, tasten);
 };
@@ -3775,7 +3800,16 @@ addEventListener("storage", e => {                // zweites Fenster: neueren St
   if (lehre || e.key !== V + "a" && e.key !== V + "b") return;
   const s = laden(); if (s && s.nummer > st.nummer) { if($('dlg').open)$('dlg').close();st = s; anzeigen(); }
 });
-zurueck(); speichern(); if (erstesMal) lehreStarten(true); setInterval(takt, 1000); requestAnimationFrame(bild);
+function fraktionWahl(weiter) {
+  dialog("Welche Fraktion?", "Ork: Rotzling aus dem Müll, Schrott, Gammel, Klauen. Mensch: Rekrut der Imperialen Garde, Stahl, Rationen, Befehl. Die Wahl gilt für diesen Spielstand.", [
+    ["Ork\nKloppen und klauen", () => { fraktionSetzen(0); weiter(); }, true],
+    ["Mensch\nBefehl und Stahl", () => { fraktionSetzen(1); weiter(); }, true],
+  ]);
+}
+function fraktionSetzen(f) {
+  st.fraktion = f; setFraktion(f); namenAnzeigen(); anzeigen(); speichern();
+}
+zurueck(); speichern(); if (erstesMal) fraktionWahl(() => lehreStarten(true)); setInterval(takt, 1000); requestAnimationFrame(bild);
 if (ablage && navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(() => {});
 if (ablage && location.protocol === "https:" && "serviceWorker" in navigator) navigator.serviceWorker.register("sw.js").catch(() => {});
 </script>

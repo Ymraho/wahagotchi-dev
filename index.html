@@ -337,9 +337,9 @@ const FRAKTIONEN = [
 ];
 
 // ---- Menschen-Texte (P0: Gerüst mit Rängen und Ressource). Aufgaben, Glaube und Rest folgen in P1a.
-// OFFEN (PLAN.md): Anzeigename der Fraktion im Spiel.
+// Anzeigename festgelegt: Imperiale Wacht.
 const NAMEN_MENSCH = {
-  fraktion: "Mensch",
+  fraktion: "Imperiale Wacht",
   schrott: "Stahl",
   stufen: ["Rekrut", "Gardist", "Veteran", "Sergeant", "Hauptmann", "Lord-Kommandant"],
   werte: { glaube: "Glauben" },
@@ -747,10 +747,10 @@ const APP_VERSION = "0.19.1-dev";
 // Erfolge gibt es bisher nur hier, die Firmware folgt nach dem Ausprobieren.
 const HUNGER_PRO_H = 4, ENERGIE_PRO_H = 3, SCHLAF_PRO_H = 12, LAUNE_PRO_H = 3, KRAWALL_PRO_H = 3;
 const ABWESEND_MAX_H = 12, ABWESEND_MINDEST = 10, SAMMELN_SEKUNDEN = 300;
-// Index = Fraktion (0 Ork, 1 Mensch, 2 frei). Mensch-Schwellen noch OFFEN, siehe PLAN.md.
+// Index = Fraktion (0 Ork, 1 Mensch, 2 frei). Mensch wie Ork. Index 2 ist ungenutzt.
 const STUFEN_XP = [
   [0, 240,  960, 2400,  5400, 10800],
-  [0, 600, 2400, 6000, 12000, 21600],
+  [0, 240,  960, 2400,  5400, 10800],
   [0, 360, 1440, 3600,  8400, 16800],
 ];
 let ZEITRAFFER = 1;
@@ -2547,7 +2547,7 @@ function kampfSchluss() {
 }
 function kampfAufgeben() {
   if (!kampf || kampf.k.ende) return;
-  if (kampf.lehre) { kampfSchluss(); return; }
+  if (kampf.lehre) { if (VORSCHAU || !lehre?.frisch) kampfSchluss(); return; }   // Pflicht-Übung beim Erststart nur im Dev
   if (!kampf.uebung && !kampf.sicher) { kampf.sicher = true; $("kAufgeben").textContent = "Sicher? Zählt als Pleite"; return; }
   if (kampf.uebung) { kampf = null; $("kampf").close(); duellFragen(); return; }
   kampf.k.ende = "PLEITE"; kampfSchluss();
@@ -2596,17 +2596,21 @@ const LEHRE_AKTION = ["kFuettern", "kRaufen", "kSchlafen", "kSammeln", "kFlicken
 const LEHRE_KNOEPFE = ["kLehre", ...LEHRE_AKTION, "nStatus", "nAktion", "nZeug", "nWerk", "nErfolge", "nMehr"];
 const lehreJetzt = () => LEHRE[lehre.i];
 const lehreZiel = () => LEHRE_AKTION.includes(lehreJetzt().k) && !offen("blattAktion") ? "nAktion" : lehreJetzt().k;   // Blatt zu? Dann leuchtet erst die Leiste
-function fraktionWahl() {               // Erststart: Ork spielbar, Mensch gesperrt (bald)
-  const box = document.createElement("div");
+function fraktionWahl() {               // Erststart: Ork spielbar, Mensch gesperrt (bald). Escape schließt nur im Dev
+  const box = document.createElement("div"), dlg = $("dlg");
+  let gewaehlt = false;
+  dlg.oncancel = e => { if (!gewaehlt && !VORSCHAU) e.preventDefault(); };
   absatz(box, "Wer bist du? Die Menschen kommen bald.");
+  const waehle = tat => () => { gewaehlt = true; dlg.oncancel = null; tat(); };
   dialog("Fraktion", box, [
-    [FRAKTIONEN[0].name + "\n" + FRAKTIONEN[0].ressource + ", Kloppen", () => lehreStarten(true), true],
+    [FRAKTIONEN[0].name + "\n" + FRAKTIONEN[0].ressource + ", Kloppen", waehle(() => lehreStarten(true)), true],
     [FRAKTIONEN[1].name + "\n" + FRAKTIONEN[1].hinweis, null, false, true],
   ]);
 }
 function lehreStarten(frisch) {
   if (lehre) return;
   lehre = { i: 0, bis: 0, frisch, echt: st };
+  $("kLehreEnde").hidden = !VORSCHAU && frisch;   // Pflicht: Erststart nur im Dev überspringbar
   st = neuesSpiel(jetzt(), zufall(144)); Object.assign(st, { satt: 60, energie: 60, laune: 50, zustand: 80, krawall: 40 });
   blattZu(); menueZu(); document.body.classList.toggle("imLehrgang", true);
   stolzBis = meldungBis = 0; erfolgSchlange.length = 0; lehreSchritt(0);
@@ -2643,7 +2647,7 @@ function lehreTakt() {
 function lehreKampf() {                            // gegen den Boss der großen Krach: Blech, Hieb, offen und dann der letzte Hieb
   const k = duellStart({ ...st, rang: 4 }, saatNeu()); k.finte = k.blind = 0;
   kampf = { k, uebung: true, lehre: [1, 0, 2, 0], nein: 0, tempo: 1e6, phase: "VORLAUF", uhr: 0, zuletzt: Date.now(), ziel: 0, folge: null, antwort: -1, sicher: false };
-  $("ichName").textContent = kreaturName(st.name); $("bossName").textContent = NAMEN.gegner[2][4]; $("kAufgeben").textContent = "Überspringen";
+  $("ichName").textContent = kreaturName(st.name); $("bossName").textContent = NAMEN.gegner[2][4]; $("kAufgeben").textContent = VORSCHAU ? "Überspringen" : "Übung läuft";
   kampfText(NAMEN.duell.los); kampfZeigen(); $("kampf").showModal();
 }
 function lehreEnde(abbruch) {
@@ -2663,7 +2667,7 @@ function lehreEnde(abbruch) {
   zurueck(); speichern();
 }
 $("kLehre").onclick = () => { if (lehre) lehreTipp("kLehre"); };
-$("kLehreEnde").onclick = () => { if (lehre) lehreEnde(true); };
+$("kLehreEnde").onclick = () => { if (lehre && (VORSCHAU || !lehre.frisch)) lehreEnde(true); };
 
 // ---- Zeug, Werkstatt, Schrein, Gräber, Erfolge ----------------------
 const kasten = () => document.createElement("div");

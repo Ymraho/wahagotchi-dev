@@ -59,6 +59,9 @@ Quelle: Krawallgotchi-Plan-Teil1-Menschen.md (einzige Quelle der Wahrheit)
 21. Trainingskampf (Nutzer, zu klären): Vor der Beförderung muss der Mensch einen Trainingskampf mit dem Vorgesetzten bestehen. Dann übernimmt er die neue Position. Das ersetzt nicht den Verzicht auf den Aufstiegskampf aus Entscheidung 17, sondern ist eine Übung. Offen: Was passiert bei Niederlage (Wiederholung, Glaubensverlust, Wartezeit)?
 22. Ork-Kämpfe (offen, gemeinsam gegenprüfen): Die Kampfmechanik der Orks wird vor der Umsetzung der Menschen-Kämpfe gemeinsam mit dem Nutzer geprüft. Bis dahin keine Änderung an Ork-Kämpfen.
 
+23. Wartezeit nach verlorenem Trainingskampf (bestätigt, Dauer offen). Die Wartezeit läuft auch, wenn der Spieler weg ist.
+24. Ork-Aufstieg (Vorschlag, offen): Zusätzlich zu den XP braucht der Ork genug Glaube und Wut (im Spiel „Radau“). Das ist eine zusätzliche Hürde, bis zur Gegenprüfung ohne Code-Änderung.
+
 Offen (Zahlen und Begriffe, nicht im Code festlegen):
 - Aufbaurate von Glauben beim Menschen (Wert je Stunde und je Sieg).
 - Glaube-Schwelle für den Aufstieg je Rang.

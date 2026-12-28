@@ -45,6 +45,21 @@ Quelle: Krawallgotchi-Plan-Teil1-Menschen.md (einzige Quelle der Wahrheit)
 10. Dreadnought als seltener Endzustand in Teil 1 (bestätigt, ändert Abschnitt 1 und 2 des Plans): Wer Arme, Augen und Beine verloren und alle durch Ersatz oder Bionik ersetzt hat und danach eine neue schwere Wunde erleidet, kann sich für den Dreadnought entscheiden. Damit beginnt Teil 2. Die Mech-Bilder aus Abschnitt 2 des Plans gelten daher auch als Teil-1-Endzustand für Menschen.
 11. Verzicht auf den Dreadnought: Der Spieler stirbt (bestätigt).
 
+## Entscheidungen Menschen (28.12.2026, bestätigt)
+
+13. Mensch im Dev wählbar (bestätigt). Im Live-Stand bleibt er gesperrt.
+14. Stahl: Mit Stahl baut man in der Werkstatt neue Ausrüstung und Körperersatz (Ersatzteile).
+15. Startausrüstung: Der Mensch startet mit einer kompletten Ausrüstung, damit er nicht nackt ist. Die Rekruten-Ausrüstung ist die Standardausrüstung und bietet keine Vorteile.
+16. Glaube: Beim Menschen baut sich Glaube deutlich langsamer auf als beim Ork. Glaube wird für den Aufstieg erforderlich.
+17. Kein Aufstiegskampf beim Menschen. Das Wording wird so angepasst, dass der Aufstieg Sinn ergibt: Der Mensch wird vom Vorgesetzten ausgebildet bzw. persönlich trainiert.
+
+Offen (Zahlen und Begriffe, nicht im Code festlegen):
+- Aufbaurate von Glauben beim Menschen (Wert je Stunde und je Sieg).
+- Glaube-Schwelle für den Aufstieg je Rang.
+- Inhalt der Startausrüstung (welche Teile, welche Werte).
+- Name und Text des Vorgesetzten und des Trainings (Wording-Skill, Fraktion Mensch).
+- Ob beim Menschen das Rangduell (Ork-Mechanik) ganz entfällt. Vorschlag: ja, ersetzt durch Training.
+
 ## P1a: Aufgaben (Daten, bestätigt, Commit 81cc26e)
 
 Werte wie bei den Orks. Quelle im Code: MENSCH_AUFGABEN.
@@ -65,6 +80,8 @@ Entscheidung 12: Mensch-Werte und Schlafen bestätigt (28.12.2026).
 3. Mensch im Dev wählbar? Offen. Vorschlag: nur in der Vorschau (VORSCHAU), Live bleibt gesperrt.
 
 ## Protokoll
+
+- 28.12.2026: Entscheidungen 13 bis 17 zu Menschen festgehalten (Dev-Wahl, Stahl, Startausrüstung, Glaube, Training statt Aufstiegskampf).
 
 - 28.12.2026: P1a-Aufgabendaten auf main (81cc26e). SHA vorher ed62b7adcae7f2ab31b2b3c411cba94c10192005 (geprüft). Direkter Commit auf main, Begründung in der Commit-Nachricht.
 

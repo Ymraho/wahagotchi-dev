@@ -15,7 +15,7 @@ Quelle: Krawallgotchi-Plan-Teil1-Menschen.md (einzige Quelle der Wahrheit)
 | Paket | Inhalt                                                                                         | Status                                                                                           | Stand      |
 | ----- | ---------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------ | ---------- |
 | P0    | Fraktionswahl, Datenmodell, Textort je Fraktion, Sperrung Mensch, Pflicht-Lehrgang, Startfrage | Code auf main committed (2ba6ab4). Im Browser nicht getestet.                                    | 28.12.2026 |
-| P1a   | Menschen-Logik                                                                                 | in Arbeit (parallel), noch kein Code. Neu: Dreadnought-Endzustand (Entscheidungen 10 und 11).    | 28.12.2026 |
+| P1a   | Menschen-Logik                                                                                 | Teilweise: Aufgabendaten auf main (81cc26e). Verdrahtung, Glaube/Stahl, Inventar und Dreadnought offen. | 28.12.2026 |
 | P1b   | Ork-Bilder                                                                                     | in Arbeit (parallel), nur 3 Teil-1-Vorlagen vorhanden (Rotzling, Klaufinga, Kloppa)              | 28.12.2026 |
 | P1c   | Mensch-Bilder                                                                                  | Vorlagen vorhanden, Rangreihe neu erstellt (Namen prüfen), Grundkörper-Blatt mit Bionik erstellt | 28.12.2026 |
 | P2    | Integration                                                                                    | ausstehend                                                                                       |            |
@@ -45,12 +45,28 @@ Quelle: Krawallgotchi-Plan-Teil1-Menschen.md (einzige Quelle der Wahrheit)
 10. Dreadnought als seltener Endzustand in Teil 1 (bestätigt, ändert Abschnitt 1 und 2 des Plans): Wer Arme, Augen und Beine verloren und alle durch Ersatz oder Bionik ersetzt hat und danach eine neue schwere Wunde erleidet, kann sich für den Dreadnought entscheiden. Damit beginnt Teil 2. Die Mech-Bilder aus Abschnitt 2 des Plans gelten daher auch als Teil-1-Endzustand für Menschen.
 11. Verzicht auf den Dreadnought: Der Spieler stirbt (bestätigt).
 
+## P1a: Aufgaben (Daten, bestätigt, Commit 81cc26e)
+
+Werte wie bei den Orks. Quelle im Code: MENSCH_AUFGABEN.
+
+- Beten: sofort, +10 Glauben, 0 Energie (neu).
+- Versorgungsgang: 5 min, Energie 5, Verbrauch 2, kein Risiko, 1 bis 2 Rationen oder Stahl (neu).
+- Patrouille: wie Müllberg. 30 min, Energie 20, Verbrauch 10, Risiko 20 %, Drop 25 %.
+- Bergung: wie Rostgrube. 2 h, Energie 30, Verbrauch 18, Risiko 40 %, Stahl 3 bis 5, Verbündete 20 %.
+- Befreiungsschlag: wie Große Krach. 8 h, Energie 45, Verbrauch 30, Risiko 60 %, Sieg 55 %, +20 Glauben bei Sieg.
+- Schlafen: unverändert, Energie-Regeneration gilt für beide Fraktionen.
+
+Entscheidung 12: Mensch-Werte und Schlafen bestätigt (28.12.2026).
+
 ## Offen
 
-1. Mensch-Vorlagen mit korrekter Schreibweise prüfen (Bildgenerator, Entscheidung 7).
+1. Mensch-Rangnamen: erledigt, vom Nutzer bestätigt (Entscheidung 7).
 2. Commit direkt auf main. Bei Wunsch nach Arbeitsbranch in den nächsten Paketen umstellen.
+3. Mensch im Dev wählbar? Offen. Vorschlag: nur in der Vorschau (VORSCHAU), Live bleibt gesperrt.
 
 ## Protokoll
+
+- 28.12.2026: P1a-Aufgabendaten auf main (81cc26e). SHA vorher ed62b7adcae7f2ab31b2b3c411cba94c10192005 (geprüft). Direkter Commit auf main, Begründung in der Commit-Nachricht.
 
 - 28.12.2026: PLAN.md angelegt (ecd9004). SHA vorher 4fd4a893b6673cdbc926b750b02fe976d80fc083.
 - 28.12.2026: P0 auf main committed (cc903a1). SHA vorher ecd9004.

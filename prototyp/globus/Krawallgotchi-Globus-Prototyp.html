@@ -1,0 +1,283 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Krawallgotchi, Globus-Prototyp</title>
+<style>
+  :root{--bg:#070910;--kupfer:#8a5a32;--text:#d8cbb4}
+  *{box-sizing:border-box}
+  html,body{margin:0;height:100%;background:var(--bg);color:var(--text);font-family:ui-monospace,Consolas,"Courier New",monospace;overflow:hidden}
+  #rahmen{position:fixed;inset:8px;border:3px solid var(--kupfer);border-radius:6px;box-shadow:inset 0 0 0 2px #1a1208;pointer-events:none}
+  header,footer{position:absolute;left:24px;right:24px;display:flex;gap:12px;align-items:center;justify-content:space-between;flex-wrap:wrap;z-index:2}
+  header{top:20px}
+  footer{bottom:20px}
+  .knopf{background:#1b130b;color:var(--text);border:2px solid var(--kupfer);padding:6px 10px;font:inherit;cursor:pointer}
+  .knopf[aria-pressed="true"]{background:#3a2a14;border-color:#c8924f}
+  .knopf:focus-visible,input:focus-visible{outline:2px solid #ffd27a;outline-offset:2px}
+  #karte{position:fixed;inset:0;width:100%;height:100%;display:block;cursor:grab;touch-action:none}
+  #karte.zieht{cursor:grabbing}
+  #info{position:absolute;left:24px;top:76px;z-index:2;background:rgba(7,9,16,.82);border:1px solid var(--kupfer);padding:8px 10px;font-size:13px;max-width:280px;line-height:1.5}
+  #legende{position:absolute;right:24px;top:76px;z-index:2;background:rgba(7,9,16,.82);border:1px solid var(--kupfer);padding:8px 10px;font-size:13px;line-height:1.7}
+  .punkt{display:inline-block;width:12px;height:12px;vertical-align:-2px;margin-right:6px;border:1px solid #000}
+  label{font-size:13px}
+  input[type=range]{accent-color:#c8924f;vertical-align:middle;width:140px}
+  .hinweis{position:absolute;left:50%;bottom:72px;transform:translateX(-50%);font-size:12px;opacity:.7;z-index:2;white-space:nowrap}
+  @media (max-width:640px){#info{top:70px;left:14px;right:14px;max-width:none}#legende{display:none}.hinweis{display:none}header{left:14px;right:14px}footer{left:14px;right:14px}}
+  @media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<div id="rahmen" aria-hidden="true"></div>
+<header>
+  <div><strong>WELTKRIEG</strong>, Globus (Prototyp)</div>
+  <div role="group" aria-label="Ebenen">
+    <button class="knopf" data-ebene="laender" aria-pressed="true">Länder</button>
+    <button class="knopf" data-ebene="festungen" aria-pressed="true">Festungen</button>
+    <button class="knopf" data-ebene="gitter" aria-pressed="false">Gitter</button>
+    <button class="knopf" data-ebene="namen" aria-pressed="true">Namen</button>
+  </div>
+</header>
+<div id="info">Ziehen zum Drehen. Rad oder Regler zum Zoomen.</div>
+<div id="legende">
+  <div><span class="punkt" style="background:#7fbf3a"></span>Orks (Schrott)</div>
+  <div><span class="punkt" style="background:#4fa8e8"></span>Menschen (Stahl)</div>
+  <div><span class="punkt" style="background:#8a8f99"></span>frei</div>
+  <div><span class="punkt" style="background:#e0503a"></span>Grenzen</div>
+</div>
+<canvas id="karte" role="img" aria-label="Globus mit Ländern und Festungen"></canvas>
+<div class="hinweis">Festungsverteilung ist Vorführung, nicht Spielstand.</div>
+<footer>
+  <label for="zoom">Zoom <input id="zoom" type="range" min="1" max="4" step="0.05" value="1.4"></label>
+  <div><button class="knopf" id="reset">Zurück zur Ansicht</button></div>
+</footer>
+<script src="krawall-daten.js"></script>
+<script>
+const DATEN = window.KRAWALL_DATEN;
+const canvas = document.getElementById('karte');
+const ctx = canvas.getContext('2d');
+const zoomRegler = document.getElementById('zoom');
+const ebenen = {laender:true, festungen:true, gitter:false, namen:true};
+const FARBE = {ork:'#7fbf3a', mensch:'#4fa8e8', frei:'#8a8f99'};
+const ansicht = {lon: 15, lat: 25, zoom: 1.4};
+
+// Schichten je Festung: jede Schicht ist eine eigene, abgedunkelte Kopie des Basisbildes.
+// Unten (k=0) dunkel, oben (k=n-1) hell. Gezeichnet wird von unten nach oben.
+const schichten = {};
+for (const [name, src] of Object.entries(DATEN.base)) {
+  const im = new Image();
+  im.onload = () => baueSchichten(name, im);
+  im.src = src;
+}
+
+function baueSchichten(name, im) {
+  const n = DATEN.depth[name];
+  const lagen = [];
+  for (let k = 0; k < n; k++) {
+    const f = 0.35 + 0.65 * (n === 1 ? 1 : k / (n - 1));
+    const c = document.createElement('canvas');
+    c.width = im.naturalWidth;
+    c.height = im.naturalHeight;
+    const cx = c.getContext('2d');
+    cx.filter = `brightness(${f})`;
+    cx.drawImage(im, 0, 0);
+    lagen.push(c);
+  }
+  schichten[name] = {lagen, w: im.naturalWidth, h: im.naturalHeight};
+}
+
+function groesse() {
+  const dpr = Math.min(window.devicePixelRatio || 1, 2);
+  canvas.width = Math.floor(window.innerWidth * dpr);
+  canvas.height = Math.floor(window.innerHeight * dpr);
+  canvas.style.width = window.innerWidth + 'px';
+  canvas.style.height = window.innerHeight + 'px';
+  ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+}
+
+// Orthografische Projektion: sichtbar > 0 heißt Vorderseite
+function projiziere(lon, lat) {
+  const d = Math.PI / 180;
+  const l = lon * d, p = lat * d;
+  const l0 = ansicht.lon * d, p0 = ansicht.lat * d;
+  const cosc = Math.sin(p0) * Math.sin(p) + Math.cos(p0) * Math.cos(p) * Math.cos(l - l0);
+  const x = Math.cos(p) * Math.sin(l - l0);
+  const y = Math.cos(p0) * Math.sin(p) - Math.sin(p0) * Math.cos(p) * Math.cos(l - l0);
+  return {x, y, sichtbar: cosc};
+}
+
+function geometrie() {
+  const w = window.innerWidth, h = window.innerHeight;
+  const r = Math.min(w, h) * 0.42 * ansicht.zoom;
+  return {cx: w / 2, cy: h / 2 + 10, r};
+}
+
+function zeichneOzean(g) {
+  const grad = ctx.createRadialGradient(g.cx - g.r * 0.3, g.cy - g.r * 0.35, g.r * 0.1, g.cx, g.cy, g.r);
+  grad.addColorStop(0, '#1d2a3a');
+  grad.addColorStop(0.7, '#0c1320');
+  grad.addColorStop(1, '#05070c');
+  ctx.beginPath();
+  ctx.arc(g.cx, g.cy, g.r, 0, Math.PI * 2);
+  ctx.fillStyle = grad;
+  ctx.fill();
+}
+
+function linieAuf(punkte, g) {
+  let an = false;
+  ctx.beginPath();
+  for (const p of punkte) {
+    if (p.sichtbar > 0) {
+      const X = g.cx + g.r * p.x, Y = g.cy - g.r * p.y;
+      an ? ctx.lineTo(X, Y) : ctx.moveTo(X, Y);
+      an = true;
+    } else an = false;
+  }
+  ctx.stroke();
+}
+
+function zeichneGitter(g) {
+  ctx.strokeStyle = 'rgba(120,150,180,.18)';
+  ctx.lineWidth = 1;
+  for (let lon = -180; lon < 180; lon += 15) {
+    const pk = [];
+    for (let lat = -90; lat <= 90; lat += 3) pk.push(projiziere(lon, lat));
+    linieAuf(pk, g);
+  }
+  for (let lat = -75; lat <= 75; lat += 15) {
+    const pk = [];
+    for (let lon = -180; lon <= 180; lon += 3) pk.push(projiziere(lon, lat));
+    linieAuf(pk, g);
+  }
+}
+
+function zeichneLaender(g) {
+  for (const land of DATEN.L) {
+    const farbe = FARBE[land.f] || FARBE.frei;
+    for (const ring of land.polys) {
+      // Nur Ringe, die überwiegend auf der Vorderseite liegen
+      const punkte = ring.map(([lo, la]) => projiziere(lo, la));
+      const sichtbar = punkte.filter(p => p.sichtbar > 0).length;
+      if (sichtbar < punkte.length * 0.6) continue;
+      ctx.beginPath();
+      punkte.forEach((p, i) => {
+        const X = g.cx + g.r * p.x, Y = g.cy - g.r * p.y;
+        i ? ctx.lineTo(X, Y) : ctx.moveTo(X, Y);
+      });
+      ctx.closePath();
+      ctx.globalAlpha = 0.55;
+      ctx.fillStyle = farbe;
+      ctx.fill();
+      ctx.globalAlpha = 1;
+      ctx.lineWidth = Math.max(0.6, g.r / 500);
+      ctx.strokeStyle = 'rgba(224,80,58,.75)';
+      ctx.stroke();
+    }
+  }
+}
+
+function zeichneFestung(e, g) {
+  const s = schichten[e.f.s];
+  if (!s) return;
+  const skala = (g.r / 420) * (e.f.t === 'frei' ? 0.8 : 1);
+  const w = s.w * skala, h = s.h * skala;
+  // Verschiebung je Schicht: am Rand stärker, in der Mitte kaum. Ergibt die Drehwirkung.
+  const versatz = e.p.x * 0.9 * skala;
+  const schritt = Math.max(1, skala);
+  const n = s.lagen.length;
+  ctx.globalAlpha = Math.min(1, e.p.sichtbar * 2.2);
+  for (let k = 0; k < n; k++) {
+    const dx = k * versatz;
+    const dy = k * schritt;
+    ctx.drawImage(s.lagen[k], e.X - w / 2 + dx, e.Y - h - dy, w, h);
+  }
+  ctx.globalAlpha = 1;
+  if (ebenen.namen) {
+    ctx.font = '12px ui-monospace,Consolas,monospace';
+    ctx.fillStyle = FARBE[e.f.t];
+    ctx.fillText(e.f.n, e.X + 6, e.Y + 14);
+  }
+}
+
+function zeichneFestungen(g) {
+  const liste = [];
+  for (const f of DATEN.F) {
+    const p = projiziere(f.lon, f.lat);
+    if (p.sichtbar <= 0.05) continue;
+    liste.push({f, p, X: g.cx + g.r * p.x, Y: g.cy - g.r * p.y});
+  }
+  // Tiefensortierung: weiter unten auf dem Bildschirm (größeres Y) zuletzt zeichnen
+  liste.sort((a, b) => a.Y - b.Y);
+  for (const e of liste) zeichneFestung(e, g);
+}
+
+function zeichne() {
+  const g = geometrie();
+  ctx.clearRect(0, 0, window.innerWidth, window.innerHeight);
+  zeichneOzean(g);
+  ctx.save();
+  ctx.beginPath();
+  ctx.arc(g.cx, g.cy, g.r, 0, Math.PI * 2);
+  ctx.clip();
+  if (ebenen.gitter) zeichneGitter(g);
+  if (ebenen.laender) zeichneLaender(g);
+  ctx.restore();
+  if (ebenen.festungen) zeichneFestungen(g);
+  ctx.beginPath();
+  ctx.arc(g.cx, g.cy, g.r, 0, Math.PI * 2);
+  ctx.strokeStyle = 'rgba(200,146,79,.7)';
+  ctx.lineWidth = 2;
+  ctx.stroke();
+}
+
+function setZoom(z) {
+  ansicht.zoom = Math.max(1, Math.min(4, z));
+  zoomRegler.value = ansicht.zoom;
+  zeichne();
+}
+
+// Eingaben
+let zieht = false, letzterX = 0, letzterY = 0;
+canvas.addEventListener('pointerdown', e => {
+  zieht = true; letzterX = e.clientX; letzterY = e.clientY;
+  canvas.classList.add('zieht'); canvas.setPointerCapture(e.pointerId);
+});
+canvas.addEventListener('pointermove', e => {
+  if (!zieht) return;
+  const dx = e.clientX - letzterX, dy = e.clientY - letzterY;
+  letzterX = e.clientX; letzterY = e.clientY;
+  const faktor = 0.25 / ansicht.zoom;
+  ansicht.lon -= dx * faktor;
+  ansicht.lat = Math.max(-80, Math.min(80, ansicht.lat + dy * faktor));
+  zeichne();
+});
+const endeZiehen = () => { zieht = false; canvas.classList.remove('zieht'); };
+canvas.addEventListener('pointerup', endeZiehen);
+canvas.addEventListener('pointercancel', endeZiehen);
+canvas.addEventListener('wheel', e => {
+  e.preventDefault();
+  setZoom(ansicht.zoom * (e.deltaY < 0 ? 1.08 : 1 / 1.08));
+}, {passive: false});
+zoomRegler.addEventListener('input', () => setZoom(parseFloat(zoomRegler.value)));
+
+document.querySelectorAll('[data-ebene]').forEach(b => {
+  b.addEventListener('click', () => {
+    const k = b.dataset.ebene;
+    ebenen[k] = !ebenen[k];
+    b.setAttribute('aria-pressed', String(ebenen[k]));
+    zeichne();
+  });
+});
+document.getElementById('reset').addEventListener('click', () => {
+  ansicht.lon = 15; ansicht.lat = 25; setZoom(1.4);
+});
+window.addEventListener('resize', () => { groesse(); zeichne(); });
+
+groesse();
+zeichne();
+// Schichten entstehen beim Laden der Bilder, daher kurz nachzeichnen
+const takt = setInterval(zeichne, 300);
+setTimeout(() => clearInterval(takt), 4000);
+</script>
+</body>
+</html>

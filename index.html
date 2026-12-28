@@ -3364,7 +3364,6 @@ function weltZeichne(cv) {
 const weltRuhig = typeof matchMedia === "function" && matchMedia("(prefers-reduced-motion: reduce)").matches;
 function weltSchleife(cv) {
   if (!cv.isConnected) return;   // Dialog zu oder ersetzt: Schleife endet
-  if (!weltZiehen && !weltRuhig) weltLon = (weltLon + 0.15) % 360;
   weltZeichne(cv);
   requestAnimationFrame(() => weltSchleife(cv));
 }

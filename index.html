@@ -308,6 +308,7 @@ const NAMEN_ORK = {
                   "Chrrr... zu leise hier..."], // 🟪
   },
   keinFutter: "Nix Gammel! Geh auf Tour!",        // 🟪 SPRUCH
+  sperre: "Zu schwach - werd ersma stärka!",      // 🟪 SPRUCH, gesperrte Aufgabe (Ork)
   istSatt:    "Wampe voll! Geht nix rein!",     // 🟪
   zuMuede:    "Kein Saft! Erst pennen!",        // 🟪
   aufstieg:   "ICH WERD GRÖSSA!!!",             // 🟪
@@ -343,6 +344,7 @@ const NAMEN_MENSCH = {
   schrott: "Stahl",
   stufen: ["Rekrut", "Gardist", "Veteran", "Sergeant", "Hauptmann", "Lord-Kommandant"],
   werte: { glaube: "Glauben" },
+  sperre: "Zu unerfahren - beweise deinen Glauben!", // 🟪 gesperrte Aufgabe (Mensch)
 };
 
 const TEXTE = { ork: NAMEN_ORK, mensch: NAMEN_MENSCH };
@@ -765,6 +767,16 @@ const ABENTEUER = [null,
   { min: 120, saft: 30, kosten: 18, xp: 25, sieg: 62, gefahr: 40, schwer: 40, fund: 55, verband: 60, ohr:  5, gammel:  8, schrott: [5, 10],  von: 1, bis: 3 },
   { min: 480, saft: 45, kosten: 30, xp: 60, sieg: 55, gefahr: 60, schwer: 55, fund: 90, verband: 80, ohr: 10, gammel: 15, schrott: [10, 20], von: 2, bis: 4 },
 ];
+// ---- MENSCH-AUFGABEN (P1a, Daten). Werte wie bei den Orks: Patrouille = Müllberg, Bergung = Rostgrube,
+// Befreiungsschlag = Große Krach. Versorgungsgang und Beten sind neu. Schlafen bleibt wie bei den Orks.
+// min = Dauer in Minuten, saft = nötige Energie, kosten = verbrauchte Energie, gefahr = Verletzungsrisiko in %.
+const MENSCH_AUFGABEN = [
+  { key: "beten",       rang: 0, name: "Beten",              min: 0,   saft: 0,  kosten: 0,  gefahr: 0,  glaube: 10 },
+  { key: "versorgung",  rang: 0, name: "Versorgungsgang",    min: 5,   saft: 5,  kosten: 2,  gefahr: 0,  ertrag: "1 bis 2 Rationen oder Stahl" },
+  { key: "patrouille",  rang: 0, name: "Patrouille",         min: 30,  saft: 20, kosten: 10, gefahr: 20, drop: 25 },
+  { key: "bergung",     rang: 1, name: "Bergung",            min: 120, saft: 30, kosten: 18, gefahr: 40, stahl: [3, 5], verbuendet: 20 },
+  { key: "befreiung",   rang: 2, name: "Befreiungsschlag",   min: 480, saft: 45, kosten: 30, gefahr: 60, sieg: 55, glaubeSieg: 20 },
+];
 const HEILEN_H = 4;                       // Stunden Schlaf je leichter Wunde
 const INFEKTION_H = 4;                    // Stunden, bis eine entzündete Wunde schwer wird
 const STAERKE = [0, 5, 10, 15, 20];       // Waffe: + Sieg, Panzer: - Gefahr, je Güte
@@ -1137,8 +1149,10 @@ const langsam = s => 1.2 ** ((s.koerper[4] === 1) + (s.koerper[5] === 1) + mal(s
 const auftragDauer = (s, art) => Math.trunc(dauerSek(art ? ABENTEUER[art].min * 60 * langsam(s) : SAMMELN_SEKUNDEN) / ZEITRAFFER) || 1;
 const saftNoetig = (s, art) => Math.max(ABENTEUER[art].saft, saftKosten(s, art), [0, 50, 60, 70][mal(s, TRAIT.PFLEGE)]);
 const saftKosten = (s, art) => Math.trunc(ABENTEUER[art].kosten * (1 + mal(s, TRAIT.KNOCHEN) * 0.2));
+const abenteuerFrei = (s, art) => s.rang >= art - 1; // Abenteuer 1 ab Rotzling, 2 ab Klaufinga, 3 ab Kloppa
 function losschicken(s, art, jetzt) {
   if (beschaeftigt(s)) return "GEHT_NICHT";
+  if (!abenteuerFrei(s, art)) return "ZU_SCHWACH";
   if (s.wunde >= 3 || s.zustand < 25) return "ZU_KAPUTT";
   if (hat(s, TRAIT.ANGST) && s.wunde >= 2) return "ZU_BANG";
   if (s.energie < saftNoetig(s, art)) return "ZU_MUEDE";
@@ -2353,7 +2367,7 @@ function auftragPruefen(offline) {
 let tasche = null;                                 // offene Tasche, siehe unten
 const dialogOffen = () => $("dlg").open || !!kampf || !!tasche;
 function zeige(f) { if (dialogOffen()) { const alt = bericht; bericht = alt ? () => { alt(); bericht = f; } : f; } else f(); }
-const FEHLER = () => ({ KEIN_FUTTER: NAMEN.keinFutter, SATT: NAMEN.istSatt, ZU_MUEDE: NAMEN.zuMuede, ZU_KAPUTT: NAMEN.zuKaputt, KEIN_BAND: NAMEN.keinBand,
+const FEHLER = () => ({ KEIN_FUTTER: NAMEN.keinFutter, SATT: NAMEN.istSatt, ZU_MUEDE: NAMEN.zuMuede, ZU_KAPUTT: NAMEN.zuKaputt, ZU_SCHWACH: NAMEN.sperre, KEIN_BAND: NAMEN.keinBand,
   KEIN_SCHROTT: NAMEN.keinSchrott, KEIN_GLAUBE: NAMEN.keinGlaube, ZU_BANG: NAMEN.zuBang, SCHLAEFT_WEITER: NAMEN.weiterpennen });
 function machen(tat, art, spruch, extra) {
   aufholen();
@@ -2385,7 +2399,7 @@ knopf("kSammeln", () => {
   const tasten = [[NAMEN.knopf.sammeln + "\n5 Minuten, 1 bis 2 " + NAMEN.futter + ", ungefährlich", () => machen(() => sammelnStarten(st, jetzt())), true, false, "f-gruen"]];
   for (const art of [1, 2, 3]) {
     const a = ABENTEUER[art], c = chancen(st, art), saft = saftNoetig(st, art);
-    const zu = st.wunde >= 3 || st.zustand < 25 ? "Zu kaputt: erst flicken oder pennen" : hat(st, TRAIT.ANGST) && st.wunde >= 2 ? "Traut sich mit 2 Wunden nicht" : st.energie < saft ? `Braucht ${saft} ${NAMEN.werte.energie}` : "";
+    const zu = !abenteuerFrei(st, art) ? NAMEN.sperre : st.wunde >= 3 || st.zustand < 25 ? "Zu kaputt: erst flicken oder pennen" : hat(st, TRAIT.ANGST) && st.wunde >= 2 ? "Traut sich mit 2 Wunden nicht" : st.energie < saft ? `Braucht ${saft} ${NAMEN.werte.energie}` : "";
     tasten.push([NAMEN.abenteuer[art - 1] + "\n" + dauerText(a.min * langsam(st)) + (zu ? ". " + zu : `, Sieg ${c.sieg} %, Wunde ${c.gefahr} bis ${Math.min(100, c.gefahr + 20)} %, ${letzte ? "TOD" : "schwere Wunde"} ${c.verlust} %, kostet ${saftKosten(st, art)} ${NAMEN.werte.energie}`),
       () => machen(() => losschicken(st, art, jetzt())), false, !!zu, ["f-senf", "f-glut", "f-rot"][art - 1]]);
   }

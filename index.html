@@ -765,6 +765,16 @@ const ABENTEUER = [null,
   { min: 120, saft: 30, kosten: 18, xp: 25, sieg: 62, gefahr: 40, schwer: 40, fund: 55, verband: 60, ohr:  5, gammel:  8, schrott: [5, 10],  von: 1, bis: 3 },
   { min: 480, saft: 45, kosten: 30, xp: 60, sieg: 55, gefahr: 60, schwer: 55, fund: 90, verband: 80, ohr: 10, gammel: 15, schrott: [10, 20], von: 2, bis: 4 },
 ];
+// ---- MENSCH-AUFGABEN (P1a, Daten). Werte wie bei den Orks: Patrouille = Müllberg, Bergung = Rostgrube,
+// Befreiungsschlag = Große Krach. Versorgungsgang und Beten sind neu. Schlafen bleibt wie bei den Orks.
+// min = Dauer in Minuten, saft = nötige Energie, kosten = verbrauchte Energie, gefahr = Verletzungsrisiko in %.
+const MENSCH_AUFGABEN = [
+  { key: "beten",       name: "Beten",              min: 0,   saft: 0,  kosten: 0,  gefahr: 0,  glaube: 10 },
+  { key: "versorgung",  name: "Versorgungsgang",    min: 5,   saft: 5,  kosten: 2,  gefahr: 0,  ertrag: "1 bis 2 Rationen oder Stahl" },
+  { key: "patrouille",  name: "Patrouille",         min: 30,  saft: 20, kosten: 10, gefahr: 20, drop: 25 },
+  { key: "bergung",     name: "Bergung",            min: 120, saft: 30, kosten: 18, gefahr: 40, stahl: [3, 5], verbuendet: 20 },
+  { key: "befreiung",   name: "Befreiungsschlag",   min: 480, saft: 45, kosten: 30, gefahr: 60, sieg: 55, glaubeSieg: 20 },
+];
 const HEILEN_H = 4;                       // Stunden Schlaf je leichter Wunde
 const INFEKTION_H = 4;                    // Stunden, bis eine entzündete Wunde schwer wird
 const STAERKE = [0, 5, 10, 15, 20];       // Waffe: + Sieg, Panzer: - Gefahr, je Güte

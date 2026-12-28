@@ -718,7 +718,7 @@ const GRAFIK = {
 
 <script>
 "use strict";
-const APP_VERSION = "0.19.0-dev";
+const APP_VERSION = "0.19.1-dev";
 
 // <REGELN> ------------------------------------------------------------
 // Grundregeln wie spiel.h in der Firmware. Abenteuer, Wunden, Tod, Werkstatt, Macken und
@@ -1573,8 +1573,10 @@ const FAUST = [["#282a18", "#4a4f28", "#89964f", "#a9b65f"], ["#111d0a", "#293a1
 const BLUT = ["#b01a12", "#7d100b", "#d8362a"];
 const armSchnitt = 0.36, beinSchnitt = 0.42;                // hier hört das eigene Fleisch auf
 function orkLaden() {
-  for (const n of ["orks", "grund", "panzer"]) { const b = orkBlatt[n] = document.createElement("img"); b.onload = () => { b.da = true; if (b.fertig) b.fertig(); }; b.src = "grafik/" + n + ".webp"; }
+  for (const n of ["orks", "grund", "panzer"]) { const b = orkBlatt[n] = document.createElement("img"); b.onload = () => { b.da = true; if (b.fertig) b.fertig(); }; b.onerror = () => { b.kaputt = true; }; b.src = "grafik/" + n + ".webp"; }
 }
+// Solange die Pixelbilder laden, bleibt das Bild leer. Die alte Zeichnung kommt nur noch, wenn ein Bild wirklich fehlt.
+const orkLaedt = () => ["orks", "grund", "panzer"].some(n => orkBlatt[n] && !orkBlatt[n].da && !orkBlatt[n].kaputt);
 // Malt ein Teil. ax/ay = Ankerpunkt im Teil (0 bis 1), s = Einheiten je Bildpunkt, w = Drehung, sp = gespiegelt
 function orkStueck(c, name, x, y, { s = 0.5, w = 0, ax = 0.5, ay = 0.5, sp = 1, sy = 1, von = 0, bis = 1 } = {}) {
   const eigen = orkPanzer[name], q = eigen || orkTeile[name], b = eigen ? orkBlatt.panzer : orkBlatt.orks; if (!b || !b.da || !q) return false;
@@ -3173,6 +3175,7 @@ function bild(ms) {
   lehreTakt();
   ctx.setTransform(2, 0, 0, 2, 0, 0); ctx.clearRect(0, 0, 368, 262);
   if (st.tot) { grab(g, st.rang, ruhig.matches ? 1000 : ms); return; }
+  if (orkLaedt()) return;
   figur(g, laune(), st.rang, ruhig.matches ? 1000 : ms, akt, st.auftragArt ? "ABENTEUER" : !!st.auftragEnde, { ...aussehen(), wer: ruhig.matches ? "" : "daheim", hieb: akt === "KLOPPEN" && !ruhig.matches ? KLOPP_MS - (aktBis - Date.now()) : -1 });
 }
 
@@ -3301,7 +3304,7 @@ $("kMehr").onclick = () => {
 // ===== Teil 2: Weltkrieg. Orks erobern Länder, Menschen halten dagegen. =====
 const WELT_URL = "https://cdn.jsdelivr.net/gh/johan/world.geo.json@master/countries.geo.json";
 const WELT_KEY = "krawall-welt", WELT_N = 96, WELT_KOSTEN = 30;
-let weltDaten = null, weltGitter = null, weltLaed = null, weltMeldung = "", weltZiehen = false, weltLon = -20, weltLat = 15, weltZoom = 1;
+let weltDaten = null, weltGitter = null, weltLaed = null, weltMeldung = "", weltLon = -20, weltLat = 15, weltZoom = 1;
 const weltLesen = () => { try { return JSON.parse(localStorage.getItem(WELT_KEY) || "{}"); } catch { return {}; } };
 let weltStand = weltLesen();   // Land -> "o" (Orks) oder "m" (Menschen); fehlt = frei
 const weltSichern = () => { try { localStorage.setItem(WELT_KEY, JSON.stringify(weltStand)); } catch {} };
@@ -3361,7 +3364,6 @@ function weltZeichne(cv) {
     ctx.fillStyle = w === "o" ? "#7dff4a" : w === "m" ? "#5fb4ff" : "#d8d8d8"; ctx.fillRect(X, Y, 2, 2);
   }
 }
-const weltRuhig = typeof matchMedia === "function" && matchMedia("(prefers-reduced-motion: reduce)").matches;
 function weltSchleife(cv) {
   if (!cv.isConnected) return;   // Dialog zu oder ersetzt: Schleife endet
   weltZeichne(cv);
@@ -3394,7 +3396,7 @@ function weltStartLand(p) {   // aufgerufen, wenn die Stadt wirklich gegründet 
   if (k >= 0) { weltStand[weltDaten[k].name] = "o"; weltSichern(); }
 }
 function weltTippe(cv, e) {
-  const r = cv.getBoundingClientRect(), p = weltInv((e.clientX - r.left) / r.width * 2 - 1, 1 - (e.clientY - r.top) / r.height * 2, weltLat, weltLon);
+  const r = cv.getBoundingClientRect(), p = weltInv(((e.clientX - r.left) / r.width * 2 - 1) / weltZoom, (1 - (e.clientY - r.top) / r.height * 2) / weltZoom, weltLat, weltLon);
   if (!p) return;
   const k = weltGitter[Math.min(179, Math.max(0, Math.floor(p[0] + 90))) * 360 + Math.min(359, Math.max(0, Math.floor(p[1] + 180)))];
   if (k < 0) return;
@@ -3420,20 +3422,25 @@ async function weltKarte() {
   const orks = Object.values(weltStand).filter(v => v === "o").length, menschen = Object.values(weltStand).filter(v => v === "m").length;
   if (!st.stadt.ort && st.rang === 5) absatz(box, "Tipp auf ein Land, um dort deine Stadt zu gründen.");
   absatz(box, "Orks: " + orks + " · Menschen: " + menschen + " · frei: " + (weltDaten.length - orks - menschen) + " von " + weltDaten.length + ".\nZiehen dreht die Erde, antippen wählt ein Land. Grün: Orks. Blau: Menschen. Grau: frei.");
-  let x0 = 0, y0 = 0, bewegt = 0, unten = false;
-  cv.onpointerdown = e => { unten = true; weltZiehen = true; x0 = e.clientX; y0 = e.clientY; bewegt = 0; cv.setPointerCapture(e.pointerId); };
+  const finger = new Map(), zoomen = z => { weltZoom = Math.max(1, Math.min(4, z)); };
+  const abstand = () => { const [a, b] = [...finger.values()]; return Math.hypot(a[0] - b[0], a[1] - b[1]); };
+  let bewegt = 0;
+  cv.onpointerdown = e => { if (!finger.size) bewegt = 0; finger.set(e.pointerId, [e.clientX, e.clientY]); if (finger.size > 1) bewegt = 99; cv.setPointerCapture(e.pointerId); };
   cv.onpointermove = e => {
-    if (!unten) return;
-    const r = cv.getBoundingClientRect(), dx = e.clientX - x0, dy = e.clientY - y0;
+    const alt = finger.get(e.pointerId); if (!alt) return;
+    const vorher = finger.size === 2 ? abstand() : 0;
+    finger.set(e.pointerId, [e.clientX, e.clientY]);
+    if (vorher) return zoomen(weltZoom * abstand() / vorher);      // zwei Finger: Zoom
+    if (finger.size > 1) return;
+    const r = cv.getBoundingClientRect(), dx = e.clientX - alt[0], dy = e.clientY - alt[1];
     bewegt += Math.abs(dx) + Math.abs(dy);
-    weltLon -= dx / r.width * 180;
-    weltLat = Math.max(-75, Math.min(75, weltLat + dy / r.height * 90));
-    x0 = e.clientX; y0 = e.clientY;
+    weltLon -= dx / r.width * 180 / weltZoom;
+    weltLat = Math.max(-75, Math.min(75, weltLat + dy / r.height * 90 / weltZoom));
   };
-  cv.onpointerup = e => { unten = false; weltZiehen = false; if (bewegt < 6) weltTippe(cv, e); };
-  cv.onpointercancel = () => { unten = false; weltZiehen = false; };
-  cv.onwheel = e => { e.preventDefault(); weltZoom = Math.max(1, Math.min(4, weltZoom * (e.deltaY < 0 ? 1.15 : 1 / 1.15))); };
-  raster(box, [["−", "Verkleinern", () => { weltZoom = Math.max(1, weltZoom / 1.5); }, weltZoom <= 1], ["+", "Vergrößern", () => { weltZoom = Math.min(4, weltZoom * 1.5); }, weltZoom >= 4]]);
+  cv.onpointerup = e => { finger.delete(e.pointerId); if (!finger.size && bewegt < 6) weltTippe(cv, e); };
+  cv.onpointercancel = e => { finger.delete(e.pointerId); };
+  cv.onwheel = e => { e.preventDefault(); zoomen(weltZoom * (e.deltaY < 0 ? 1.15 : 1 / 1.15)); };
+  raster(box, [["−", "Verkleinern", () => zoomen(weltZoom / 1.5)], ["+", "Vergrößern", () => zoomen(weltZoom * 1.5)]]);
   dialog(st.stadt.ort ? "Weltkarte · " + stadtName(st.stadt) : "Weltkrieg", box, [["Schließen"]]);
   requestAnimationFrame(() => weltSchleife(cv));
 }

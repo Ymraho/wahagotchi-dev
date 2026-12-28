@@ -948,7 +948,7 @@ const glaubeBonus = s => s.glaube >= 80 ? 8 : s.glaube >= 50 ? 4 : 0;
 // ---- Rüstung: jedes Fundstück ist ein eigenes Teil mit gewürfelten Werten.
 // Teil = [Art 1 bis 48, Seltenheit 1 bis 5, Härte 0 bis 5, angelegt 0/1, Wert, Punkte, Wert, Punkte, Wert, Punkte]. Art = Platz * 8 + Set.
 // Werte: 1 Wucht, 2 Panzung, 3 Dickkopf, 4 Tempo, 5 Glück, 6 Raffgier, 7 Ruhm
-const TRACHT_LANG = 10, TRACHT_MAX = 60, HART_MAX = 5, TRACHT_HAUPT = [1, 2, 2, 1, 6, 4], SET_WERT = [6, 1, 1, 5, 4, 3, 7, 2], SET_BONUS = [0, 0, 6, 6, 14, 14, 30];
+const TRACHT_LANG = 10, TRACHT_MAX = 60, HART_MAX = 5, TRACHT_HAUPT = [1, 2, 2, 1, 6, 4], SET_WERT = [6, 1, 1, 5, 4, 3, 7, 2], SET_BONUS = [0, 0, 6, 14, 22, 30, 45];
 const WERT_KURVE = [null, [40, 60], [40, 60], [30, 40], [35, 50], [30, 40], [100, 60], [60, 60]];   // höchstens, Punkte für die Hälfte davon
 const trachtPlatz = x => Math.trunc((x[0] - 1) / 8), trachtSet = x => (x[0] - 1) % 8 + 1;
 const trachtPunkte = (x, i) => Math.round(x[5 + i * 2] * (1 + x[2] * 0.1));

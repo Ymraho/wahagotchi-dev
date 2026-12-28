@@ -15,7 +15,7 @@ Quelle: Krawallgotchi-Plan-Teil1-Menschen.md (einzige Quelle der Wahrheit)
 | Paket | Inhalt                                                                                         | Status                                                                                           | Stand      |
 | ----- | ---------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------ | ---------- |
 | P0    | Fraktionswahl, Datenmodell, Textort je Fraktion, Sperrung Mensch, Pflicht-Lehrgang, Startfrage | Code auf main committed (2ba6ab4). Im Browser nicht getestet.                                    | 28.12.2026 |
-| P1a   | Menschen-Logik                                                                                 | Teilweise: Aufgabendaten auf main (81cc26e). Verdrahtung, Glaube/Stahl, Inventar und Dreadnought offen. | 28.12.2026 |
+| P1a   | Menschen-Logik                                                                                 | Teilweise: Aufgabendaten auf main (1cb370b, korrigiert), Set-Boni angeglichen (26e680d). Verdrahtung Menü (offen, braucht eigenen Schritt und Browsertest), Glaube/Stahl, Inventar und Dreadnought offen. | 28.12.2026 |
 | P1b   | Ork-Bilder                                                                                     | in Arbeit (parallel), nur 3 Teil-1-Vorlagen vorhanden (Rotzling, Klaufinga, Kloppa)              | 28.12.2026 |
 | P1c   | Mensch-Bilder                                                                                  | Vorlagen vorhanden, Rangreihe neu erstellt (Namen prüfen), Grundkörper-Blatt mit Bionik erstellt | 28.12.2026 |
 | P2    | Integration                                                                                    | ausstehend                                                                                       |            |
@@ -46,6 +46,9 @@ Quelle: Krawallgotchi-Plan-Teil1-Menschen.md (einzige Quelle der Wahrheit)
 11. Verzicht auf den Dreadnought: Der Spieler stirbt (bestätigt).
 
 ## Entscheidungen Menschen (28.12.2026, bestätigt)
+
+34. Helm und Stiefel der Mensch-Startausrüstung sind Taschenplätze (ablegbar, ohne Wirkung am Körper). Nutzer bestätigt, 28.12.2026. Entscheidung 18 bleibt sonst gültig.
+35. Set-Boni 6/14/22/30/45 (Entscheidung 27) im Code umgesetzt: SET_BONUS = [0, 0, 6, 14, 22, 30, 45], Commit 26e680d.
 
 13. Mensch im Dev wählbar (bestätigt). Im Live-Stand bleibt er gesperrt.
 14. Stahl: Mit Stahl baut man in der Werkstatt neue Ausrüstung und Körperersatz (Ersatzteile).
@@ -130,6 +133,8 @@ Offen zur Entscheidung: Wie früh soll der Tod kommen? Optionen: (a) Rang 0 stir
 
 ## Protokoll
 
+- 28.12.2026: Set-Boni im Code angeglichen (26e680d, Basis Blob f3c6cd5, Stand 1cb370b). Syntaxcheck bestanden, nicht im Browser getestet.
+- 28.12.2026: Entscheidung 34 (Helm und Stiefel als Taschenplatz) bestätigt. PLAN-Korrektur: P1a-Aufgabendaten auf 1cb370b statt 81cc26e. SHA vorher 54cf2e044d0420746c5134fc40f167b5abbf409b (geprüft).
 - 28.12.2026: Entscheidung 33 (gesperrte Aufgaben ausgegraut mit Grund).
 - 28.12.2026: Entscheidungen 31 und 32 (Option B für beide Seiten, Freischaltung nach Stufe).
 - 28.12.2026: Entscheidungen 25 bis 30 (früher Tod, Wording, Set-Boni, Rüstungsentwurf, Trainingskampf, Kampfsystem offen).

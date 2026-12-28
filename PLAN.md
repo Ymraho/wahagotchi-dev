@@ -62,6 +62,13 @@ Quelle: Krawallgotchi-Plan-Teil1-Menschen.md (einzige Quelle der Wahrheit)
 23. Wartezeit nach verlorenem Trainingskampf (bestätigt, Dauer offen). Die Wartezeit läuft auch, wenn der Spieler weg ist.
 24. Ork-Aufstieg (Vorschlag, offen): Zusätzlich zu den XP braucht der Ork genug Glaube und Wut (im Spiel „Radau“). Das ist eine zusätzliche Hürde, bis zur Gegenprüfung ohne Code-Änderung.
 
+25. Früher Tod (bestätigt, Option a): Rang 0 stirbt schon bei 2 verlorenen Körperteilen. Das wird im Code umgesetzt, wenn die Gegenprüfung steht.
+26. Wording bei Müllberg, Rostgrube und Großer Krach: Option b (höheres Schwer-Risiko auf dem Müllberg in Rang 0) ändert keine Texte. Option c würde den Einstieg und den Lehrgang („Müllberg“) ändern. Empfehlung: b.
+27. Set-Boni (bestätigt, Vorschlag im Entwurf unter docs/entwurf-ruestung-anlegen.md): 2 Teile 6, 3 Teile 14, 4 Teile 22, 5 Teile 30, 6 Teile 45. Zahlen noch vorläufig.
+28. Rüstung anlegen (Entwurf, docs/entwurf-ruestung-anlegen.md). Mensch-Rüstungsbilder werden übernommen.
+29. Trainingskampf = Aufstiegskampf (bestätigt). Mechanik gleich, nur das Wording ist „Training“. Entscheidung 17 („kein Aufstiegskampf“) wird damit zurückgenommen.
+30. Kampfsystem (Orks und Menschen) wird gemeinsam überarbeitet. Bis dahin keine Änderung daran. Das ist ein eigener Schritt, bevor die Menschen-Kämpfe umgesetzt werden.
+
 Offen (Zahlen und Begriffe, nicht im Code festlegen):
 - Aufbaurate von Glauben beim Menschen (Wert je Stunde und je Sieg).
 - Glaube-Schwelle für den Aufstieg je Rang.
@@ -116,6 +123,7 @@ Offen zur Entscheidung: Wie früh soll der Tod kommen? Optionen: (a) Rang 0 stir
 
 ## Protokoll
 
+- 28.12.2026: Entscheidungen 25 bis 30 (früher Tod, Wording, Set-Boni, Rüstungsentwurf, Trainingskampf, Kampfsystem offen).
 - 28.12.2026: Entscheidungen 18 bis 22 (Startausrüstung, Glaube-Schwellen, Training, Trainingskampf, Ork-Kämpfe zur Gegenprüfung).
 - 28.12.2026: Entscheidungen 13 bis 17 zu Menschen festgehalten (Dev-Wahl, Stahl, Startausrüstung, Glaube, Training statt Aufstiegskampf).
 

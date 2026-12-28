@@ -332,8 +332,8 @@ const NAMEN_ORK = {
 // ---- FRAKTIONEN: Datenmodell. Ork ist spielbar, Mensch ist gesperrt (bald).
 // Texte je Fraktion getrennt halten (Wording-Regeln). Schwellen je Fraktion: STUFEN_XP.
 const FRAKTIONEN = [
-  { key: "ork", nummer: 0, name: "Ork", ressource: "Schrott", gesperrt: false },
-  { key: "mensch", nummer: 1, name: "Mensch", ressource: "Stahl", gesperrt: true, hinweis: "bald" },
+  { key: "ork", nummer: 0, name: "Orks", ressource: "Schrott", gesperrt: false },
+  { key: "mensch", nummer: 1, name: "Menschen", ressource: "Stahl", gesperrt: true },
 ];
 
 // ---- Menschen-Texte (P0: Gerüst mit Rängen und Ressource). Aufgaben, Glaube und Rest folgen in P1a.
@@ -2600,11 +2600,11 @@ function fraktionWahl() {               // Erststart: Ork spielbar, Mensch gespe
   const box = document.createElement("div"), dlg = $("dlg");
   let gewaehlt = false;
   dlg.oncancel = e => { if (!gewaehlt && !VORSCHAU) e.preventDefault(); };
-  absatz(box, "Wer bist du? Die Menschen kommen bald.");
+  absatz(box, "Wer bist du?");
   const waehle = tat => () => { gewaehlt = true; dlg.oncancel = null; tat(); };
   dialog("Fraktion", box, [
-    [FRAKTIONEN[0].name + "\n" + FRAKTIONEN[0].ressource + ", Kloppen", waehle(() => lehreStarten(true)), true],
-    [FRAKTIONEN[1].name + "\n" + FRAKTIONEN[1].hinweis, null, false, true],
+    [FRAKTIONEN[1].name, null, false, FRAKTIONEN[1].gesperrt],
+    [FRAKTIONEN[0].name, waehle(() => lehreStarten(true)), true],
   ]);
 }
 function lehreStarten(frisch) {

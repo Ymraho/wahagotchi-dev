@@ -11,21 +11,19 @@ Quelle: Krawallgotchi-Plan-Teil1-Menschen.md (einzige Quelle der Wahrheit)
 
 ## Paketstatus
 
-
-| Paket | Inhalt                                                                                         | Status                                                        | Stand      |
-| ----- | ---------------------------------------------------------------------------------------------- | ------------------------------------------------------------- | ---------- |
-| P0    | Fraktionswahl, Datenmodell, Textort je Fraktion, Sperrung Mensch, Pflicht-Lehrgang, Startfrage | Code auf main committed (2ba6ab4). Im Browser nicht getestet. | 28.12.2026 |
-| P1a   | Menschen-Logik                                                                                 | in Arbeit (parallel), noch kein Code                          | 28.12.2026 |
-| P1b   | Ork-Bilder                                                                                     | in Arbeit (parallel), noch kein Code                          | 28.12.2026 |
-| P1c   | Mensch-Bilder                                                                                  | wartet auf Vorlagen im Ordner Wahagotchi                      | 28.12.2026 |
-| P2    | Integration                                                                                    | ausstehend                                                    |            |
-| P3    | Prüfung                                                                                        | ausstehend                                                    |            |
-| P4    | Lieferung nach prototyp/                                                                       | ausstehend, braucht Freigabe                                  |            |
-
+| Paket | Inhalt | Status | Stand |
+|---|---|---|---|
+| P0 | Fraktionswahl, Datenmodell, Textort je Fraktion, Sperrung Mensch, Pflicht-Lehrgang, Startfrage | Code auf main committed (2ba6ab4). Im Browser nicht getestet. | 28.12.2026 |
+| P1a | Menschen-Logik | in Arbeit (parallel), noch kein Code | 28.12.2026 |
+| P1b | Ork-Bilder | in Arbeit (parallel), nur 3 Teil-1-Vorlagen vorhanden (Rotzling, Klaufinga, Kloppa) | 28.12.2026 |
+| P1c | Mensch-Bilder | Vorlagen vorhanden, Rangreihe neu erstellt (Namen prüfen), Grundkörper-Blatt mit Bionik erstellt | 28.12.2026 |
+| P2 | Integration | ausstehend | |
+| P3 | Prüfung | ausstehend | |
+| P4 | Lieferung nach prototyp/ | ausstehend, braucht Freigabe | |
 
 ## P0: umgesetzt (index.html)
 
-- Commit cc903a1: Ork-Texte als NAMEN\_ORK, Ränge Ork 4 und 5 nach Plan (Big Boy, Boss), FRAKTIONEN, NAMEN\_MENSCH (Ränge Rekrut bis Lord-Kommandant, Ressource Stahl), TEXTE je Fraktion, fraktionSetzen() beim Start, Fraktionswahl beim Erststart.
+- Commit cc903a1: Ork-Texte als NAMEN_ORK, Ränge Ork 4 und 5 nach Plan (Big Boy, Boss), FRAKTIONEN, NAMEN_MENSCH (Ränge Rekrut bis Lord-Kommandant, Ressource Stahl), TEXTE je Fraktion, fraktionSetzen() beim Start, Fraktionswahl beim Erststart.
 - Commit aa630b1: Anzeigename Mensch "Imperiale Wacht", XP-Schwellen Mensch wie Ork, Fraktionswahl ohne Abbruch (Escape nur im Dev), Lehrgang beim Erststart Pflicht. Überspringen und Abbruch im Lehrkampf nur im Dev (VORSCHAU). Replay über Mehr bleibt abbrechbar.
 - Commit 2ba6ab4: Startfrage "Wer bist du?" mit Auswahl Menschen (gesperrt, ohne Zusatz) und Orks, Menschen zuerst.
 - Neu anfangen: keine Fraktionswahl, nur beim Erststart.
@@ -39,13 +37,17 @@ Quelle: Krawallgotchi-Plan-Teil1-Menschen.md (einzige Quelle der Wahrheit)
 4. Lehrgang ist Pflicht. Ausnahme: Dev-Version (bestätigt).
 5. Beschriftung gesperrter Mensch-Option: ohne Zusatz (bestätigt).
 6. Pakete P1a, P1b, P1c laufen parallel (bestätigt).
-7. Mensch-Pixelvorlagen: werden vom Nutzer in den Ordner Wahagotchi gelegt. Bis dahin ist P1c blockiert.
-8. Erledigt: Rangnamen Mensch und Ork (Plan Abschnitt 2). Keine Magier-Einheiten in Teil 1.
+7. Mensch-Ränge: Rekrut, Gardist, Veteran, Sergeant, Hauptmann, Lord-Kommandant (bestätigt). Schreibweise prüfen: "Sergeant", nicht "Sergent".
+8. Ork-Ränge: Rotzling, Klaufinga, Kloppa, Big Boy, Boss, Da Ganz Große (bestätigt).
+9. Rüstung und Körperteile sind getrennte Ebenen. Rüstungen unterscheiden sich pro Figur, weil es ein Inventar gibt. Verlorene Körperteile werden durch Ersatz oder Bionik ersetzt. Dieses Prinzip gilt für alle Figuren (bestätigt).
+10. Dreadnought als seltener Endzustand in Teil 1 (bestätigt, ändert Abschnitt 1 und 2 des Plans): Wer Arme, Augen und Beine verloren und alle durch Ersatz oder Bionik ersetzt hat und danach eine neue schwere Wunde erleidet, kann sich für den Dreadnought entscheiden. Damit beginnt Teil 2. Die Mech-Bilder aus Abschnitt 2 des Plans gelten daher auch als Teil-1-Endzustand für Menschen.
+11. Alternative zur Dreadnought-Entscheidung: OFFEN. Muss festgelegt werden.
 
 ## Offen
 
-1. Offen: Mensch-Vorlagen im Ordner Wahagotchi (Entscheidung 7, Umsetzung durch Nutzer).
-2. Offen: Commit direkt auf main. Bei Wunsch nach Arbeitsbranch in den nächsten Paketen umstellen.
+1. OFFEN: Alternative zur Dreadnought-Entscheidung (Entscheidung 11).
+2. OFFEN: Mensch-Vorlagen mit korrekter Schreibweise prüfen (Bildgenerator, Entscheidung 7).
+3. OFFEN: Commit direkt auf main. Bei Wunsch nach Arbeitsbranch in den nächsten Paketen umstellen.
 
 ## Protokoll
 
@@ -56,4 +58,6 @@ Quelle: Krawallgotchi-Plan-Teil1-Menschen.md (einzige Quelle der Wahrheit)
 - 28.12.2026: PLAN.md mit Entscheidungen (647e64e). SHA vorher 4df73eb.
 - 28.12.2026: Startfrage umbenannt (2ba6ab4). SHA vorher 647e64e.
 - 28.12.2026: PLAN.md mit Startfrage (76a69c2). SHA vorher 647e64e.
-- 28.12.2026: P1-Start festgelegt: parallel. Mensch-Vorlagen fehlen, Nutzer legt sie ab. SHA vorher 76a69c2.
+- 28.12.2026: P1-Start festgelegt: parallel. SHA vorher 76a69c2.
+- 28.12.2026: PLAN.md mit P1-Entscheidungen (036ddf4). SHA vorher 76a69c2.
+- 28.12.2026: Designregel Ebenen und Dreadnought-Endzustand festgehalten. SHA vorher 036ddf4.

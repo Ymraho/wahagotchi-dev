@@ -153,3 +153,22 @@ Offen zur Entscheidung: Wie früh soll der Tod kommen? Optionen: (a) Rang 0 stir
 - 28.12.2026: P1-Start festgelegt: parallel (036ddf4). SHA vorher 76a69c2.
 - 28.12.2026: Designregel Ebenen und Dreadnought-Endzustand festgehalten (f8ec6eb). SHA vorher 036ddf4.
 - 28.12.2026: Verzicht auf Dreadnought bedeutet Tod festgelegt. SHA vorher f8ec6eb.
+## Kampf-Konzept (28.12.2026, Entwurf, Nutzer bestätigt Punkte)
+
+Gilt spiegelbildlich für Mensch und Ork (Mensch gegen Ork, Ork gegen Mensch).
+
+- Auslöser: Jedes Abenteuer, das nicht sicher ist, kann in einen Kampf münden. Die Szene folgt dem Konzeptbild (Pixel, Palette je Fraktion, Lebensbalken, Knöpfe).
+- Verlust: Wer verliert, riskiert schwere Wunden, also Verlust von Gliedmaßen (Chance wie bisher, bestätigt).
+- Gewinn: Beute (Loot).
+- Ankündigung: Vor jedem Angriff zeigt die Figur die Vorbereitung. Nahkampf: Waffe ausholen. Fernkampf: Waffe anlegen. Daran erkennt man den richtigen Moment zum Ausweichen.
+- Timing: Die Fenster variieren, damit es spannend bleibt. Niedrige Ränge haben mehr Zeit. Die genauen Werte sind offen.
+- Ausweichen: Immer möglich (bestätigt).
+- Verzögerung: Zu frühes oder zu spätes Ausweichen führt zu Treffer und Schaden. Eine Verzögerung zeigt die Konsequenz.
+- Aufstieg (Mensch): Kampf wie bei den Orks gegen den höheren Rang. Beim Menschen ist der höhere Rang der Ausbilder bzw. Vorgesetzte. Das ersetzt die frühere Festlegung „Training“ als Wording, nicht die Mechanik (Entscheidung 29 bleibt gültig).
+- Niederlage: Wie gehabt Chance auf schwere Wunden mit Verlust von Gliedmaßen.
+
+Offen:
+- Konkrete Länge der Angriffsfenster je Rang (Zahlen).
+- Ob Ausweichen Energie oder Glück kostet. Vorschlag: nichts kosten, nur Timing (offen).
+- Wartezeit nach verlorenem Training (Dauer offen, Entscheidung 23).
+- Glaube-Zahlenwert für die Siegchance (offen).

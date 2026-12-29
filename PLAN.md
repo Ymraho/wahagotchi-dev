@@ -172,3 +172,23 @@ Offen:
 - Ob Ausweichen Energie oder Glück kostet. Vorschlag: nichts kosten, nur Timing (offen).
 - Wartezeit nach verlorenem Training (Dauer offen, Entscheidung 23).
 - Glaube-Zahlenwert für die Siegchance (offen).
+
+## Startwerte Kampf (28.12.2026, Nutzer: vorerst so übernehmen, beim Test nachjustieren)
+
+Jeder Angriff: Vorbereitung (Ausholen oder Anlegen), dann Ausweichfenster, dann Einschlag. Ausweichen kostet nichts. Zu früh oder zu spät heißt Treffer (eine Wunde).
+
+| Rang | Vorbereitung (s) | Ausweichfenster (s) | Pause bis nächster Angriff (s) |
+|---|---|---|---|
+| 0 Rekrut / Rotzling | 2,4 | 0,9 | 1,5 |
+| 1 Gardist / Klaufinga | 2,0 | 0,7 | 1,2 |
+| 2 Veteran / Kloppa | 1,6 | 0,55 | 1,0 |
+| 3 Sergeant / Big Boy | 1,3 | 0,45 | 0,8 |
+| 4 Hauptmann / Boss | 1,0 | 0,35 | 0,6 |
+| 5 Lord-Kommandant / Da Ganz Große | 0,8 | 0,3 | 0,5 |
+
+- Variation: ±20 % je Angriff, nie unter 0,25 s.
+- Glaube-Bonus auf die Siegchance: +1 % je 5 Glaube, maximal +10 %.
+- Wartezeit nach verlorenem Training (Mensch): 2 Stunden ab Gardist, +1 Stunde je Rang, maximal 6 Stunden. Rekrut ohne Wartezeit.
+- Begriffe: Mensch „Training“ beim Ausbilder, Ork „Rangduell“ beim alten Boss. Gleiche Mechanik, unterschiedliches Wording.
+
+Offen: Feinabstimmung nach Test (Stufen zu schwer?). Die Zahlen sind bestätigt als Startwerte, nicht als Endwerte.

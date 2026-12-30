@@ -204,3 +204,13 @@ Offen: Feinabstimmung nach Test (Stufen zu schwer?). Die Zahlen sind bestätigt 
 
 ## 30.12.2026 | P2 Interface
 Geprüfter Ausgangsstand main: 8954bdc23e1ab2210d77591bb9bf03f2274bf820 (existiert). Ziel: Werkstatt-Ansicht im Hauptspiel, acht echte Körperfelder, vier Inventarseiten, keine Demo-Daten. Bestehende Aktionen und Speicherformat behalten. P3 offen.
+30.12.2026: Direkt vor Code-Integration: 998cac80734ab462ebabcaa4193abc9e2d429997 (main, Existenz geprüft).
+
+30.12.2026 | P2 Teilintegration 0.20.0-dev, vor Protokoll: e01525bfc48299b554f624176d3c8a64118a4d07 (main, existiert). Startansicht, Inventarliste und Scan mit Kontrastregler statt Testlink. Spielrenderer und Speicherformat 11 unverändert. P0/P1 unverändert, P3 offen, P4 nicht freigegeben. Revert nur per Commit.
+
+|Prüfpunkt|Gerät|Ergebnis|Notiz|
+|---|---|---|---|
+|Syntax, Regeln, Speicherformat|Node|bestanden|Regeln und Format bytegleich; sechs Ork-Teststände: Kloppen, Mampfen, Klauen, Abenteuer mit Rangsperren, Ausrüstung, Ersatz, Speichern und Einlesen|
+|Inventar|DOM-Ersatz|bestanden|20 Feldzuordnungen, Statuswerte, Scan nur bei Körper|
+|Pages, Touch, Konsole, Layout, Neuladen|320/375/Querformat/1280, Safari|nicht geprüft|Build 106 ausstehend, kein Browser; reduzierte Bewegung offen|
+|Durchspieltest und Passform|beide Fraktionen, alle Ränge und Posen|nicht geprüft|Mensch weiterhin gesperrt, keine neuen Sprites. Keine visuelle Abnahme.|

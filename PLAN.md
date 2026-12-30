@@ -228,3 +228,5 @@ Zielbild und Abnahmekriterien vor Umsetzung:
 - Pages-Auslieferung, Browserdarstellung, Touch, Neuladen und vollständige Passform bleiben bis zum echten Browserlauf offen; kein Lieferstatus behaupten, bevor die Seite geprüft ist.
 
 Status vor Umsetzung: geplant, P2 in Arbeit; P3 offen; P4 nicht freigegeben.
+
+30.12.2026, 17:03 UTC: Ausgangsstand vor Platzhalter-Änderung erneut geprüft: `main` = `31f394ad4e7a2e46e757a5f8fbabdad6435fb3db` (existiert). `index.html` weiterhin Blob `51838fe9a2b637c0c8a080469108df1b431fbaee`; `PLAN.md` Blob `85bcfb03a74fbf3acac16680f36c7abb643ce6e1`. Pages-Lauf 108 abgebrochen, Lauf 109 für `31f394ad` queued. Platzhalter-Diff lokal syntaktisch geprüft; Root-Datei noch nicht geändert. P2 in Arbeit, P3 offen, P4 nicht freigegeben.

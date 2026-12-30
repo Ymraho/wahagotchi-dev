@@ -2269,7 +2269,7 @@ function duellSzene(g, halb, ms, d) {
 
 // ---- Speicher: zwei Kopien, die neuere gültige zählt -----------------
 const $ = id => document.getElementById(id);
-const testmodus = location.hash === "#test";
+const testmodus = VORSCHAU && location.hash === "#test";
 const altV=testmodus?'krawall-test-':'krawall-', V=VORSCHAU?'dev-'+altV:altV;
 if (testmodus) ZEITRAFFER = 60;
 const ablage = (() => {
@@ -3412,9 +3412,27 @@ $("kMehr").onclick = () => {
     const n = stufe(st.xp, st.fraktion); if (n < 5) { st.xp = STUFEN_XP[st.fraktion][n + 1]; aufstiegPruefen(n); speichern(); anzeigen(); } }],
     ["Test: schwere Wunde", () => { const f = treffbar(st); if (f.length && verluste(st) + 1 < wundenGrenze(st)) { teilWeg(st, f[zufall(f.length)]); speichern(); anzeigen(); } }],
     ["Test: +200 " + NAMEN.schrott + ", voller Glaube", () => { st.schrott += 200; st.glaube = 100; speichern(); anzeigen(); }]);
-  if (testmodus) tasten.push(["Test: alle Rüstungsteile in die Tasche", () => { for (let art = 1; art <= 48; art++) if (st.tracht.length < TRACHT_MAX && !st.tracht.some(x => x[0] === art)) st.tracht.push(trachtSchmieden(wuerfel(saatNeu()), art, 5)); speichern(); anzeigen(); }]);
+  if (testmodus) tasten.push(["Test: alles freischalten\n(Rüstung + Körperersatz)", () => {
+    const ausruestung = NAMEN.tracht || NAMEN_ORK.tracht;
+    const arten = ausruestung.plaetze.length * ausruestung.sets.length;
+    const seltenheit = (NAMEN.seltenheit || NAMEN_ORK.seltenheit).length;
+    const vorhanden = new Map();
+    for (const x of st.tracht) {
+      const bisher = vorhanden.get(x[0]);
+      if (!bisher || (x[3] && !bisher[3])) vorhanden.set(x[0], x);
+    }
+    st.tracht = [];
+    for (let art = 1; art <= arten; art++) {
+      const x = trachtSchmieden(wuerfel(saatNeu()), art, seltenheit);
+      if (vorhanden.get(art)?.[3]) x[3] = 1;
+      st.tracht.push(x);
+    }
+    st.koerper = Array(TEILE).fill(ERSATZ_KOSTEN.length);
+    speichern();
+    anzeigen();
+  }]);
   if (testmodus) tasten.push(["Test: nächste Stufe (1 bis 6)", () => { st.rang = (st.rang + 1) % 6; st.xp = STUFEN_XP[st.fraktion][st.rang]; speichern(); anzeigen(); }]);
-  tasten.push([testmodus ? "Testmodus beenden" : "Testmodus starten (60-mal schneller)", () => { speichern(); location.hash = testmodus ? "" : "test"; }]);
+  if (VORSCHAU) tasten.push([testmodus ? "Testmodus beenden" : "Testmodus starten (60-mal schneller)", () => { speichern(); location.hash = testmodus ? "" : "test"; }]);
   tasten.push(["Lehrgang ansehen\nDein Spielstand bleibt, wie er ist", () => { speichern(); lehreStarten(false); }]);
   tasten.push(["Neu anfangen", () => dialog("Wirklich neu anfangen?", "Alles weg, auch Ahnen und Erfolge. Der jetzige Spielstand wird unter „Mehr“ zurückgelegt. Er bleibt dort bis zum nächsten Import oder Neustart.",
     [["Neu anfangen", () => uebernehmen(neuesSpiel(jetzt(), zufall(144)), "Ein neuer " + NAMEN.stufen[0] + " ist da.")], ["Abbrechen", null, true]])]);

@@ -230,3 +230,5 @@ Zielbild und Abnahmekriterien vor Umsetzung:
 Status vor Umsetzung: geplant, P2 in Arbeit; P3 offen; P4 nicht freigegeben.
 
 30.12.2026, 17:03 UTC: Ausgangsstand vor Platzhalter-Änderung erneut geprüft: `main` = `31f394ad4e7a2e46e757a5f8fbabdad6435fb3db` (existiert). `index.html` weiterhin Blob `51838fe9a2b637c0c8a080469108df1b431fbaee`; `PLAN.md` Blob `85bcfb03a74fbf3acac16680f36c7abb643ce6e1`. Pages-Lauf 108 abgebrochen, Lauf 109 für `31f394ad` queued. Platzhalter-Diff lokal syntaktisch geprüft; Root-Datei noch nicht geändert. P2 in Arbeit, P3 offen, P4 nicht freigegeben.
+
+30.12.2026, 17:04 UTC: Platzhalter in `index.html` committed (`40f3365b2ccd725d8dfffd42ba6fd97dc2d22822`, Blob `3481678d9b5bd6e941338f494f19994052bb65b2`). Nur Markup und responsives CSS für den ausdrücklich als Platzhalter gekennzeichneten, weiter gesperrten Menschen-Eintrag ergänzt. Node-JavaScript-Syntax und CSS-Parsing bestanden; lokaler Diff enthält nur diesen Platzhalter. Keine Spielregeln oder Speicherlogik geändert. Pages-Läufe 109 und 110 abgebrochen; Lauf 111 für `40f3365b` queued. Browser-/Pages-Prüfung offen; P2 in Arbeit, P3 offen, P4 nicht freigegeben.

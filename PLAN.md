@@ -216,3 +216,15 @@ Geprüfter Ausgangsstand main: 8954bdc23e1ab2210d77591bb9bf03f2274bf820 (existie
 |Durchspieltest und Passform|beide Fraktionen, alle Ränge und Posen|nicht geprüft|Mensch weiterhin gesperrt, keine neuen Sprites. Keine visuelle Abnahme.|
 
 30.12.2026: Pages-Build für 0.20.0-dev (e01525bf) und Dokumentation (f8f60110) blieb in der Warteschlange hängen bzw. wurde abgebrochen. Neuer Anstoß per Dokumentations-Commit. Vorher geprüft: f8f601101d1e5c0f2b4ae4904af743da0e8ebaee.
+
+## 30.12.2026 | P2: Werkstatt-Pfad und Modell-Platzhalter
+Vor jeder Änderung geprüft: `main` = `42aded8aaa6bef8f3a4dc538cd2cd1e0ae82cc3d` (Commit existiert). Ausgangsdateien: `index.html` Blob `51838fe9a2b637c0c8a080469108df1b431fbaee`; `werkstatt/index.html` Blob `b1630a9aeeadecb504b5bf852b5c6fe414526075`.
+
+Zielbild und Abnahmekriterien vor Umsetzung:
+- Die integrierte Werkstatt bleibt die Standardansicht unter `/`; bestehender Spiellrenderer, Spielregeln und Speicherformat bleiben unverändert.
+- `/werkstatt/` zeigt keine eigenständige Demo mit Testwerten mehr, sondern führt in die echte Spielansicht zurück.
+- Die Ork-Ränge verwenden weiterhin den vorhandenen Spielrenderer. Die gesperrte Menschenfraktion bleibt gesperrt; ihre Auswahl kennzeichnet fehlende Figuren ausdrücklich als Platzhalter und schaltet keine Spielmechanik frei.
+- Syntaxprüfung und statische Prüfung auf unveränderte Spielregeln/Speicherformat bestehen.
+- Pages-Auslieferung, Browserdarstellung, Touch, Neuladen und vollständige Passform bleiben bis zum echten Browserlauf offen; kein Lieferstatus behaupten, bevor die Seite geprüft ist.
+
+Status vor Umsetzung: geplant, P2 in Arbeit; P3 offen; P4 nicht freigegeben.

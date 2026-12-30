@@ -591,6 +591,22 @@ const GRAFIK = {
   .leiste button:active, .leiste button:focus-visible { border-top-color: var(--senf); outline: none; }
   body { padding-bottom: calc(74px + env(safe-area-inset-bottom)); }
 .schlacht{display:block;width:100%;height:auto;image-rendering:pixelated;margin:6px 0 10px;border:3px solid #1a120d}#stadtKnopf:not([hidden]){display:block;width:100%;margin-top:8px;font-size:18px}.rost{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;margin-bottom:12px}.rost button{font-size:15px;min-height:50px;padding:5px;overflow-wrap:anywhere}.rost small{display:block;color:var(--senf);font-size:13px}.revier{position:relative;overflow:hidden;height:240px;background:#39261c;margin-bottom:8px;isolation:isolate}.revier img{position:absolute;width:256px;height:256px;max-width:none}.revier a{position:absolute;bottom:0;right:0;color:black;background:white;font:12px sans-serif;padding:4px}.revier b,.revier button{position:absolute;transform:translate(-50%,-50%);padding:3px 6px;background:#470f08;color:white;border:2px solid #f6bd54;min-height:28px;font-size:14px}.revier b{left:50%;top:50%;pointer-events:none;background:black}.revier img{filter:sepia(.55) saturate(.7) brightness(.72) contrast(1.1)}.revier .ort{width:48px;height:48px;padding:0;border:0;min-height:0;background:url(grafik/karte.webp) 0 0/432px 48px no-repeat;filter:drop-shadow(0 0 2px #000) drop-shadow(0 2px 1px #000);box-shadow:none;overflow:visible}.revier .heim{width:64px;height:64px;background-size:576px 64px;z-index:2}.revier .ort small{position:absolute;left:50%;top:100%;transform:translate(-50%,-4px);white-space:nowrap;font:bold 11px sans-serif;color:#fff;background:#130e09d9;padding:1px 4px;border-bottom:2px solid #c0392b}.revier .heim small,.revier .meins small{border-color:#7fae3c}.revier .zu{opacity:.75}.revier .weg{filter:grayscale(1) drop-shadow(0 0 3px #c0392b)}.revier .brennt{filter:drop-shadow(0 0 5px #ff5a1f) drop-shadow(0 0 2px #000)}.revier .ort:focus-visible{outline:3px solid #f6bd54}.revier span{position:absolute;left:0;top:0;background:#130e09;color:white;font-size:13px}.rost button:focus-visible{outline:2px solid gold}.stadtrahmen{overflow-x:auto;overscroll-behavior-x:contain;margin-bottom:4px;border:2px solid var(--kante);background:#12100f}.stadtrahmen:focus-visible{outline:2px solid gold}#dlg canvas.stadtbild{display:block;width:540px;max-width:none;height:auto;aspect-ratio:896/600;margin:0 auto;cursor:pointer}
+
+/* Werkstatt: gemeinsame Ansicht, ohne Demo-Spielstand */
+body{margin:0;background:#0c0e0f;color:#ede6d3;font:17px 'Barlow Condensed',sans-serif;--a:#b2df88;--rgb:140,222,144;--edge:#795b40;--base:#28231e;--dim:#bdb3a0;--gold:#ffc475;color-scheme:dark}body.human{--a:#91d9ff;--rgb:109,196,246;--edge:#71664e;--base:#202832;--dim:#b2bfc9}body:before{content:'';position:fixed;inset:0;background:repeating-linear-gradient(115deg,#fff1 0,transparent 1px,transparent 6px);opacity:.15;pointer-events:none}button{cursor:pointer;color:inherit;font:600 17px 'Barlow Condensed',sans-serif;border:1px solid #ffffff24;min-height:44px;background:linear-gradient(#ffffff09,#0003),var(--base);padding:7px 15px;box-shadow:inset 0 1px #ffffff10;touch-action:manipulation}button:hover:not(:disabled),button:focus-visible{color:white;border-color:var(--a);outline:1px solid var(--a);outline-offset:1px}button:disabled{opacity:.47;cursor:default}button[aria-pressed=true]{color:var(--a);background:rgba(var(--rgb),.09);border-color:rgba(var(--rgb),.6)}.cabinet{border:1px solid var(--edge);padding:5px;background:repeating-linear-gradient(0deg,#0002 0 1px,transparent 1px 4px),var(--base);box-shadow:0 12px 38px #0008,inset 0 0 0 2px #0008}.view{position:relative;width:100%;aspect-ratio:1;background:radial-gradient(ellipse,rgba(var(--rgb),.105),transparent 71%),linear-gradient(90deg,#ffffff06 1px,transparent 1px),linear-gradient(#ffffff06 1px,transparent 1px);background-size:auto,6.25% 6.25%,6.25% 6.25%}.scan:after{content:'';position:absolute;inset:0;pointer-events:none;background:repeating-linear-gradient(transparent 0 3px,#0001 3px 4px)}.beam{position:absolute;left:0;right:0;height:8%;pointer-events:none;background:linear-gradient(transparent,rgba(var(--rgb),.08));border-bottom:1px solid rgba(var(--rgb),.24);animation:sweep 6s linear infinite}@keyframes sweep{from{top:-8%}to{top:100%}}
+body{--laut:'Arial Narrow',system-ui,sans-serif;font:16px/1.4 system-ui,sans-serif;grid-template-columns:minmax(0,960px);align-content:start;gap:10px;padding-bottom:calc(84px + env(safe-area-inset-bottom));background:#0c0e0f;color:var(--knochen)}
+button{font:600 16px system-ui,sans-serif}body button:not(.haupt):not(.wert):not(.leucht):not(:disabled){background:linear-gradient(#ffffff09,#0003),var(--base);box-shadow:inset 0 1px #ffffff10;border-width:1px}
+.kopf{background:none;padding:4px 0;grid-template-columns:minmax(0,1fr) auto}.kopf span{color:var(--a);font:600 13px monospace;text-transform:uppercase}.titelbild{max-width:235px}
+.schirm,.blatt,dialog,dialog#tasche{border-image:none;border:1px solid var(--edge);color:#ede6d3;background:#111315;box-shadow:0 12px 38px #0008,inset 0 0 0 4px var(--base)}
+.schirm{display:block;padding:5px;background:var(--base)}.topline,.telemetry,.rail{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:12px;background:#0d0f11;flex-wrap:wrap}
+.topline h2{margin:0;text-align:left;font-size:clamp(18px,3vw,27px);overflow-wrap:anywhere}.telemetry,.rail,.unit,#tRuf{font:600 13px/1.5 monospace;color:var(--dim)}.unit{color:var(--a);text-transform:uppercase;letter-spacing:1px}.rail{color:var(--gold);padding:6px 12px}.xp{height:6px;border:0}.xp i{background-color:var(--a)}
+.deck{display:grid;grid-template-columns:minmax(0,1.42fr) minmax(0,1fr);gap:5px;margin-top:5px}.scene,.console{background:#111515;padding:10px;display:flex;flex-direction:column;justify-content:center;gap:10px;min-width:0}.scene{background:#0c1112}.scene canvas{image-rendering:pixelated}.spruch{font-size:18px;line-height:1.4;color:var(--a)}.readings{display:grid;grid-template-columns:1fr 1fr;gap:10px}.reading{font:13px monospace;color:var(--dim)}.reading b{float:right;color:#fff}.reading meter{display:block;width:100%;height:13px;accent-color:var(--a)}.shortcuts{display:grid;grid-template-columns:1fr 1fr;gap:5px}.shortcuts button{padding:6px 2px;color:var(--a);min-height:48px}.imLehrgang .console{display:none}.imLehrgang .deck{display:block}
+.leiste,.blatt{max-width:960px;margin:auto}.leiste{gap:3px;background:#0d0f11;padding-top:4px}.leiste button{min-width:0;font-size:clamp(9px,2.65vw,14px);overflow-wrap:anywhere}.leiste button:focus-visible,.leiste button:hover{color:var(--a)}.blatt{background:#141718!important;border-top-color:var(--edge)!important}.blatt>header{position:sticky;top:-10px;z-index:1;background:#141718}.optionen button,.reihe button{overflow-wrap:anywhere;min-width:0;padding:5px;gap:4px;font-size:clamp(13px,3.6vw,16px)}dialog h2,.blatt h2{color:var(--a)}
+#tasche{width:min(920px,100vw);height:min(740px,100dvh);font-size:clamp(14px,2vw,18px);overflow:auto;overscroll-behavior:contain;padding:5px}#tasche header{background:#0d0f11;border-bottom:1px solid var(--edge);height:auto;min-height:48px;padding:9px 45px}#tasche header h2{white-space:normal;font-size:1.12em;line-height:1.45}#tasche header button{width:44px;height:44px}#tRuf{height:auto;white-space:normal;padding:6px;background:var(--base)}#tReiter{padding:5px 0;gap:3px}#tasche #tReiter button{min-height:44px;font-size:clamp(12px,3.2vw,17px);padding:0;min-width:0}#tasche #tReiter button[aria-pressed=true],#tasche .kachel[aria-pressed=true]{color:var(--a);box-shadow:inset 0 -3px var(--a);background:rgba(var(--rgb),.12)}
+#tasche #tInhalt{overflow:auto;padding:0;min-height:150px}.tFelder{display:grid;grid-template-columns:minmax(0,1.42fr) minmax(0,1fr);min-height:370px;gap:5px}.mitte.view{overflow:hidden;aspect-ratio:auto;align-self:stretch;display:flex;flex-direction:column;justify-content:center;align-items:center;gap:5px;isolation:isolate;background-color:#0c1112}.mitte.view .tFigur{width:min(76%,260px);height:auto;aspect-ratio:132/176;margin:0;max-height:360px;object-fit:contain}.t4 .mitte.view .tFigur{aspect-ratio:132/190;filter:hue-rotate(-65deg) saturate(1.8) contrast(var(--kontrast,100%))}.human .t4 .mitte.view .tFigur{filter:hue-rotate(12deg) saturate(1.8) contrast(var(--kontrast,100%))}.beam{z-index:1}.mitte label{display:flex;align-items:center;gap:8px;min-height:44px;font:13px monospace}.mitte input{width:100px;accent-color:var(--a)}.entries{display:grid;gap:4px;padding:5px;overflow:auto;background:#111315;grid-auto-rows:minmax(50px,1fr)}#tasche .entries .feld{display:grid;grid-template-columns:40px minmax(0,1fr);grid-template-rows:auto auto;justify-items:start;padding:5px 10px;text-align:left;align-content:center;border-left:3px solid var(--f,var(--edge))}.entries .feld small,.entries .feld b{grid-column:2;max-width:100%;overflow-wrap:anywhere}.entries .feld .symbol,.entries .feld .leer{grid-column:1;grid-row:1/3;width:32px;height:32px}#tasche .feld.ab{color:var(--rot)}#tasche .mitte button{min-height:44px;padding:6px 20px}
+#tasche .raster{height:auto;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));padding:5px}#tasche .kachel{width:auto;height:auto;min-height:92px}#tasche .kachel :is(small,b){white-space:normal;overflow-wrap:anywhere;max-width:100%}#tasche .detail{overflow:visible;flex:auto;background:var(--base);padding:12px}#tasche .tKnoepfe{height:auto;min-height:50px;flex-wrap:wrap}#tasche .tKnoepfe button{min-height:46px;overflow-wrap:anywhere}.psyche{overflow:auto;padding:8px;gap:6px}
+@media(max-width:680px){.deck{grid-template-columns:1fr}.console,.scene{padding:8px}.telemetry{font-size:12px;padding:7px}.tFelder{display:flex;flex-direction:column;min-height:max-content;flex:none}.mitte.view{flex:none;padding:8px;gap:1px}.mitte.view .tFigur{width:130px}.entries{grid-template-columns:repeat(2,minmax(0,1fr));overflow:visible;padding:0}#tasche .entries .feld{grid-template-columns:27px minmax(0,1fr);padding:4px}.entries .feld .symbol,.entries .feld .leer{width:23px;height:23px}#tasche .feld b{white-space:normal;overflow-wrap:anywhere}.readings{gap:6px 12px}.unit{font-size:11px}}
+@media(prefers-reduced-motion:reduce){.beam{animation:none;top:40%}}
 </style>
 </head>
 <body>
@@ -635,12 +651,14 @@ const GRAFIK = {
 </div>
 
 <main class="schirm" id="schirm">
-  <h2 class="kopfName laut" id="wer"></h2>
+  <div class="topline"><h2 class="kopfName laut" id="wer"></h2><span class="unit" id="dienstgrad"></span></div>
+  <div class="rail"><span id="fortschritt"></span><span id="material"></span></div>
   <div class="xp" id="xp" role="progressbar" aria-label="Erfahrung bis zur nächsten Stufe" aria-valuemin="0" aria-valuemax="100"><i></i></div>
-  <canvas id="bild" width="736" height="524" role="img" aria-label="Deine Kreatur"></canvas>
+  <div class="deck"><div class="scene"><canvas id="bild" width="736" height="524" role="img" aria-label="Deine Kreatur"></canvas>
   <div class="spruch laut" id="spruch"></div>
   <button id="stadtKnopf" class="haupt" hidden>Schrottstadt</button>
   <button id="kDuell" class="haupt duellknopf" hidden></button>
+</div><aside class="console"><div class="telemetry"><span class="unit">Status</span><span id="vorratsinfo"></span></div><div class="readings" id="anzeigenUI"></div><div class="shortcuts"><button id="direktInventar">Inventar</button><button id="direktScan">Körper</button></div></aside></div>
 </main>
 <div id="ansage" role="status" style="position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)"></div>
 
@@ -658,7 +676,6 @@ const GRAFIK = {
     <button id="mExport"><svg class="ico" aria-hidden="true"><use href="#i-export"/></svg><span>Exportieren</span></button>
     <button id="mImport"><svg class="ico" aria-hidden="true"><use href="#i-import"/></svg><span>Importieren</span></button>
     <button id="mHilfe"><svg class="ico" aria-hidden="true"><use href="#i-hilfe"/></svg><span>Hilfe</span></button>
-    <button type="button" id="mWerkTest" onclick="location.href='werkstatt/'"><svg class="ico" aria-hidden="true"><use href="#i-werk"/></svg><span>Neu: Körper</span></button>
     <button id="mVersion"><svg class="ico" aria-hidden="true"><use href="#i-mehr"/></svg><span>Version</span></button>
   </div>
 </section>
@@ -724,8 +741,8 @@ const GRAFIK = {
 <dialog id="tasche" aria-labelledby="tTitel">
   <header><button id="tZurueck" aria-label="Zurück" hidden>‹</button><h2 id="tTitel" tabindex="-1"></h2><button id="tZu" aria-label="Schließen">×</button></header>
   <p id="tRuf" role="status"></p>
-  <div id="tInhalt"></div>
   <nav id="tReiter" aria-label="Bereiche"></nav>
+  <div id="tInhalt"></div>
 </dialog>
 <dialog id="kampf" aria-labelledby="bossName">
   <div class="balken">
@@ -743,7 +760,7 @@ const GRAFIK = {
 
 <script>
 "use strict";
-const APP_VERSION = "0.19.1-dev";
+const APP_VERSION = "0.20.0-dev";
 
 // <REGELN> ------------------------------------------------------------
 // Grundregeln wie spiel.h in der Firmware. Abenteuer, Wunden, Tod, Werkstatt, Macken und
@@ -2902,14 +2919,25 @@ function feldSeite(box) {                                // Figur in der Mitte, 
     const v = st[PLAETZE[i]], tot = platzTot(i) >= 0, name = v ? ohneRang(v) : T.leer;
     return tascheKnopf("f" + i, "feld " + (v ? dingFarbe(v) : "") + (tot ? " ab" : ""), [neu("small", "", T.plaetze[i]), v ? dingSymbol(v) : neu("i", "leer"), neu("b", "", tot ? T.lahm : name)], () => subAuf(i), { name: T.plaetze[i] + ": " + (v ? dingName(v) + ", " + wirkung(v) : name) + (tot ? ", " + NAMEN.teile[platzTot(i)] + " fehlt" : "") });
   };
-  const spalten = FELD_ORDNUNG[tasche.seite].map(l => { const s = neu("div", "spalte"); s.append(...l.map(feld)); return s; });
+  const liste = neu("div", "entries");
+  const [links, rechts] = FELD_ORDNUNG[tasche.seite];
+  liste.append(...links.flatMap((i,j) => [feld(i), feld(rechts[j])]));
   const mitte = neu("div", "mitte"), cv = neu("canvas", "tFigur"); cv.width = 132; cv.height = koerper ? 190 : 176; cv.setAttribute("role", "img");
   cv.setAttribute("aria-label", koerper ? "Röntgenbild" : "Deine Kreatur mit ihrer Ausrüstung");
   mitte.append(cv);
   if (koerper) { roentgen(cv); const v = verluste(st), p = neu("p", v >= wundenGrenze(st) - 1 ? "gefahr" : "", `Offen: ${v}, tot bei ${wundenGrenze(st)}`); mitte.append(p); }
   else { const [m, l] = mitschrift(""); figur(m, "ZUFRIEDEN", st.rang, 1000, null, false, { ...aussehen(), ohneGrund: true }); const r = rahmen(l); tasche.figur = { cv, r: [Math.min(r[0], 368 - r[2]) - 4, r[1] - 6, Math.max(r[2], 368 - r[0]) + 4, r[3]] };
     const c = chancen(st, 1); mitte.append(neu("p", "", `Sieg ${c.sieg} %`), neu("p", "", `Wunde ${c.gefahr} %`), tasche.seite === "tracht" ? tascheKnopf("werte", "", ["Werte"], werteZeigen) : neu("p", "matt", NAMEN.abenteuer[0])); tascheMalen(1000); }
-  seite.append(spalten[0], mitte, spalten[1]); box.append(seite);
+  mitte.classList.add("view");
+  mitte.prepend(neu("span", "unit", koerper ? "Körperscan" : NAMEN.stufen[st.rang]));
+  if (koerper) {
+    mitte.classList.add("scan");
+    const regler = neu("input"), label = neu("label", "", "Kontrast");
+    regler.type = "range"; regler.min = 65; regler.max = 175; regler.value = 100;
+    regler.oninput = () => mitte.style.setProperty("--kontrast", regler.value + "%");
+    label.append(regler); mitte.append(neu("div", "beam"), label);
+  }
+  seite.append(mitte, liste); box.append(seite);
 }
 function tascheMalen(ms) {                               // im Takt der Hauptanzeige, nur auf der Ausrüstungsseite
   if (!tasche || !tasche.figur) return;
@@ -3020,7 +3048,11 @@ const MENUE_TEILE = ["hauptmenue", "blattStatus", "blattAktion", "blattMehr"];
 let menueVon = false;                              // Blatt wurde aus dem Hauptmenü geöffnet
 const offenesTeil = () => MENUE_TEILE.find(id => !$(id).hidden) || null;
 const fokusAuf = id => { const e = navItems(id)[0]; if (e && e.focus) e.focus(); };
-const navItems = id => [...$(id).querySelectorAll("button")].filter(b => !b.disabled && !b.hidden);
+const navItems = id => {
+  const buttons = [...$(id).querySelectorAll("button")].filter(b => !b.disabled && !b.hidden);
+  if (id === "hauptmenue" && buttons[0]?.id === "zMenue") buttons.push(buttons.shift());
+  return buttons;
+};
 function menueAuf() { blattZu(); $("hauptmenue").hidden = false; menueVon = false; fokusAuf("hauptmenue"); }
 function menueZu() { $("hauptmenue").hidden = true; }
 function sheetAusMenue(id) { menueZu(); blattAuf(id); menueVon = true; lehrePruefen(); }
@@ -3038,7 +3070,7 @@ $("mExport").onclick = aus("kExport");
 $("mImport").onclick = aus("kImport");
 $("mHilfe").onclick = aus("kHilfe");
 $("mVersion").onclick = aus("kMehr");
-const SPALTEN = { hauptmenue: 3, blattStatus: 2, blattAktion: 2, blattMehr: 2 };
+const SPALTEN = { hauptmenue: 2, blattStatus: 2, blattAktion: 2, blattMehr: 2 };
 const RICHTUNG = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, -1], ArrowDown: [0, 1] };
 document.addEventListener("keydown", e => {
   const teil = offenesTeil();
@@ -3058,6 +3090,7 @@ document.addEventListener("keydown", e => {
     const items = navItems(teil), cur = items.indexOf(document.activeElement);
     if (!items.length) return;
     const cols = SPALTEN[teil], [dx, dy] = RICHTUNG[e.key];
+    if (teil === "hauptmenue" && cur === items.length - 1 && dy > 0) { items[0].focus(); return; }
     let i = cur < 0 ? 0 : cur + dx + dy * cols;
     if (cur >= 0 && dx && i >= 0 && i < items.length && Math.floor(i / cols) !== Math.floor(cur / cols)) i = cur;
     if (i < 0) i = 0; if (i >= items.length) i = items.length - 1;
@@ -3100,7 +3133,29 @@ for (const [k, name] of Object.entries(NAMEN.werte)) {
 }
 const setze = (el, t) => { if (el.textContent !== t) el.textContent = t; };
 function laune() { const s = stimmung(st); return Date.now() < stolzBis && s !== "SCHLAEFT" ? "STOLZ" : s; }
+function werkstattAnzeige() {
+  document.body.classList.toggle("human", st.fraktion === 1);
+  const ziel = STUFEN_XP[st.fraktion][st.rang+1];
+  setze($("dienstgrad"), NAMEN.stufen[st.rang]);
+  setze($("fortschritt"), st.xp + (ziel ? " / " + ziel : "") + " XP");
+  setze($("material"), st.schrott + " " + NAMEN.schrott);
+  setze($("vorratsinfo"), st.futter + " " + NAMEN.futter + " / " + st.verband + " " + NAMEN.verband);
+  const panel = $("anzeigenUI");
+  if (!panel.children.length) for (const key of Object.keys(messer)) {
+    const label = neu("label", "reading"), meter = neu("meter");
+    meter.max = 100; label.dataset.key = key;
+    label.append(neu("span"),neu("b"),meter); panel.append(label);
+  }
+  for (const label of panel.children) {
+    const key = label.dataset.key, wert = Math.floor(st[key]);
+    setze(label.children[0],NAMEN.werte[key]); setze(label.children[1],String(wert));
+    label.children[2].value = wert;
+  }
+}
+$("direktInventar").onclick = () => { menueZu(); $("nZeug").click(); };
+$("direktScan").onclick = () => { if (!lehre && !$("kZeug").disabled) { blattZu(); menueZu(); tascheAuf("koerper"); } };
 function anzeigen() {
+  werkstattAnzeige();
   $('stadtKnopf').hidden=!!lehre||!!st.tot||(!st.stadt.ort&&st.rang!==5);
   $('stadtKnopf').textContent=stadtName(st.stadt)+(st.stadt.ort===2?' · besetzt':st.stadt.tor?' · FEIND AM TOR!':st.stadt.rest?' · '+st.stadt.rest+' s':' · Waaagh!');
   const n = st.rang, s = laune(), xp = STUFEN_XP[st.fraktion], reif = duellReif(st);

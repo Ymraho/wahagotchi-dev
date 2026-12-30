@@ -19,7 +19,7 @@ Quelle: Krawallgotchi-Plan-Teil1-Menschen.md (einzige Quelle der Wahrheit)
 | P1b   | Ork-Bilder                                                                                     | in Arbeit (parallel), nur 3 Teil-1-Vorlagen vorhanden (Rotzling, Klaufinga, Kloppa)              | 28.12.2026 |
 | P1c   | Mensch-Bilder                                                                                  | Vorlagen vorhanden, Rangreihe neu erstellt (Namen prüfen), Grundkörper-Blatt mit Bionik erstellt | 28.12.2026 |
 | P2    | Integration                                                                                    | ausstehend                                                                                       |            |
-| P3    | Prüfung                                                                                        | ausstehend                                                                                       |            |
+| P3    | Prüfung | Teilweise: Dev-Testhilfe fertig; Browser-QA und vollständige Abnahme offen | 30.12.2026 |
 | P4    | Lieferung nach prototyp/                                                                       | ausstehend, braucht Freigabe                                                                     |            |
 
 
@@ -247,3 +247,12 @@ Vor der Codeänderung geprüft: `main` = `3f2ee50168ef34cdaaef89ae771a6be0dd2af9
 Ziel: ausschließlich in der Dev-Vorschau eine Aktion im Dialog „Mehr“, die alle 48 Rüstungsarten in höchster Seltenheit bereitstellt und alle acht Körper-Slots auf Ersatzstufe 5 setzt. Körperersatz hat kein separates Tascheninventar; die acht Werte liegen direkt in `st.koerper`. Testmodus und Testaktionen werden zusätzlich an `VORSCHAU` gebunden. Der isolierte Test-Spielstand bleibt bestehen; Regeln und Speicherformat werden nicht geändert.
 
 Status vor Umsetzung: geplant, P3-Testhilfe; vollständige P3-Abnahme und Browser-QA offen; P4 nicht freigegeben. Keine offenen Planentscheidungen werden im Code vorweggenommen.
+
+
+## 30.12.2026 | Dev-Testhilfe: umgesetzt
+
+Vor der Codeänderung geprüft: `main` = `b0d258b0509c60b1d38bc7b044a284f724d65034` (Commit existiert); `PLAN.md` Blob `72023fcb921a42643226fbbb6ce9b68effa37517`; `index.html` Blob `3481678d9b5bd6e941338f494f19994052bb65b2`.
+
+`index.html` auf `main` committed: `a69db25b4b03ac34813c53042f6001346ad2c8cb`, Blob `4dbb30e447235590b791e7c060ce1a4d57fcc441`. Die Mehr-Aktion stellt die aktuellen Rüstungsarten datengetrieben jeweils in höchster Seltenheit bereit und setzt alle Körper-Slots auf die höchste definierte Ersatzstufe. Vorhandene Ausrüstungsplätze bleiben angelegt. Testmodus und Testaktionen sind an `VORSCHAU` gebunden; außerhalb der Vorschau wird auch der Einstieg nicht angezeigt. Spielregeln und Speicherformat blieben unverändert.
+
+Prüfung: Node-Syntaxprüfung bestanden; isolierter Verhaltenstest bestanden (Vorschau-Sperre, Rüstungsarten und Höchststufe, Körper-Slots, Speichern/Aktualisieren). Der Service Worker lädt zuerst ohne Cache aus dem Netz. Echter Browser-/Touch-/Handytest war mangels Browser/Playwright hier nicht möglich. P3-Abnahme bleibt offen; P4 nicht freigegeben. Live-Repo unberührt, kein Push nach `prototyp/`.

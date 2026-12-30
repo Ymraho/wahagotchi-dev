@@ -238,3 +238,12 @@ Status vor Umsetzung: geplant, P2 in Arbeit; P3 offen; P4 nicht freigegeben.
 30.12.2026, 17:14 UTC: `/werkstatt/`-Demo durch Weiterleitung auf `../` ersetzt (Commit `7cc22947f99aadb7d4dc0301aabdfff82bd7e3df`, Blob `2e2625d0080c51ee2c5204c3889840135ab19e23`). Enthält Meta-Refresh, JavaScript-Weiterleitung und sichtbaren Link als Rückfall. Remote-Dateiinhalt und Blob geprüft. Pages-Läufe 112 und 113 abgebrochen; Lauf 114 für `7cc22947` queued. Noch kein Nachweis der Auslieferung oder echter Browserprüfung; P2 in Arbeit, P3 offen, P4 nicht freigegeben.
 
 30.12.2026, 17:15 UTC: Hosted-Abruf geprüft: Root-URL antwortet, belegt aber nicht, dass der neue Platzhalter ausgeliefert wird; `/werkstatt/` antwortet mit HTTP 404. Pages-Lauf 114 abgebrochen; Lauf 115 für Dokumentations-Commit `77bd104cbb9605198ae0d04bd5996cafd6dc6608` queued. Pages-Auslieferung, Browserprüfung, Touch, Neuladen und Passform ausdrücklich offen.
+
+
+## 30.12.2026 | Dev-Testhilfe: Rüstung und Körperersatz
+
+Vor der Codeänderung geprüft: `main` = `3f2ee50168ef34cdaaef89ae771a6be0dd2af9fe` (Commit existiert). Ausgangsdateien: `PLAN.md` Blob `94cfd0889a68f45cb34ee7e3fc7f9bfe5095df22`; `index.html` Blob `3481678d9b5bd6e941338f494f19994052bb65b2`.
+
+Ziel: ausschließlich in der Dev-Vorschau eine Aktion im Dialog „Mehr“, die alle 48 Rüstungsarten in höchster Seltenheit bereitstellt und alle acht Körper-Slots auf Ersatzstufe 5 setzt. Körperersatz hat kein separates Tascheninventar; die acht Werte liegen direkt in `st.koerper`. Testmodus und Testaktionen werden zusätzlich an `VORSCHAU` gebunden. Der isolierte Test-Spielstand bleibt bestehen; Regeln und Speicherformat werden nicht geändert.
+
+Status vor Umsetzung: geplant, P3-Testhilfe; vollständige P3-Abnahme und Browser-QA offen; P4 nicht freigegeben. Keine offenen Planentscheidungen werden im Code vorweggenommen.

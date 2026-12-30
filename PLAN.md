@@ -201,3 +201,6 @@ Offen: Feinabstimmung nach Test (Stufen zu schwer?). Die Zahlen sind bestätigt 
 - Zustände (Nah- und Fernkampf): Kampfhaltung (Waffe bereit; Fern: Gewehr locker im Anschlag), Ankündigung (Nah: Ausholen über die Schulter; Fern: Gewehr an die Schulter ziehen, Kopf zielt), Angriff (Nah: Schlag; Fern: Schuss mit Mündungsblitz), Treffer, Ausweichen (in die Knie, ducken oder Deckung hinter Barrikade), Sieg, Niederlage.
 - Schaden: bestimmt durch die Waffe. Eingehender Schaden wird durch die Rüstung verringert.
 - Konsistenz: Pose aus freigestellter Basisfigur je Rang, pixelgenau aus Schichten (Körper, Rüstung, Waffe), danach Prüfung gegen Palette, Raster und Silhouette.
+
+## 30.12.2026 | P2 Interface
+Geprüfter Ausgangsstand main: 8954bdc23e1ab2210d77591bb9bf03f2274bf820 (existiert). Ziel: Werkstatt-Ansicht im Hauptspiel, acht echte Körperfelder, vier Inventarseiten, keine Demo-Daten. Bestehende Aktionen und Speicherformat behalten. P3 offen.

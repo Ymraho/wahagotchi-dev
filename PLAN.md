@@ -214,3 +214,5 @@ Geprüfter Ausgangsstand main: 8954bdc23e1ab2210d77591bb9bf03f2274bf820 (existie
 |Inventar|DOM-Ersatz|bestanden|20 Feldzuordnungen, Statuswerte, Scan nur bei Körper|
 |Pages, Touch, Konsole, Layout, Neuladen|320/375/Querformat/1280, Safari|nicht geprüft|Build 106 ausstehend, kein Browser; reduzierte Bewegung offen|
 |Durchspieltest und Passform|beide Fraktionen, alle Ränge und Posen|nicht geprüft|Mensch weiterhin gesperrt, keine neuen Sprites. Keine visuelle Abnahme.|
+
+30.12.2026: Pages-Build für 0.20.0-dev (e01525bf) und Dokumentation (f8f60110) blieb in der Warteschlange hängen bzw. wurde abgebrochen. Neuer Anstoß per Dokumentations-Commit. Vorher geprüft: f8f601101d1e5c0f2b4ae4904af743da0e8ebaee.
